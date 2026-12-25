@@ -1,0 +1,109 @@
+{
+  "health": {
+    "status": "ok",
+    "version": "0.2.0",
+    "features": ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F11", "F12", "F13", "F14", "F15", "F17"],
+    "mode": "local-deterministic",
+    "providers": {
+      "vision": false,
+      "stt": false,
+      "tts": false,
+      "prism": false,
+      "mayura": false,
+      "clone": false
+    },
+    "languages": ["hinglish", "hindi", "telugu", "english"]
+  },
+  "samples": {
+    "samples": [
+      {
+        "id": "hostel_late_night",
+        "label": "2 AM Hostel UPI",
+        "description": "Synthetic · Hostel student · 30-day UPI statement · late-night food, rides, streaming and a few essentials"
+      },
+      {
+        "id": "weekend_impulse",
+        "label": "Weekend Impulse Spender",
+        "description": "Synthetic · Young professional · 30-day UPI statement · weekend food delivery, shopping, movies and everyday bills"
+      }
+    ]
+  },
+  "transaction_item": {
+    "id": "txn_17",
+    "timestamp": "2026-12-18T02:14:00+05:30",
+    "date_local": "2026-12-18",
+    "merchant": "Blinkit Commerce",
+    "amount_paise": 84200,
+    "currency": "INR",
+    "direction": "debit",
+    "classification": "impulse",
+    "confirmed": true,
+    "excluded": false,
+    "source": { "page": 1, "row_ref": "r17", "origin": "user_corrected" }
+  },
+  "call_reply": {
+    "round": 1,
+    "turn_id": "turn_0123456789abcdef01",
+    "active_txn_id": "txn_17",
+    "roast_text": "₹842 at Blinkit Commerce on 18 December. Was that a planned purchase or an impulse?",
+    "audio": null
+  },
+  "turn_response": {
+    "user_transcript": "I was studying late and ordered snacks.",
+    "assessment": {
+      "label": "discretionary",
+      "reason": "Illustrative read from the local rubric: the words you used sound discretionary. Your own classification still drives the totals.",
+      "source": "rubric",
+      "confidence": null
+    },
+    "user_classification": "impulse",
+    "strikes_total": 1,
+    "call_ended": false,
+    "hung_up": false,
+    "next": {
+      "round": 2,
+      "turn_id": "turn_0123456789abcdef02",
+      "active_txn_id": "txn_10",
+      "roast_text": "₹1,299 at Amazon on 6 December. Was that a planned purchase or an impulse?",
+      "audio": null
+    },
+    "reply_text": "You called it an impulse. That's the honest answer — now let's turn it into a plan.",
+    "audio": null
+  },
+  "autopsy": {
+    "statement_period": { "start": "2026-11-26", "end": "2026-12-25" },
+    "confirmed_discretionary_paise": 275600,
+    "confirmed_impulse_paise": 145700,
+    "worst_txn": {
+      "id": "txn_17",
+      "date_local": "2026-12-18",
+      "merchant": "Blinkit Commerce",
+      "amount_paise": 84200,
+      "currency": "INR",
+      "classification": "impulse"
+    },
+    "reviewed_count": 22,
+    "habit_options": [
+      "Set a weekly cap for food delivery",
+      "Wait 10 minutes before any late-night order",
+      "Move a fixed amount to savings on payday",
+      "Cancel one unused subscription this month"
+    ],
+    "export_audio": null
+  },
+  "savings": {
+    "monthly_savings_paise": 192800,
+    "annual_savings_paise": 2313600,
+    "monthly_cap_paise": 289200,
+    "assumption_source": "statement_representative",
+    "habit": "Limit late-night delivery to twice a month"
+  },
+  "error": {
+    "error": {
+      "code": "UNKNOWN_SAMPLE",
+      "message": "Unknown sample_id. Use GET /api/v1/samples to list synthetic samples.",
+      "retryable": false
+    },
+    "request_id": "req_0123456789abcdef"
+  }
+}
