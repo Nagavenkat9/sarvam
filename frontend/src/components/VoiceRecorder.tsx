@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-export function VoiceRecorder() {
+export function VoiceRecorder({ purpose = 'reference' }: { purpose?: 'reference' | 'reply' }) {
   const [consent, setConsent] = useState(false)
   const [status, setStatus] = useState<'idle' | 'requesting' | 'recording' | 'stopping' | 'ready'>('idle')
   const [seconds, setSeconds] = useState(0)
@@ -101,8 +101,8 @@ export function VoiceRecorder() {
     }
   }
   return <div className="voice-recorder">
-    <h3>Try your microphone</h3>
-    <p className="quiet-note">Local recording test only. Record your own voice for 10–15 seconds. No upload, cloning or AI synthesis takes place. The clip is discarded when you leave setup.</p>
+    <h3>{purpose === 'reply' ? 'Record your defence' : 'Try your microphone'}</h3>
+    <p className="quiet-note">{purpose === 'reply' ? 'Record up to 15 seconds and listen back. No transcription yet: type your explanation below if you want it included. Audio stays in this browser and is discarded when you advance.' : 'Local recording test only. Record your own voice for 10–15 seconds. No upload, cloning or AI synthesis takes place. The clip is discarded when you leave setup.'}</p>
     <label className="include-row"><input type="checkbox" checked={consent} onChange={e=>{setConsent(e.target.checked); if(!e.target.checked) reset()}}/> I consent to recording my own voice for this local preview.</label>
     <div className="record-meter" role="progressbar" aria-label="Recording duration" aria-valuemin={0} aria-valuemax={15} aria-valuenow={seconds}><span style={{width: `${seconds / 15 * 100}%`}} /></div>
     <p role="status">{status === 'requesting' ? 'Waiting for microphone permission…' : status === 'recording' ? 'Recording… ' + seconds + ' / 15 seconds' : status === 'stopping' ? 'Finishing recording…' : status === 'ready' ? 'Recorded approximately ' + seconds + ' seconds.' : 'Microphone inactive'}</p>
@@ -112,7 +112,7 @@ export function VoiceRecorder() {
       {status !== 'idle' && <button type="button" className="secondary-button" onClick={reset}>Discard / cancel</button>}
     </div>
     {url && <audio controls src={url} aria-label="Play local voice recording" />}
-    {status === 'ready' && seconds < 10 && <p className="quiet-note">For a future cloning reference, aim for at least 10 seconds. This clip is not submitted.</p>}
+    {purpose === 'reference' && status === 'ready' && seconds < 10 && <p className="quiet-note">For a future cloning reference, aim for at least 10 seconds. This clip is not submitted.</p>}
     {error && <p className="demo-notice" role="alert">{error}</p>}
   </div>
 }

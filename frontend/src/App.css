@@ -93,3 +93,15 @@ h1 em { color: var(--accent); font-style: normal; }
 .call-control:hover span { transform:scale(1.08); }
 .call-control.decline span { background:#e95e63; color:#241316; }
 .call-control.accept span { background:var(--positive); color:#13351f; }
+
+.call-audio { border: 1px solid #393940; border-radius: 16px; padding: 18px; margin: 16px 0; display: grid; gap: 12px; }
+.call-audio-heading { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.call-audio-heading span { color: var(--positive); font-size: 12px; }
+.call-wave { display: flex; justify-content: center; align-items: center; gap: 5px; min-height: 58px; }
+.call-wave span { width: 5px; border-radius: 6px; background: var(--accent); opacity: .7; transform: scaleY(.3); }
+.call-wave.is-speaking span { animation: voice-preview .8s ease-in-out infinite alternate; }
+@keyframes voice-preview { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.classification-meter { display: flex; gap: 5px; flex-wrap: wrap; margin: 12px 0; }
+.classification-meter span { flex: 1 1 auto; text-align: center; padding: 7px; border: 1px solid #393940; border-radius: 8px; color: var(--muted); font-size: 12px; }
+.classification-meter .chosen { border-color: var(--accent); color: var(--accent); background: #ff777115; }
+@media(prefers-reduced-motion: reduce) { .call-wave.is-speaking span { animation: none; transform: scaleY(1); } }
