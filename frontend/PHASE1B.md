@@ -1,0 +1,2 @@
+# Phase 1B local mock prototype
+Extract into frontend/ after Phase 1A. No new dependencies. This is a local UI state model, not an agreed HTTP contract. No upload, microphone, language switching, live AI, audio, export or API adapter yet. Synthetic samples only. User-selected classifications determine totals; skipped and uncertain rows are excluded from optional spending totals. Monthly assumptions entered separately. Run npm run build and npm run lint, then test both samples, decline, skip, end, restart and savings math. Do not commit unrelated root files.
