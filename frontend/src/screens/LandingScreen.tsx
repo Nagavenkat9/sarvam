@@ -1,25 +1,4 @@
-import { ArrowRight, Phone, ShieldCheck, Wallet } from 'lucide-react'
-export function LandingScreen({ onStart }: { onStart: () => void }) {
-  return (
-    <section className="hero-grid">
-      <div className="hero-copy">
-        <p className="eyebrow">THE CALL YOU DIDN'T EXPECT · 2027</p>
-        <h1>Your future self<br />is <em>calling.</em></h1>
-        <p className="hero-description">What would tomorrow's you say about today's spending? Face your transactions, defend your choices, and rewrite your financial future.</p>
-        <button className="primary-button" onClick={onStart}>Explore the experience <ArrowRight size={19} aria-hidden="true" /></button>
-        <p className="quiet-note"><ShieldCheck size={17} aria-hidden="true" /> Preview only. No bank data or AI calls are sent.</p>
-      </div>
-      <div className="phone-stage">
-        <div className="phone">
-          <div className="phone-top"><span>DEC 2027</span><span>● ● ●</span></div>
-          <p className="incoming">INCOMING CALL</p>
-          <div className="avatar"><Wallet size={44} strokeWidth={1.4} aria-hidden="true" /></div>
-          <h2>Future You</h2><p className="phone-subtitle">Your spending has a story.</p>
-          <div className="wave" aria-hidden="true">{[12,22,39,25,48,62,34,19,42,27,12].map((h,i) => <i key={i} style={{height: h}} />)}</div>
-          <div className="phone-answer"><Phone size={26} aria-hidden="true" /></div>
-          <span className="phone-caption">A fictional call preview</span>
-        </div>
-      </div>
-    </section>
-  )
+import { ArrowRight, Phone, ShieldCheck, Wallet, Mic, TrendingUp } from 'lucide-react'
+export function LandingScreen({onStart}:{onStart:()=>void}) {
+ return <div className="landing"><section className="hero-grid"><div className="hero-copy"><p className="eyebrow"><span className="tiny-dot"/> A MESSAGE FROM DECEMBER 2027</p><h1>Tomorrow<br/>is calling.<br/><em>Pick up.</em></h1><p className="hero-description">Meet the version of you who lived with your spending choices. One honest conversation today. A better financial future tomorrow.</p><button className="primary-button" onClick={onStart}>Explore the experience <ArrowRight size={20}/></button><p className="quiet-note"><ShieldCheck size={17}/> No bank login. Try with fictional records.</p><div className="hero-meta"><span><b>03</b> Conversation rounds</span><span><b>01</b> Better habit</span></div></div><div className="phone-stage"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><span className="stage-index">01 / THE CALL</span><div className="phone"><div className="phone-top"><span>9:41</span><span>DEC 2027 · ●●●</span></div><div className="phone-island"/><p className="incoming">INCOMING CALL</p><div className="avatar"><Wallet size={44} strokeWidth={1.3}/></div><h2>Future You</h2><p className="phone-subtitle">A message worth answering.</p><div className="wave" aria-hidden="true">{[12,22,39,25,48,62,34,19,42,27,12].map((h,i)=><i key={i} style={{height:h}}/>)}</div><button className="phone-answer" onClick={onStart} aria-label="Explore simulated call"><Phone size={26}/></button><span className="phone-caption">Fictional call preview</span></div><div className="float-card"><span>YOUR NEXT CHAPTER</span><strong>Spend with intention.</strong><span className="float-line"/></div></div></section><section className="feature-strip" aria-label="How it works">{[[Wallet,'01','Face the facts','Review your spending.'],[Mic,'02','Have the conversation','Hear your future self.'],[TrendingUp,'03','Change the ending','Build a practical savings plan.']].map(([Icon,num,title,desc])=>{const Symbol=Icon as typeof Wallet;return <article key={String(num)}><Symbol size={23}/><div><small>{String(num)} /</small><h3>{String(title)}</h3><p>{String(desc)}</p></div></article>})}</section></div>
 }

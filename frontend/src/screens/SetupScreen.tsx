@@ -21,11 +21,11 @@ export function SetupScreen({sample,targets,onChoose,onTargets,onStart}: Props) 
     const updated=rows.map(r=>r.id===id?{...r,...patch}:r)
     setRows(updated);onTargets(updated.filter(r=>targets.some(t=>t.id===r.id)));setConfirmed(false)
   }
-  const valid=targets.length>0 && targets.every(t=>t.merchant.trim() && Number.isSafeInteger(t.amountPaise) && t.amountPaise>0 && /^\d{4}-\d{2}-\d{2}$/.test(t.date))
+  const valid=targets.length>0 && targets.every(t=>t.merchant.trim() && Number.isSafeInteger(t.amountPaise) && t.amountPaise>0 && t.amountPaise<=100000000 && /^\d{4}-\d{2}-\d{2}$/.test(t.date))
   return <>
-    <h1>Meet your financial future.</h1>
+    <p className="eyebrow">01 / THE PREPARATION</p><h1>Meet your future.</h1>
     <p className="hero-description">Set up your fictional call. This local prototype never sends bank files or voice data.</p>
-    <div className="demo-panel setup-stack">
+    <div className="setup-grid"><div className="demo-panel setup-stack statement-panel">
       <h2>01 · Your statement</h2>
       <label className="upload-zone" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();inspect(e.dataTransfer.files[0])}}>
         <strong>Drop a statement or browse files</strong><small>PDF, PNG, JPG · up to 5 MB · validation preview only</small>
@@ -41,10 +41,10 @@ export function SetupScreen({sample,targets,onChoose,onTargets,onStart}: Props) 
         <label>Date<input type="date" value={t.date} onChange={e=>edit(t.id,{date:e.target.value})}/></label>
       </div>)}<p>Selected total: {inr(targets.reduce((n,t)=>n+t.amountPaise,0))}</p><label className="include-row"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I reviewed these fictional records.</label></>}
     </div>
-    <div className="demo-panel setup-stack"><h2>02 · Language preference</h2><div className="choice-row" role="group" aria-label="Language preference">{['English','Telugu','Hindi','Hinglish'].map(l=><button className="secondary-button" key={l} aria-pressed={language===l} onClick={()=>setLanguage(l)}>{l}</button>)}</div><p className="quiet-note">Preference preview only. The current scripted demo uses English. Tamil and other languages require live testing.</p></div>
+    <div className="preference-stack"><div className="demo-panel setup-stack"><h2>02 · Language preference</h2><div className="choice-row" role="group" aria-label="Language preference">{['English','Telugu','Hindi','Hinglish','Tamil'].map(l=><button className="secondary-button" key={l} aria-pressed={language===l} onClick={()=>setLanguage(l)}>{l}</button>)}</div><p className="quiet-note">Preference preview only. The current scripted demo uses English. All language preferences require live testing.</p></div>
     <div className="demo-panel setup-stack"><h2>03 · Voice preference</h2><div className="choice-row" role="group" aria-label="Voice preference">{['Future You','CA Uncle','Disappointed Dad'].map(p=><button className="secondary-button" key={p} aria-pressed={persona===p} onClick={()=>setPersona(p)}>{p}</button>)}</div><p className="quiet-note">Preset preference only; personal voice cloning is not connected. Cloning remains disabled until provider consent and deletion requirements are verified.</p><VoiceRecorder /></div>
     <div className="demo-panel setup-stack"><h2>04 · Conversation tone</h2><div className="choice-row" role="group" aria-label="Tone preference">{['Gentle','Playful'].map(t=><button key={t} className="secondary-button" aria-pressed={tone===t} onClick={()=>setTone(t)}>{t}</button>)}</div><p className="quiet-note">Tone selection previews future settings; scripted responses remain unchanged.</p></div>
-    <button className="primary-button" disabled={!confirmed||!valid} onClick={onStart}>Expect call from 2027</button>
-    <p className="quiet-note">Review and confirm at least one valid sample transaction to continue.</p>
+    </div></div><div className="setup-bottom"><button className="primary-button" disabled={!confirmed||!valid} onClick={onStart}>Expect call from 2027</button>
+    <p className="quiet-note">Review and confirm at least one valid sample transaction to continue.</p></div>
   </>
 }
