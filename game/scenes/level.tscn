@@ -1,0 +1,38 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/places/village.tscn" id="2_village"]
+[ext_resource type="PackedScene" path="res://scenes/ui/talk.tscn" id="3_talk"]
+[ext_resource type="PackedScene" path="res://scenes/ui/notes.tscn" id="4_notes"]
+[ext_resource type="PackedScene" path="res://scenes/ui/grade.tscn" id="5_grade"]
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 1
+background_color = Color(0.1, 0.11, 0.14, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.62, 0.68, 1)
+ambient_light_energy = 0.6
+
+[node name="Level" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+
+[node name="World" parent="." instance=ExtResource("2_village")]
+
+[node name="Camera" type="Camera3D" parent="."]
+projection = 1
+size = 15.0
+far = 120.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Talk" parent="UI" instance=ExtResource("3_talk")]
+
+[node name="Notes" parent="UI" instance=ExtResource("4_notes")]
+
+[node name="Grade" parent="UI" instance=ExtResource("5_grade")]

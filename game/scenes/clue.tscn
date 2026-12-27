@@ -1,0 +1,38 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/clue.gd" id="1_clue"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_post"]
+albedo_color = Color(0.3, 0.3, 0.33, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("Mat_post")
+size = Vector3(0.12, 0.7, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_box"]
+albedo_color = Color(0.85, 0.78, 0.62, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_box"]
+material = SubResource("Mat_box")
+size = Vector3(0.55, 0.45, 0.55)
+
+[node name="Clue" type="Node3D"]
+script = ExtResource("1_clue")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("Mesh_post")
+
+[node name="Box" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("Mesh_box")
+
+[node name="Tag" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+pixel_size = 0.005
+billboard = 1
+outline_size = 10
+font_size = 48
+text = "Clue"
