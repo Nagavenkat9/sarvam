@@ -42,6 +42,11 @@ PALETTE = {
     # warm accents
     "turmeric":         "#E3A72F",
     "gold":             "#E9BC2E",
+    "red":              "#B3261E",
+    "red_dark":         "#7E1A15",
+    # clay (Level 3 models)
+    "clay":             "#B58E68",
+    "clay_dark":        "#8E6C4E",
     # blues
     "indigo":           "#2F4B8F",
     "indigo_dark":      "#22366A",
@@ -68,8 +73,16 @@ PALETTE = {
     # people
     "skin":             "#B5723F",
     "skin_dark":        "#8E5530",
+    "skin_light":       "#C98A55",
     "hair":             "#1F1A17",
+    "hair_brown":       "#3A2A1E",
     "grey":             "#C9C4BA",
+    "lip":              "#9E4A3A",
+    # high-detail extras
+    "iron":             "#4B4E55",
+    "iron_light":       "#6E737B",
+    "brick":            "#A64B2A",
+    "marigold":         "#F08A1C",
 }
 
 
@@ -349,10 +362,38 @@ def _transform_verts(verts, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
     return out
 
 
+def _bevel_mesh(mesh, width, segments=2, angle_limit=0.5):
+    """Bevel sharp edges of a mesh in place (bmesh)."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.edges.ensure_lookup_table()
+    edges = []
+    for e in bm.edges:
+        if len(e.link_faces) == 2:
+            try:
+                ang = e.calc_face_angle(0.0)
+            except Exception:
+                ang = 0.0
+            if ang > angle_limit:
+                edges.append(e)
+        elif len(e.link_faces) == 1:
+            edges.append(e)
+    if edges:
+        bmesh.ops.bevel(bm, geom=edges, offset=width, offset_type="OFFSET", segments=segments,
+                        profile=0.5, affect="EDGES", clamp_overlap=True)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+
+
 def make_obj(name, verts, faces, mat, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1),
-             recalc=True, parent=None, obj_loc=(0, 0, 0), flat=False):
+             recalc=True, parent=None, obj_loc=(0, 0, 0), flat=False,
+             bevel=0.0, bevel_segments=2, bevel_angle=0.5, smooth=False):
     """Create a mesh object. Geometry is baked in model space; object transform is identity
-    unless obj_loc is given (used for the sliding grain-store door)."""
+    unless obj_loc is given (used for the sliding grain-store door).
+
+    bevel > 0 bevels sharp edges (2 segments by default); smooth=True enables smooth shading.
+    """
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(_transform_verts(verts, loc, rot, scale), [], faces)
     mesh.validate(verbose=False)
@@ -364,6 +405,11 @@ def make_obj(name, verts, faces, mat, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1,
         bm.to_mesh(mesh)
         bm.free()
         mesh.update()
+    if bevel > 0.0 and not flat:
+        _bevel_mesh(mesh, bevel, bevel_segments, bevel_angle)
+    if smooth and not flat:
+        for p in mesh.polygons:
+            p.use_smooth = True
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(obj)
     mesh.materials.append(get_mat(mat) if isinstance(mat, str) else mat)
@@ -373,48 +419,64 @@ def make_obj(name, verts, faces, mat, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1,
     return obj
 
 
-def box(name, size, loc, mat, rot=(0, 0, 0), parent=None, obj_loc=(0, 0, 0)):
+def box(name, size, loc, mat, rot=(0, 0, 0), parent=None, obj_loc=(0, 0, 0),
+        bevel=0.015, smooth=True, bevel_segments=2):
     v, f = box_geo(*size)
-    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent, obj_loc=obj_loc)
+    bv = min(bevel, 0.35 * min(size)) if bevel > 0 else 0.0
+    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent, obj_loc=obj_loc,
+                    bevel=bv, bevel_segments=bevel_segments, smooth=smooth)
 
 
-def tapered_box(name, sx0, sy0, sx1, sy1, h, loc, mat, rot=(0, 0, 0), off=(0, 0), parent=None):
+def tapered_box(name, sx0, sy0, sx1, sy1, h, loc, mat, rot=(0, 0, 0), off=(0, 0), parent=None,
+                bevel=0.015, smooth=True, bevel_segments=2):
     v, f = tapered_box_geo(sx0, sy0, sx1, sy1, h, off)
-    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent)
+    bv = min(bevel, 0.35 * min(sx0, sy0, sx1, sy1, h)) if bevel > 0 else 0.0
+    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent,
+                    bevel=bv, bevel_segments=bevel_segments, smooth=smooth)
 
 
 def cyl(name, r_bottom, r_top, height, loc, mat, sides=8, rot=(0, 0, 0),
-        scale_xy=(1.0, 1.0), cap_bottom=True, cap_top=True, phase=0.0, parent=None):
+        scale_xy=(1.0, 1.0), cap_bottom=True, cap_top=True, phase=0.0, parent=None,
+        bevel=0.012, smooth=True, bevel_segments=2):
     v, f = cyl_geo(r_bottom, r_top, height, sides, cap_bottom, cap_top, scale_xy, phase)
-    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent)
+    radii = [r for r in (r_bottom, r_top) if r > 1e-6]
+    bv = min(bevel, 0.3 * min(min(radii), height)) if bevel > 0 and radii else 0.0
+    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent,
+                    bevel=bv, bevel_segments=bevel_segments, smooth=smooth)
 
 
-def ico(name, radius, loc, mat, subdiv=0, scale=(1, 1, 1), rot=(0, 0, 0), parent=None):
+def ico(name, radius, loc, mat, subdiv=0, scale=(1, 1, 1), rot=(0, 0, 0), parent=None, smooth=True):
     v, f = ico_geo(radius, subdiv)
-    return make_obj(name, v, f, mat, loc=loc, rot=rot, scale=scale, parent=parent)
+    return make_obj(name, v, f, mat, loc=loc, rot=rot, scale=scale, parent=parent, smooth=smooth)
 
 
-def uvsphere(name, radius, loc, mat, segs=8, rings=5, scale=(1, 1, 1), rot=(0, 0, 0), parent=None):
+def uvsphere(name, radius, loc, mat, segs=8, rings=5, scale=(1, 1, 1), rot=(0, 0, 0), parent=None,
+             smooth=True):
     v, f = uv_sphere_geo(radius, segs, rings)
-    return make_obj(name, v, f, mat, loc=loc, rot=rot, scale=scale, parent=parent)
+    return make_obj(name, v, f, mat, loc=loc, rot=rot, scale=scale, parent=parent, smooth=smooth)
 
 
 def torus(name, major_r, minor_r, loc, mat, major_segs=10, minor_segs=5,
           rot=(0, 0, 0), scale=(1, 1, 1), arc_start=0.0, arc_end=2.0 * math.pi,
-          scale_minor=(1.0, 1.0), parent=None):
+          scale_minor=(1.0, 1.0), parent=None, smooth=True):
     v, f = torus_geo(major_r, minor_r, major_segs, minor_segs, arc_start, arc_end, scale_minor)
-    return make_obj(name, v, f, mat, loc=loc, rot=rot, scale=scale, parent=parent)
+    return make_obj(name, v, f, mat, loc=loc, rot=rot, scale=scale, parent=parent, smooth=smooth)
 
 
 def ring(name, r_in, r_out, width, loc, mat, segs=12, rot=(0, 0, 0),
-         arc_start=0.0, arc_end=2.0 * math.pi, parent=None):
+         arc_start=0.0, arc_end=2.0 * math.pi, parent=None, smooth=True):
     v, f = ring_prism_geo(r_in, r_out, width, segs, arc_start, arc_end)
-    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent)
+    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent, smooth=smooth)
 
 
-def prism(name, poly_xy, depth, loc, mat, rot=(0, 0, 0), centered=False, parent=None):
+def prism(name, poly_xy, depth, loc, mat, rot=(0, 0, 0), centered=False, parent=None,
+          bevel=0.012, smooth=True, bevel_segments=2):
     v, f = prism_geo(poly_xy, depth, centered)
-    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent)
+    xs = [p[0] for p in poly_xy]
+    ys = [p[1] for p in poly_xy]
+    bv = min(bevel, 0.3 * min(max(xs) - min(xs), max(ys) - min(ys), depth)) if bevel > 0 else 0.0
+    return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent,
+                    bevel=bv, bevel_segments=bevel_segments, smooth=smooth)
 
 
 def flat_poly(name, pts, z, mat, parent=None):
@@ -424,7 +486,8 @@ def flat_poly(name, pts, z, mat, parent=None):
     return make_obj(name, v, f, mat, recalc=False, flat=True, parent=parent)
 
 
-def beam_box(name, p0, p1, w0, h0, mat, w1=None, h1=None, up=(0, 0, 1), parent=None):
+def beam_box(name, p0, p1, w0, h0, mat, w1=None, h1=None, up=(0, 0, 1), parent=None,
+             bevel=0.01, smooth=True, bevel_segments=2):
     """Tapered box beam from p0 to p1. w = width across, h = thickness along `up`."""
     if w1 is None:
         w1 = w0
@@ -434,6 +497,7 @@ def beam_box(name, p0, p1, w0, h0, mat, w1=None, h1=None, up=(0, 0, 1), parent=N
     y_axis = (p1 - p0)
     if y_axis.length < 1e-8:
         raise ValueError("beam_box: zero length")
+    L = y_axis.length
     y_axis.normalize()
     upv = Vector(up)
     x_axis = y_axis.cross(upv)
@@ -448,10 +512,11 @@ def beam_box(name, p0, p1, w0, h0, mat, w1=None, h1=None, up=(0, 0, 1), parent=N
             v.append((q.x, q.y, q.z))
     f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),
          (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
-    return make_obj(name, v, f, mat, parent=parent)
+    bv = min(bevel, 0.3 * min(w0, h0, w1, h1, L)) if bevel > 0 else 0.0
+    return make_obj(name, v, f, mat, parent=parent, bevel=bv, bevel_segments=bevel_segments, smooth=smooth)
 
 
-def beam_cyl(name, p0, p1, r0, r1, mat, sides=6, cap=True, parent=None):
+def beam_cyl(name, p0, p1, r0, r1, mat, sides=6, cap=True, parent=None, bevel=0.0, smooth=True):
     """Tapered cylinder from p0 to p1."""
     p0, p1 = Vector(p0), Vector(p1)
     y_axis = (p1 - p0)
@@ -475,10 +540,11 @@ def beam_cyl(name, p0, p1, r0, r1, mat, sides=6, cap=True, parent=None):
     if cap:
         f.append(tuple(reversed(range(sides))))
         f.append(tuple(range(sides, 2 * sides)))
-    return make_obj(name, v, f, mat, parent=parent)
+    bv = min(bevel, 0.3 * min(r0, r1, L)) if bevel > 0 else 0.0
+    return make_obj(name, v, f, mat, parent=parent, bevel=bv, smooth=smooth)
 
 
-def slab_quad(name, a, b, c, d, normal, thickness, mat, parent=None):
+def slab_quad(name, a, b, c, d, normal, thickness, mat, parent=None, bevel=0.0, smooth=True):
     """Closed slab from a top quad (a,b,c,d) extruded against `normal` by thickness."""
     a, b, c, d = Vector(a), Vector(b), Vector(c), Vector(d)
     n = Vector(normal).normalized() * thickness
@@ -487,7 +553,131 @@ def slab_quad(name, a, b, c, d, normal, thickness, mat, parent=None):
     v = [tuple(p) for p in top] + [tuple(p) for p in bot]
     f = [(0, 1, 2, 3), (4, 7, 6, 5),
          (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
-    return make_obj(name, v, f, mat, parent=parent)
+    return make_obj(name, v, f, mat, parent=parent, bevel=bevel, smooth=smooth)
+
+
+# ---------------------------------------------------------------------------
+# High-detail primitives: capsules, lofts, rings
+# ---------------------------------------------------------------------------
+
+def capsule_geo(r0, r1, length, sides=10, cap_rings=3, body_rings=1):
+    """Capsule along Z from z=0 to z=length with rounded ends (radii r0 at bottom, r1 at top)."""
+    rings = []
+    # bottom hemisphere (pole at z=0, centre at z=r0)
+    for k in range(1, cap_rings):
+        phi = (math.pi / 2.0) * k / cap_rings
+        rings.append((r0 * math.sin(phi), r0 * (1.0 - math.cos(phi))))
+    rings.append((r0, r0))
+    # body rings
+    body_len = max(0.0, length - r0 - r1)
+    for k in range(1, body_rings + 1):
+        t = k / (body_rings + 1.0)
+        rings.append((r0 + (r1 - r0) * t, r0 + body_len * t))
+    # top hemisphere (centre at z=length-r1)
+    for k in range(cap_rings):
+        phi = (math.pi / 2.0) * k / cap_rings
+        rings.append((r1 * math.cos(phi), (length - r1) + r1 * math.sin(phi)))
+    v = []
+    for (r, z) in rings:
+        for i in range(sides):
+            a = 2.0 * math.pi * i / sides
+            v.append((math.cos(a) * r, math.sin(a) * r, z))
+    bottom_pole = len(v)
+    v.append((0.0, 0.0, 0.0))
+    top_pole = len(v)
+    v.append((0.0, 0.0, length))
+    f = []
+    n_rings = len(rings)
+    for i in range(sides):
+        j = (i + 1) % sides
+        f.append((bottom_pole, j, i))
+    for r in range(n_rings - 1):
+        a0 = r * sides
+        a1 = (r + 1) * sides
+        for i in range(sides):
+            j = (i + 1) % sides
+            f.append((a0 + i, a0 + j, a1 + j, a1 + i))
+    last = (n_rings - 1) * sides
+    for i in range(sides):
+        j = (i + 1) % sides
+        f.append((top_pole, last + i, last + j))
+    return v, f
+
+
+def capsule(name, p0, p1, r0, r1, mat, sides=10, cap_rings=3, body_rings=1, parent=None):
+    """Smooth capsule from p0 to p1 (rounded ends)."""
+    p0, p1 = Vector(p0), Vector(p1)
+    axis = p1 - p0
+    L = axis.length
+    if L < 1e-8:
+        raise ValueError("capsule: zero length")
+    axis.normalize()
+    ref = Vector((0, 0, 1)) if abs(axis.z) < 0.95 else Vector((1, 0, 0))
+    x_axis = axis.cross(ref).normalized()
+    z_axis = x_axis.cross(axis).normalized()
+    v, f = capsule_geo(r0, r1, L, sides, cap_rings, body_rings)
+    wv = []
+    for (lx, ly, lz) in v:
+        q = p0 + x_axis * lx + z_axis * ly + axis * lz
+        wv.append((q.x, q.y, q.z))
+    return make_obj(name, wv, f, mat, parent=parent, smooth=True)
+
+
+def loft_geo(rings, cap_start=True, cap_end=True):
+    """Loft through a list of rings (each a list of (x,y,z) points, same count)."""
+    n = len(rings[0])
+    v = [p for ring in rings for p in ring]
+    f = []
+    for r in range(len(rings) - 1):
+        a0 = r * n
+        a1 = (r + 1) * n
+        for i in range(n):
+            j = (i + 1) % n
+            f.append((a0 + i, a0 + j, a1 + j, a1 + i))
+    if cap_start:
+        f.append(tuple(reversed(range(n))))
+    if cap_end:
+        base = (len(rings) - 1) * n
+        f.append(tuple(base + i for i in range(n)))
+    return v, f
+
+
+def loft(name, rings, mat, cap_start=True, cap_end=True, parent=None, smooth=True):
+    v, f = loft_geo(rings, cap_start, cap_end)
+    return make_obj(name, v, f, mat, parent=parent, smooth=smooth)
+
+
+def ellipse_ring(cx, cy, cz, rx, ry, n=16, phase=0.0, mod=None):
+    """Ring of n points around (cx, cy) at height cz. mod(angle) -> radial multiplier."""
+    pts = []
+    for i in range(n):
+        a = phase + 2.0 * math.pi * i / n
+        m = mod(a) if mod is not None else 1.0
+        pts.append((cx + math.cos(a) * rx * m, cy + math.sin(a) * ry * m, cz))
+    return pts
+
+
+def add_vertex_colors(obj, variation=0.10, tint=0.025, seed=0.0):
+    """Add a 'Col' colour attribute with subtle procedural variation (multiplies base colour)."""
+    mesh = obj.data
+    if "Col" in mesh.color_attributes:
+        return
+    ca = mesh.color_attributes.new(name="Col", type="BYTE_COLOR", domain="CORNER")
+    verts = mesh.vertices
+    for poly in mesh.polygons:
+        # per-face hash for gentle patchiness
+        fh = math.sin((poly.index + 1) * 12.9898 + seed * 7.13) * 43758.5453
+        fh = fh - math.floor(fh)
+        for li in poly.loop_indices:
+            v = verts[mesh.loops[li].vertex_index].co
+            low = 0.5 + 0.5 * math.sin(v.x * 2.1 + v.y * 1.7 + v.z * 1.3 + seed * 3.1)
+            low2 = 0.5 + 0.5 * math.sin(v.x * 3.3 - v.y * 2.4 + v.z * 2.7 + seed * 5.3 + 1.7)
+            low3 = 0.5 + 0.5 * math.sin(v.x * 1.3 + v.y * 3.1 - v.z * 2.2 + seed * 2.7 + 3.9)
+            bright = 1.0 - variation * (0.45 * low + 0.35 * fh + 0.20 * low2)
+            r = min(1.0, max(0.0, bright * (1.0 + tint * (low2 - 0.5) * 2.0)))
+            g = min(1.0, max(0.0, bright * (1.0 + tint * (low3 - 0.5) * 2.0)))
+            b = min(1.0, max(0.0, bright * (1.0 - tint * (low - 0.5) * 2.0)))
+            ca.data[li].color = (r, g, b, 1.0)
 
 
 # ---------------------------------------------------------------------------
@@ -566,11 +756,15 @@ def collect_hierarchy(objs):
     return out
 
 
-def export_glb(name, objs):
+def export_glb(name, objs, vc_variation=0.10, vc_tint=0.025):
     os.makedirs(MODELS_DIR, exist_ok=True)
     path = os.path.join(MODELS_DIR, name + ".glb")
     # Select the whole hierarchy: parents and every child (e.g. grain_store -> body, door).
     all_objs = collect_hierarchy(objs)
+    # Every mesh gets a 'Col' vertex colour attribute (procedural variation, exported as COLOR_0).
+    for o in all_objs:
+        if o.type == "MESH":
+            add_vertex_colors(o, variation=vc_variation, tint=vc_tint, seed=len(o.name) * 0.37)
     bpy.ops.object.select_all(action="DESELECT")
     for o in all_objs:
         o.select_set(True)
@@ -584,6 +778,7 @@ def export_glb(name, objs):
         export_materials="EXPORT",
         export_texcoords=False,
         export_normals=True,
+        export_vertex_color="ACTIVE",
         export_cameras=False,
         export_lights=False,
         export_animations=False,
@@ -591,6 +786,9 @@ def export_glb(name, objs):
         export_morph=False,
         export_extras=False,
     )
+    size = os.path.getsize(path)
+    if size > 3 * 1024 * 1024:
+        print("WARNING: %s is %.2f MB (> 3 MB)" % (path, size / (1024.0 * 1024.0)))
     return path
 
 
@@ -636,8 +834,43 @@ def _sun(name, energy, color, rot, shadow=True, angle=0.09):
     return obj
 
 
-def render_previews(name, objs, ground="earth", margin=1.12):
-    """Render <name>.png at 960x540 and <name>_small.png at 480x270 (raw; upscaled later).
+def _preview_vc_on():
+    """Temporarily multiply each palette material by the 'Col' vertex colours for previews."""
+    saved = []
+    for mat in bpy.data.materials:
+        if mat.name.startswith("_") or mat.node_tree is None:
+            continue
+        nt = mat.node_tree
+        bsdf = nt.nodes.get("Principled BSDF")
+        if bsdf is None:
+            continue
+        base = tuple(bsdf.inputs["Base Color"].default_value)
+        attr = nt.nodes.new("ShaderNodeVertexColor")
+        attr.layer_name = "Col"
+        mix = nt.nodes.new("ShaderNodeMixRGB")
+        mix.blend_type = "MULTIPLY"
+        mix.inputs[0].default_value = 1.0
+        mix.inputs[1].default_value = base
+        nt.links.new(attr.outputs["Color"], mix.inputs[2])
+        nt.links.new(mix.outputs[0], bsdf.inputs["Base Color"])
+        saved.append((mat, base, attr, mix))
+    return saved
+
+
+def _preview_vc_off(saved):
+    for mat, base, attr, mix in saved:
+        nt = mat.node_tree
+        bsdf = nt.nodes.get("Principled BSDF")
+        for link in list(bsdf.inputs["Base Color"].links):
+            nt.links.remove(link)
+        bsdf.inputs["Base Color"].default_value = base
+        nt.nodes.remove(attr)
+        nt.nodes.remove(mix)
+
+
+def render_previews(name, objs, ground="earth", margin=1.12, closeup=True):
+    """Render <name>.png at 960x540, <name>_small.png at 480x270 (raw; upscaled later)
+    and <name>_close.png at 960x540 (zoomed close-up).
 
     Camera: orthographic, tilted 35 degrees down and turned 45 degrees (the game
     camera angle), looking at the model from the front-right.
@@ -722,6 +955,7 @@ def render_previews(name, objs, ground="earth", margin=1.12):
     scene.camera = cam
     rig.append(cam)
 
+    saved_vc = _preview_vc_on()
     # Normal size 960x540.
     scene.render.resolution_x = 960
     scene.render.resolution_y = 540
@@ -732,6 +966,16 @@ def render_previews(name, objs, ground="earth", margin=1.12):
     scene.render.resolution_y = 270
     scene.render.filepath = os.path.join(PREVIEWS_DIR, name + "_small.png")
     bpy.ops.render.render(write_still=True)
+    # Close-up 960x540: zoomed in, centred slightly above the model centre.
+    if closeup:
+        scene.render.resolution_x = 960
+        scene.render.resolution_y = 540
+        cam_data.ortho_scale = ortho * 0.55
+        close_target = target + up * (0.08 * height)
+        cam.location = close_target - fwd * 40.0
+        scene.render.filepath = os.path.join(PREVIEWS_DIR, name + "_close.png")
+        bpy.ops.render.render(write_still=True)
+    _preview_vc_off(saved_vc)
 
     # Clean up the rig so it never leaks into the .blend library.
     for o in rig:
