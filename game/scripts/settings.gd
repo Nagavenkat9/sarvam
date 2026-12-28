@@ -8,6 +8,7 @@ const UiStyle = preload("res://scripts/ui_style.gd")
 var vol_slider: HSlider
 var vol_label: Label
 var full_check: CheckButton
+var pixel_buttons := {}
 var server_edit: LineEdit
 var judge_check: CheckButton
 var back_btn: Button
@@ -21,13 +22,13 @@ func _ready() -> void:
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.03, 0.04, 0.86)
+	dim.color = Color(0.04, 0.025, 0.015, 0.86)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	var panel := UiStyle.panel(Color(0.11, 0.11, 0.14, 0.99), Color(0.4, 0.4, 0.46), 28)
+	var panel := UiStyle.panel(UiStyle.WOOD, UiStyle.BORDER, 28)
 	panel.custom_minimum_size = Vector2(720, 0)
 	center.add_child(panel)
 	var v := VBoxContainer.new()
@@ -64,6 +65,21 @@ func _build() -> void:
 	full_check.add_theme_font_size_override("font_size", 20)
 	full_check.toggled.connect(_on_fullscreen)
 	v.add_child(full_check)
+
+	# Pixel look.
+	v.add_child(UiStyle.label("Pixel look", 20, UiStyle.TEXT))
+	var prow := HBoxContainer.new()
+	prow.add_theme_constant_override("separation", 8)
+	v.add_child(prow)
+	for item in [["strong", "Strong 480×270"], ["light", "Light 960×540"], ["off", "Off (full window)"]]:
+		var pb := Button.new()
+		pb.text = item[1]
+		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pb.custom_minimum_size = Vector2(0, 42)
+		pb.add_theme_font_size_override("font_size", 16)
+		pb.pressed.connect(_on_pixel.bind(item[0]))
+		prow.add_child(pb)
+		pixel_buttons[item[0]] = pb
 
 	# Server address.
 	v.add_child(UiStyle.label("Server address", 20, UiStyle.TEXT))
@@ -109,6 +125,7 @@ func open() -> void:
 	full_check.set_pressed_no_signal(Game.fullscreen)
 	server_edit.text = Game.server_url
 	judge_check.set_pressed_no_signal(Game.judge)
+	_refresh_pixel()
 	visible = true
 	back_btn.grab_focus()
 
@@ -118,6 +135,15 @@ func _on_volume(v: float) -> void:
 
 func _on_fullscreen(on: bool) -> void:
 	Game.set_fullscreen(on)
+
+func _on_pixel(mode: String) -> void:
+	Game.set_pixel_mode(mode)
+	_refresh_pixel()
+
+func _refresh_pixel() -> void:
+	for code in pixel_buttons:
+		var col := UiStyle.AMBER if code == Game.pixel_mode else UiStyle.TEXT
+		pixel_buttons[code].add_theme_color_override("font_color", col)
 
 func _on_server_submit(_text: String) -> void:
 	_apply_server()
@@ -134,7 +160,7 @@ func _close() -> void:
 	visible = false
 	closed.emit()
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event.is_action_pressed("ui_cancel"):

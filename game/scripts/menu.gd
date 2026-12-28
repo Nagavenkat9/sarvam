@@ -23,15 +23,22 @@ func _ready() -> void:
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
-	bg.color = Color(0.07, 0.07, 0.09)
+	bg.color = UiStyle.WOOD_DARK
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	# Warm band behind the title.
+	# Warm wood band behind the title with a turmeric line under it.
 	var band := ColorRect.new()
-	band.color = Color(0.16, 0.11, 0.07)
+	band.color = Color(0.27, 0.15, 0.085)
 	band.anchor_right = 1.0
 	band.anchor_bottom = 0.42
 	add_child(band)
+	var line := ColorRect.new()
+	line.color = UiStyle.AMBER
+	line.anchor_right = 1.0
+	line.anchor_top = 0.42
+	line.anchor_bottom = 0.42
+	line.offset_bottom = 4
+	add_child(line)
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -45,7 +52,7 @@ func _build() -> void:
 	title.add_theme_font_override("font", UiStyle.bold_font())
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
-	var sub := UiStyle.label("A voice-driven game of power", 22, Color(0.85, 0.8, 0.7))
+	var sub := UiStyle.label("A voice-driven game of power", 22, UiStyle.DIM)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var gap := Control.new()
@@ -102,13 +109,13 @@ func _build_lang_panel() -> void:
 	lang_panel.visible = false
 	add_child(lang_panel)
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.02, 0.03, 0.82)
+	dim.color = Color(0.04, 0.025, 0.015, 0.84)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lang_panel.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lang_panel.add_child(center)
-	var panel := UiStyle.panel(Color(0.12, 0.12, 0.15, 0.99), Color(0.4, 0.4, 0.46), 28)
+	var panel := UiStyle.panel(UiStyle.WOOD, UiStyle.BORDER, 28)
 	panel.custom_minimum_size = Vector2(520, 0)
 	center.add_child(panel)
 	var v := VBoxContainer.new()

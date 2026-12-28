@@ -6,6 +6,7 @@ const UiStyle = preload("res://scripts/ui_style.gd")
 
 var fails := 0
 var level: Node
+var test_server := "http://localhost:8080"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -81,6 +82,12 @@ func _run() -> void:
 	var save_backup := PackedByteArray()
 	if had_save:
 		save_backup = FileAccess.get_file_as_bytes(Game.SAVE_PATH)
+	# Tests use the mock server. Set TEST_SERVER to use another port (e.g. http://localhost:8081).
+	test_server = OS.get_environment("TEST_SERVER")
+	if test_server == "":
+		test_server = Game.DEFAULT_SERVER
+	Game.set_server_url(test_server)
+	Game.set_pixel_mode("light")
 	level = preload("res://scenes/level.tscn").instantiate()
 	add_child(level)
 	await wait_frames(3)
@@ -88,9 +95,10 @@ func _run() -> void:
 	# --- Pixel filter ---
 	var vp: SubViewport = level.viewport
 	var scr: TextureRect = level.screen
-	check(vp.size == Vector2i(480, 270), "SubViewport is 480x270")
-	check(level.PIXEL_SIZE == Vector2i(480, 270), "PIXEL_SIZE constant is 480x270")
-	check(scr.texture != null and scr.texture.get_size() == Vector2(480, 270), "Screen shows the SubViewport texture")
+	check(vp.size == Vector2i(960, 540), "SubViewport is 960x540 by default (light pixel look)")
+	check(level.PIXEL_SIZE == Vector2i(960, 540), "PIXEL_SIZE constant is 960x540")
+	check(level.PIXEL_STRONG == Vector2i(480, 270), "PIXEL_STRONG constant is 480x270")
+	check(scr.texture != null and scr.texture.get_size() == Vector2(960, 540), "Screen shows the SubViewport texture")
 	check(scr.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Screen uses Nearest filtering")
 	check(vp.msaa_3d == Viewport.MSAA_DISABLED and vp.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED, "Anti-aliasing is off")
 	check(level.talk.get_viewport() != vp and level.grade.get_viewport() != vp, "Talk and grade UI are outside the SubViewport")
@@ -362,11 +370,23 @@ func _run_step8() -> void:
 		check(a == b, "game/content/level_02.json is an exact copy of content/level_02.json")
 	else:
 		print("SKIP: top-level content/level_02.json not found")
+	for lv in [1, 3]:
+		var root_file := ProjectSettings.globalize_path("res://").path_join("../content/level_%02d.json" % lv)
+		if FileAccess.file_exists(root_file):
+			var ga := FileAccess.get_file_as_bytes("res://content/level_%02d.json" % lv)
+			var gb := FileAccess.get_file_as_bytes(root_file)
+			check(ga == gb, "game/content/level_%02d.json is an exact copy of content/level_%02d.json" % [lv, lv])
 	check(FileAccess.file_exists("res://tools/sync.bat"), "sync.bat exists")
 	var sync_text := FileAccess.get_file_as_string("res://tools/sync.bat")
 	check(sync_text.contains("content") and sync_text.contains("voices") and sync_text.contains("xcopy"), "sync.bat copies content and voices")
 	check(_cutscene_matches(level.CUTSCENE, level.level_data.cutscene), "Fallback cutscene matches the level file")
 	check(level.level_data.cutscene.size() == 5, "Level file has 5 cutscene steps")
+	var json1 = JSON.parse_string(FileAccess.get_file_as_string("res://content/level_01.json"))
+	var json3 = JSON.parse_string(FileAccess.get_file_as_string("res://content/level_03.json"))
+	if json1 is Dictionary:
+		check(_cutscene_matches(level.LEVEL_1.cutscene, json1.cutscene), "Level 1 fallback cutscene matches its level file")
+	if json3 is Dictionary:
+		check(_cutscene_matches(level.LEVEL_3.cutscene, json3.cutscene), "Level 3 fallback cutscene matches its level file")
 
 	# --- Fonts ---
 	var font := UiStyle.font()
@@ -401,8 +421,9 @@ func _run_step8() -> void:
 	check(not Game.is_unlocked(5) and not Game.is_unlocked(6), "C on a medium level does not unlock hard levels")
 	Game.best = {}
 	Game.judge = true
-	check(Game.level_exists(2) and Game.is_unlocked(2), "Judge mode keeps existing Level 2 open")
-	check(not Game.level_exists(3) and not Game.is_unlocked(3), "Judge mode does not unlock levels that do not exist")
+	check(Game.level_exists(1) and Game.level_exists(2) and Game.level_exists(3), "Levels 1, 2 and 3 exist")
+	check(Game.is_unlocked(1) and Game.is_unlocked(2) and Game.is_unlocked(3), "Judge mode opens all three existing levels")
+	check(not Game.level_exists(4) and not Game.is_unlocked(4), "Judge mode does not unlock levels that do not exist")
 	Game.judge = old_judge
 	Game.best = old_best
 	Game.save()
@@ -422,6 +443,12 @@ func _run_step8() -> void:
 	check(Game.server_url == "http://example.com:9000" and Api.base_url == "http://example.com:9000", "Server address updates Game and api.gd")
 	settings.judge_check.button_pressed = true
 	check(Game.judge, "Judge mode toggle updates Game")
+	check(settings.pixel_buttons.has("strong") and settings.pixel_buttons.has("light") and settings.pixel_buttons.has("off"), "Settings has strong, light and off pixel choices")
+	settings._on_pixel("strong")
+	check(Game.pixel_mode == "strong" and Game.pixel_size() == Vector2i(480, 270), "Pixel strong is 480x270")
+	settings._on_pixel("off")
+	check(Game.pixel_mode == "off" and Game.pixel_size() == Vector2i(maxi(320, get_window().size.x), maxi(180, get_window().size.y)), "Pixel off uses the full window size")
+	settings._on_pixel("strong")
 	var closed_flag := [false]
 	settings.closed.connect(func(): closed_flag[0] = true)
 	settings._close()
@@ -433,25 +460,41 @@ func _run_step8() -> void:
 	check(bool(cfg.get_value("settings", "judge", false)), "Judge mode is saved")
 	check(bool(cfg.get_value("settings", "fullscreen", false)), "Fullscreen is saved")
 	check(str(cfg.get_value("game", "lang", "")) == "en", "Language is saved")
+	check(str(cfg.get_value("settings", "pixel", "")) == "strong", "Pixel mode is saved")
 	# Loading the save file restores the settings.
 	Game.volume = 100
 	Game.server_url = Game.DEFAULT_SERVER
 	Game.judge = false
 	Game.fullscreen = false
+	Game.pixel_mode = "light"
 	Game.load_save()
-	check(Game.volume == 40 and Game.server_url == "http://example.com:9000" and Game.judge and Game.fullscreen, "load_save restores settings from user://save.cfg")
+	check(Game.volume == 40 and Game.server_url == "http://example.com:9000" and Game.judge and Game.fullscreen and Game.pixel_mode == "strong", "load_save restores settings from user://save.cfg")
 	settings.queue_free()
 	# api.gd uses the address from Settings.
 	var wrong: Dictionary = await Api.health()
 	check(not wrong.ok, "api.gd uses the server address from Settings")
-	Game.set_server_url(Game.DEFAULT_SERVER)
+	Game.set_server_url(test_server)
 	Game.set_volume(100)
 	Game.set_fullscreen(false)
 	Game.set_judge(false)
 	Game.set_lang("en")
-	check(Api.base_url == "http://localhost:8080", "Default server address is http://localhost:8080")
+	Game.set_pixel_mode("light")
+	check(Game.DEFAULT_SERVER == "http://localhost:8080", "Default server address is http://localhost:8080")
+	check(Api.base_url == test_server, "api.gd uses the configured server address")
 	var health: Dictionary = await Api.health()
-	check(health.ok, "Default address reaches the mock server")
+	check(health.ok, "Configured address reaches the mock server")
+	# Pixel modes on the level view.
+	Game.set_pixel_mode("strong")
+	level._setup_view()
+	check(level.viewport.size == Vector2i(480, 270) and level.screen.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Pixel strong sets the view to 480x270")
+	Game.set_pixel_mode("light")
+	level._setup_view()
+	check(level.viewport.size == Vector2i(960, 540) and level.screen.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Pixel light sets the view to 960x540")
+	Game.set_pixel_mode("off")
+	level._setup_view()
+	check(level.viewport.size == Game.pixel_size() and level.screen.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "Pixel off uses the full window size and smooth filter")
+	Game.set_pixel_mode("light")
+	level._setup_view()
 
 	# --- Menu ---
 	var menu: Control = preload("res://scenes/menu.tscn").instantiate()
@@ -514,7 +557,7 @@ func _run_step8() -> void:
 	check(map.info_place.text.contains("Grain store") and map.info_place.text.contains("Easy"), "Hover shows place and mode")
 	check(map.info_best.text.begins_with("Best grade:"), "Hover shows the best grade")
 	check(map.info_status.text == "Play", "Level 2 shows Play")
-	# Clicking a coming-soon place.
+	# Clicking a locked place.
 	Game.best = {}
 	var cpos: Vector2 = get_viewport().get_final_transform() * map.marker_pos(3)
 	var down := InputEventMouseButton.new()
@@ -531,16 +574,18 @@ func _run_step8() -> void:
 	up.pressed = false
 	Input.parse_input_event(up)
 	await wait_frames(3)
-	check(map.hovered == 3 and map.toast.visible and map.toast.text == "Level 3 is coming soon.", "Clicking Level 3 says Coming soon")
-	check(map.info_status.text.contains("Coming soon"), "Coming-soon place says Coming soon")
-	check(Game.current_level == 2, "Clicking a coming-soon place does not start a level")
+	check(map.hovered == 3 and map.toast.visible and map.toast.text == "Locked: Finish Levels 1 and 2", "Clicking locked Level 3 shows what is needed")
+	check(map.info_status.text.contains("Locked") and map.info_status.text.contains("Finish Levels 1 and 2"), "Locked Level 3 says what is needed")
+	check(Game.current_level == 2, "Clicking a locked place does not start a level")
 	map.choose_place(5)
-	check(map.toast.text == "Level 5 is coming soon.", "Level 5 also says Coming soon")
+	check(map.toast.text == "Level 5 is coming soon.", "Level 5 says Coming soon")
 	check(map.info_status.text.contains("Finish Levels 3 and 4 with B or better"), "Locked hard level shows what is needed")
-	# Judge mode still shows unbuilt levels as Coming soon.
+	# Judge mode opens existing Level 3 but keeps unbuilt Level 4 as Coming soon.
 	Game.judge = true
-	map.choose_place(3)
-	check(map.toast.text == "Level 3 is coming soon." and map.info_status.text.contains("Coming soon"), "Judge mode does not make unbuilt levels playable")
+	map._show_info(3)
+	check(map.info_status.text == "Play", "Judge mode shows Level 3 as Play")
+	map.choose_place(4)
+	check(map.toast.text == "Level 4 is coming soon." and map.info_status.text.contains("Coming soon"), "Judge mode does not make unbuilt levels playable")
 	Game.judge = false
 	Game.best = old_best
 	map.queue_free()
@@ -642,7 +687,7 @@ func _test_models() -> void:
 	village.cross_cart()
 	await wait_until(func(): return village.cart_cross.position.z < z0 - 2.0, 300)
 	check(village.cart_cross.position.z < z0 - 2.0, "Cart with model still crosses the bridge")
-	check(village.get_node_or_null("Model_palm") != null and village.get_node_or_null("Model_banana") != null, "palm and banana models are used")
+	check(village.get_node("Decor").get_node_or_null("Item_palm") != null and village.get_node("Decor").get_node_or_null("Item_banana") != null, "palm and banana models are used")
 	var shape := village.get_node("Store/Body/Shape") as CollisionShape3D
 	check(shape != null and shape.shape is BoxShape3D, "Store collision stays a simple box")
 	var house_shape := village.get_node("HouseA/Body/Shape") as CollisionShape3D
@@ -725,7 +770,7 @@ func _cutscene_matches(a: Array, b: Array) -> bool:
 	return true
 
 func _cam_snapped() -> bool:
-	var px: float = level.CAM_SIZE / float(level.PIXEL_SIZE.y)
+	var px: float = level.CAM_SIZE / float(level.viewport.size.y)
 	var b: Basis = level.cam.global_transform.basis
 	var pos: Vector3 = level.cam.global_position
 	var fx: float = absf(pos.dot(b.x) / px - roundf(pos.dot(b.x) / px))

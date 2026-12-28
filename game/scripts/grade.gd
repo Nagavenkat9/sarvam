@@ -25,7 +25,7 @@ func _build() -> void:
 	theme = UiStyle.make_theme()
 
 	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.04, 0.05, 0.93)
+	dim.color = Color(0.04, 0.025, 0.015, 0.94)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -33,7 +33,7 @@ func _build() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	var panel := _panel(Color(0.1, 0.1, 0.12, 0.98))
+	var panel := _panel(UiStyle.WOOD)
 	panel.custom_minimum_size = Vector2(940, 0)
 	center.add_child(panel)
 	var v := VBoxContainer.new()
@@ -50,7 +50,7 @@ func _build() -> void:
 	letter = Label.new()
 	letter.text = "A"
 	letter.add_theme_font_size_override("font_size", 190)
-	letter.add_theme_color_override("font_color", Color(0.95, 0.74, 0.3))
+	letter.add_theme_color_override("font_color", UiStyle.AMBER)
 	letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	letter.custom_minimum_size = Vector2(220, 200)
@@ -103,7 +103,7 @@ func _label(text: String, size: int, color: Color) -> Label:
 	return UiStyle.label(text, size, color)
 
 func _panel(color: Color) -> PanelContainer:
-	return UiStyle.panel(color, Color(0.35, 0.35, 0.4), 28)
+	return UiStyle.panel(color, UiStyle.BORDER, 28)
 
 func show_grade(data: Dictionary, level := 2) -> void:
 	visible = true
@@ -159,11 +159,11 @@ func _fill_row(row_name: String, value: int, max_value: int) -> void:
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.95, 0.74, 0.3)
+	fill.bg_color = UiStyle.AMBER
 	fill.set_corner_radius_all(4)
 	bar.add_theme_stylebox_override("fill", fill)
 	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.2, 0.2, 0.23)
+	bg.bg_color = UiStyle.WOOD_LIGHT
 	bg.set_corner_radius_all(4)
 	bar.add_theme_stylebox_override("background", bg)
 	row.add_child(bar)

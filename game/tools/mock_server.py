@@ -19,6 +19,7 @@ import base64
 import io
 import json
 import math
+import os
 import random
 import socket
 import struct
@@ -37,7 +38,7 @@ class DualStackServer(ThreadingHTTPServer):
         self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
         super().server_bind()
 
-PORT = 8080
+PORT = int(os.environ.get("MOCK_PORT", "8080"))
 PATIENCE = 5
 TOTAL_CLUES = 3
 RUNS = {}

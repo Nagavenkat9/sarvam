@@ -20,6 +20,9 @@ func start_level(level: int, lang: String) -> Dictionary:
 func send_clue(run_id: String, clue_id: String) -> Dictionary:
 	return await _post("/clue", {"run_id": run_id, "clue_id": clue_id})
 
+func puzzle(run_id: String, puzzle_id: String) -> Dictionary:
+	return await _post("/puzzle", {"run_id": run_id, "puzzle_id": puzzle_id})
+
 func talk(run_id: String, npc_id: String, text: String) -> Dictionary:
 	return await _post("/talk", {"run_id": run_id, "npc_id": npc_id, "wav_b64": "", "text": text})
 

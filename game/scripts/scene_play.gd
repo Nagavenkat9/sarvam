@@ -6,9 +6,20 @@ signal finished
 
 const Models = preload("res://scripts/models.gd")
 const VOICE_DIR := "res://audio/voices/"
-const CAM_SIZE_START := 11.0
-const CAM_SIZE_END := 9.8
+const CAM_SIZE_START := 6.8
+const CAM_SIZE_END := 5.8
 const KNOWN_ANIMS := ["idle", "walk", "talk", "kneel", "angry", "happy", "sad", "point", "turn_away", "give"]
+const FALLBACK_COLORS := {
+	"farmer": Color(0.55, 0.42, 0.24),
+	"merchant": Color(0.55, 0.2, 0.18),
+	"hero": Color(0.25, 0.35, 0.6),
+	"clerk": Color(0.3, 0.45, 0.6),
+	"minister": Color(0.3, 0.25, 0.55),
+	"foreman": Color(0.7, 0.4, 0.22),
+	"builder": Color(0.45, 0.5, 0.58),
+	"old_man": Color(0.82, 0.76, 0.62),
+	"old_woman": Color(0.9, 0.88, 0.82),
+}
 
 # A grey capsule stand-in with a simple tilt or bend made in code.
 class Figure:
@@ -19,6 +30,7 @@ class Figure:
 	var model: Node3D = null
 	var anim_player: AnimationPlayer = null
 	var use_code := true
+	var fallback_color := Color(0.55, 0.55, 0.58)
 
 	func _ready() -> void:
 		base_y = position.y
@@ -33,7 +45,7 @@ class Figure:
 		mesh.radius = 0.35
 		mesh.height = 1.7
 		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.55, 0.55, 0.58)
+		mat.albedo_color = fallback_color
 		mat.roughness = 1.0
 		mesh.material = mat
 		var body := MeshInstance3D.new()
@@ -64,31 +76,31 @@ class Figure:
 			return
 		t += delta
 		var want_rot := Vector3.ZERO
-		var want_y := 0.0
+		var want_y := sin(t * 2.0) * 0.01
 		match anim:
 			"kneel":
-				want_rot.x = 1.05
-				want_y = -0.25
+				want_rot.x = 0.75
+				want_y = -0.12
 			"sad":
-				want_rot.x = 0.35
-			"angry":
-				want_rot.x = 0.2
-				want_rot.z = sin(t * 18.0) * 0.08
-			"happy":
-				want_y = absf(sin(t * 6.0)) * 0.25
-			"talk":
-				want_rot.x = 0.08 + sin(t * 7.0) * 0.06
-			"walk":
-				want_rot.z = sin(t * 8.0) * 0.12
-				want_y = absf(sin(t * 8.0)) * 0.08
-			"point":
 				want_rot.x = 0.3
+			"angry":
+				want_rot.x = 0.15
+				want_rot.z = sin(t * 18.0) * 0.07
+			"happy":
+				want_y = absf(sin(t * 6.0)) * 0.2
+			"talk":
+				want_rot.x = 0.08 + sin(t * 7.0) * 0.05
+			"walk":
+				want_rot.z = sin(t * 8.0) * 0.1
+				want_y = absf(sin(t * 8.0)) * 0.07
+			"point":
+				want_rot.x = 0.25
 			"turn_away":
 				want_rot.y = PI
 			"give":
-				want_rot.x = 0.4
+				want_rot.x = 0.35
 			_:
-				want_rot.x = sin(t * 1.5) * 0.03
+				want_rot.x = sin(t * 1.5) * 0.02
 		rotation = rotation.lerp(want_rot, minf(1.0, delta * 8.0))
 		position.y = lerpf(position.y, base_y + want_y, minf(1.0, delta * 8.0))
 
@@ -211,7 +223,7 @@ func _play_step(s: Dictionary) -> void:
 			use_anim = "idle"
 		fig.play(use_anim)
 		if cam != null:
-			var look := spot + Vector3(0, 1.0, 0)
+			var look := spot + Vector3(0, 0.95, 0)
 			if cam.global_position.distance_to(look) > 0.05:
 				cam.look_at(look, Vector3.UP)
 
@@ -271,6 +283,7 @@ func _get_figure(who: String) -> Figure:
 		var f := Figure.new()
 		f.name = "Cut_" + who
 		f.model = Models.load_model(who, model_dir)
+		f.fallback_color = FALLBACK_COLORS.get(who, Color(0.55, 0.55, 0.58))
 		world.add_child(f)
 		figures[who] = f
 	return figures[who]
@@ -294,7 +307,7 @@ func _spot_for(who: String, marker: Node3D) -> Vector3:
 		fwd.y = 0.0
 		if fwd.length() > 0.01:
 			fwd = fwd.normalized()
-		var p := marker.global_position + fwd * 2.6
+		var p := marker.global_position + fwd * 2.2
 		p.y = 0.0
 		return p
 	return Vector3.ZERO

@@ -1,17 +1,24 @@
 extends Node3D
-# Level 2: cutscene, explore, find 3 clues, win Dhanraj, win Avva, see the grade.
-# Steps run in order: CUTSCENE -> EXPLORE -> TALK_MAIN -> FLIP -> GRADE.
+# Shared level frame: loads a place and a level file by number, then runs
+# CUTSCENE -> EXPLORE -> TALK_MAIN -> FLIP -> GRADE.
 
 enum Step { CUTSCENE, EXPLORE, TALK_MAIN, FLIP, GRADE }
 
 const LEVEL_ID := 2
-# The 3D world is drawn at this size and scaled up with Nearest filtering.
-const PIXEL_SIZE := Vector2i(480, 270)
+# Default pixel size (light pixel look). Settings can pick strong, light or off.
+const PIXEL_SIZE := Vector2i(960, 540)
+const PIXEL_STRONG := Vector2i(480, 270)
 const CAM_SIZE := 15.0
 const CAM_TILT := Vector3(-35, 45, 0)
+const PLACE_SCENES := {
+	1: "res://scenes/places/office.tscn",
+	2: "res://scenes/places/village.tscn",
+	3: "res://scenes/places/gate.tscn",
+}
+const PuzzleStone = preload("res://scripts/puzzle_stone.gd")
 
-# Placeholder Level 2 data, used when content/level_02.json is missing or incomplete.
-# The cutscene matches content/level_02.json.
+# Built-in fallback data, used when a content file is missing or incomplete.
+# The Level 2 cutscene matches content/level_02.json.
 const CLUES := [
 	{"id": "carts", "spot": "clue_carts", "title": "Carts", "text": "Three loaded carts stand at the river with nowhere to go."},
 	{"id": "bridge", "spot": "clue_bridge", "title": "Bridge", "text": "The bridge is broken, and there is no one to mend it."},
@@ -28,9 +35,44 @@ const CUTSCENE := [
 	{"who": "merchant", "cam": "cam_4", "anim": "turn_away", "sec": 5, "voice": "l2_c4", "text": {"en": "Then you should have sown earlier.", "hi": "", "te": ""}},
 	{"who": "hero", "cam": "cam_4", "anim": "idle", "sec": 4, "voice": "l2_c5", "text": {"en": "He heard every word. None of it was about him.", "hi": "", "te": ""}},
 ]
+const LEVEL_1 := {
+	"clues": [
+		{"id": "slope", "spot": "clue_slope", "title": "Slope", "text": "The canal on the map runs uphill."},
+		{"id": "old_map", "spot": "clue_old_map", "title": "Old map", "text": "The old maps show the correct levels for the canal."},
+		{"id": "seal", "spot": "clue_seal", "title": "Seal", "text": "The plan carries the minister's name. His pride is at stake."},
+	],
+	"npcs": [
+		{"id": "somayya", "spot": "npc_somayya", "part": "main", "name": "Minister Somayya", "greet": "What do you want?", "model": "minister"},
+		{"id": "foreman", "spot": "npc_foreman", "part": "flip", "name": "Foreman", "greet": "Yes, child?", "model": "foreman"},
+	],
+	"cutscene": [
+		{"who": "clerk", "cam": "cam_1", "anim": "point", "sec": 5, "voice": "l1_c1", "text": {"en": "Minister, your canal runs uphill here. I have corrected it.", "hi": "", "te": ""}},
+		{"who": "minister", "cam": "cam_2", "anim": "angry", "sec": 4, "voice": "l1_c2", "text": {"en": "You say this before the whole court?", "hi": "", "te": ""}},
+		{"who": "clerk", "cam": "cam_3", "anim": "happy", "sec": 4, "voice": "l1_c3", "text": {"en": "Anyone can see it. The old maps prove me right.", "hi": "", "te": ""}},
+		{"who": "minister", "cam": "cam_4", "anim": "turn_away", "sec": 5, "voice": "l1_c4", "text": {"en": "Then let the old maps draft the next plan.", "hi": "", "te": ""}},
+		{"who": "hero", "cam": "cam_4", "anim": "idle", "sec": 4, "voice": "l1_c5", "text": {"en": "Next morning, his desk was empty. The court moved on.", "hi": "", "te": ""}},
+	],
+}
+const LEVEL_3 := {
+	"clues": [
+		{"id": "crack", "spot": "clue_crack", "title": "Crack", "text": "A wet line runs down the canal gate."},
+		{"id": "clay", "spot": "clue_clay", "title": "Clay", "text": "Soft clay lies by the bank."},
+		{"id": "pot", "spot": "clue_pot", "title": "Pot", "text": "A pot sits by the bank, ready to pour water."},
+	],
+	"npcs": [
+		{"id": "karim", "spot": "npc_karim", "part": "main", "name": "Ustad Karim", "greet": "What do you want?", "model": "builder"},
+		{"id": "tatayya", "spot": "npc_tatayya", "part": "flip", "name": "Tatayya", "greet": "Yes, child?", "model": "old_man"},
+	],
+	"cutscene": [
+		{"who": "builder", "cam": "cam_1", "anim": "point", "sec": 5, "voice": "l3_c1", "text": {"en": "My rope is stronger. Look how thick it is.", "hi": "", "te": ""}},
+		{"who": "old_man", "cam": "cam_2", "anim": "angry", "sec": 4, "voice": "l3_c2", "text": {"en": "Thick? Mine held a boat through the flood.", "hi": "", "te": ""}},
+		{"who": "builder", "cam": "cam_3", "anim": "point", "sec": 4, "voice": "l3_c3", "text": {"en": "Mine has never snapped. Ask anyone at the gate.", "hi": "", "te": ""}},
+		{"who": "old_man", "cam": "cam_4", "anim": "turn_away", "sec": 5, "voice": "l3_c4", "text": {"en": "You have never tied a real knot in your life.", "hi": "", "te": ""}},
+		{"who": "hero", "cam": "cam_4", "anim": "idle", "sec": 4, "voice": "l3_c5", "text": {"en": "Night fell. The argument went on. The boat drifted away.", "hi": "", "te": ""}},
+	],
+}
 
 @onready var viewport: SubViewport = $Viewport
-@onready var world: Node3D = $Viewport/World
 @onready var cam: Camera3D = $Viewport/Camera
 @onready var sun: DirectionalLight3D = $Viewport/Sun
 @onready var screen: TextureRect = $UI/Screen
@@ -40,6 +82,7 @@ const CUTSCENE := [
 @onready var grade: Control = $UI/Grade
 @onready var pause_menu: Control = $UI/Pause
 
+var world: Node3D
 var level_data := {}
 var level_id := LEVEL_ID
 var main_id := "dhanraj"
@@ -57,6 +100,7 @@ var found := {}
 var won := {}
 var clues := {}
 var npcs := {}
+var stone = null
 
 var prompt: Label
 var toast: Label
@@ -76,9 +120,14 @@ func _ready() -> void:
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size = CAM_SIZE
 	cam.rotation_degrees = CAM_TILT
-	sun.rotation_degrees = Vector3(-50, -35, 0)
+	sun.rotation_degrees = Vector3(-32, -48, 0)
+	sun.directional_shadow_max_distance = 80.0
+	level_id = Game.current_level
+	if not PLACE_SCENES.has(level_id):
+		level_id = LEVEL_ID
+	_load_place()
 	level_data = _load_level()
-	level_id = int(level_data.get("id", Game.current_level))
+	level_id = int(level_data.get("id", level_id))
 	main_id = _find_part("main", "dhanraj")
 	flip_id = _find_part("flip", "avva")
 	_build_ui()
@@ -101,18 +150,43 @@ func _ready() -> void:
 # --- Setup ---
 
 func _setup_view() -> void:
-	# One constant sets the pixel size; everything else follows it.
-	viewport.size = PIXEL_SIZE
+	# Pixel size comes from Settings: strong 480x270, light 960x540, or off (full window).
+	viewport.size = Game.pixel_size()
 	viewport.msaa_3d = Viewport.MSAA_DISABLED
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	viewport.use_taa = false
 	viewport.use_debanding = false
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	screen.texture = viewport.get_texture()
-	screen.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	screen.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if Game.pixel_mode != "off" else CanvasItem.TEXTURE_FILTER_LINEAR
+	if not get_window().size_changed.is_connected(_on_window_resized):
+		get_window().size_changed.connect(_on_window_resized)
+
+func _on_window_resized() -> void:
+	if Game.pixel_mode != "off":
+		return
+	viewport.size = Game.pixel_size()
+	screen.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	cam_pos = hero.global_position + cam_offset if hero != null else cam_pos
+	cam.global_position = _snap_cam(cam_pos)
+
+func _load_place() -> void:
+	var path: String = PLACE_SCENES.get(level_id, PLACE_SCENES[LEVEL_ID])
+	var scene: PackedScene = load(path)
+	world = scene.instantiate()
+	world.name = "World"
+	viewport.add_child(world)
+	viewport.move_child(world, 0)
 
 func _level_file() -> String:
-	return "res://content/level_%02d.json" % Game.current_level
+	return "res://content/level_%02d.json" % level_id
+
+func _fallback_data() -> Dictionary:
+	if level_id == 1:
+		return LEVEL_1
+	if level_id == 3:
+		return LEVEL_3
+	return {"clues": CLUES, "npcs": NPCS, "cutscene": CUTSCENE}
 
 func _load_level() -> Dictionary:
 	var data := {}
@@ -124,7 +198,8 @@ func _load_level() -> Dictionary:
 			if parsed is Dictionary:
 				data = parsed
 			else:
-				push_warning("Level file is not valid JSON. Using placeholder data.")
+				push_warning("Level file is not valid JSON. Using built-in data.")
+	var fallback := _fallback_data()
 	var clues_out: Array = []
 	var raw_clues = data.get("clues", [])
 	if raw_clues is Array and not raw_clues.is_empty():
@@ -142,7 +217,7 @@ func _load_level() -> Dictionary:
 				"model": str(c.get("model", cid)),
 			})
 	if clues_out.is_empty():
-		for c in CLUES:
+		for c in fallback.clues:
 			clues_out.append({"id": c.id, "spot": c.spot, "title": c.title, "text": c.text, "model": c.id})
 	var npcs_out: Array = []
 	var raw_npcs = data.get("npcs", [])
@@ -155,7 +230,7 @@ func _load_level() -> Dictionary:
 				continue
 			var part := str(n.get("part", "main"))
 			var greet := "What do you want?" if part == "main" else "Yes, child?"
-			for p in NPCS:
+			for p in fallback.npcs:
 				if p.id == nid:
 					greet = p.greet
 			npcs_out.append({
@@ -167,15 +242,15 @@ func _load_level() -> Dictionary:
 				"model": str(n.get("model", "")),
 			})
 	if npcs_out.is_empty():
-		for n in NPCS:
-			npcs_out.append({"id": n.id, "spot": n.spot, "part": n.part, "name": n.name, "greet": n.greet, "model": ""})
+		for n in fallback.npcs:
+			npcs_out.append({"id": n.id, "spot": n.spot, "part": n.part, "name": n.name, "greet": n.greet, "model": str(n.get("model", ""))})
 	var cut: Array = []
 	var raw_cut = data.get("cutscene", [])
 	if raw_cut is Array and not raw_cut.is_empty():
 		cut = raw_cut
 	else:
-		cut = CUTSCENE
-	return {"id": data.get("id", LEVEL_ID), "clues": clues_out, "npcs": npcs_out, "cutscene": cut}
+		cut = fallback.cutscene
+	return {"id": data.get("id", level_id), "clues": clues_out, "npcs": npcs_out, "cutscene": cut}
 
 func _pick(v) -> String:
 	# Empty language falls back to English.
@@ -205,8 +280,8 @@ func _build_ui() -> void:
 
 	prompt = Label.new()
 	prompt.add_theme_font_size_override("font_size", 24)
-	prompt.add_theme_color_override("font_color", Color(1, 1, 1))
-	prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	prompt.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
+	prompt.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
 	prompt.add_theme_constant_override("outline_size", 10)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -220,8 +295,8 @@ func _build_ui() -> void:
 
 	toast = Label.new()
 	toast.add_theme_font_size_override("font_size", 22)
-	toast.add_theme_color_override("font_color", Color(1.0, 0.9, 0.65))
-	toast.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	toast.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
+	toast.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
 	toast.add_theme_constant_override("outline_size", 10)
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -236,8 +311,8 @@ func _build_ui() -> void:
 
 	clue_card = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.1, 0.12, 0.95)
-	sb.border_color = Color(0.75, 0.6, 0.3)
+	sb.bg_color = Color(0.17, 0.11, 0.07, 0.96)
+	sb.border_color = Color(0.72, 0.48, 0.24)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(8)
 	sb.set_content_margin_all(16)
@@ -259,7 +334,7 @@ func _build_ui() -> void:
 	cv.add_child(clue_title)
 	clue_text = Label.new()
 	clue_text.add_theme_font_size_override("font_size", 21)
-	clue_text.add_theme_color_override("font_color", Color(0.95, 0.94, 0.9))
+	clue_text.add_theme_color_override("font_color", Color(0.97, 0.93, 0.84))
 	clue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cv.add_child(clue_text)
 
@@ -270,7 +345,7 @@ func _build_ui() -> void:
 	overlay.visible = false
 	ui.add_child(overlay)
 	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.04, 0.05, 0.9)
+	dim.color = Color(0.04, 0.025, 0.015, 0.9)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
 	var center := CenterContainer.new()
@@ -278,8 +353,8 @@ func _build_ui() -> void:
 	overlay.add_child(center)
 	var panel := PanelContainer.new()
 	var psb := StyleBoxFlat.new()
-	psb.bg_color = Color(0.11, 0.11, 0.13, 0.98)
-	psb.border_color = Color(0.35, 0.35, 0.4)
+	psb.bg_color = Color(0.17, 0.11, 0.07, 0.98)
+	psb.border_color = Color(0.55, 0.36, 0.2)
 	psb.set_border_width_all(2)
 	psb.set_corner_radius_all(8)
 	psb.set_content_margin_all(24)
@@ -353,11 +428,21 @@ func _spawn_things() -> void:
 		node.add_to_group("interactable")
 		node.used.connect(_on_npc_used)
 		npcs[n.id] = node
+	# Level 3: the flat stone for the clay gate puzzle.
+	var sm := world.get_node_or_null("puzzle_stone") as Marker3D
+	if sm != null:
+		stone = PuzzleStone.new()
+		stone.name = "PuzzleStone"
+		stone.stone_id = "clay_gate"
+		add_child(stone)
+		stone.global_position = sm.global_position
+		stone.add_to_group("interactable")
+		stone.used.connect(_on_stone_used)
 
 func _marker(marker_name: String) -> Marker3D:
 	var m := world.get_node_or_null(marker_name) as Marker3D
 	if m == null:
-		var msg := "Level 2: marker missing: " + marker_name
+		var msg := "Level %d: marker missing: %s" % [level_id, marker_name]
 		print(msg)
 		push_warning(msg)
 	return m
@@ -454,7 +539,7 @@ func _on_pause_resumed() -> void:
 	get_tree().paused = false
 	_on_near_changed(hero.near)
 
-# --- Clues and people ---
+# --- Clues, puzzle and people ---
 
 func _on_near_changed(target: Node) -> void:
 	if target == null:
@@ -462,6 +547,8 @@ func _on_near_changed(target: Node) -> void:
 	else:
 		prompt.text = "E — " + target.prompt()
 		prompt.visible = true
+		if target.has_method("turn_to") and hero != null:
+			target.turn_to(hero.global_position)
 
 func _on_clue_used(clue: Node) -> void:
 	if busy or run_id == "":
@@ -476,7 +563,30 @@ func _on_clue_used(clue: Node) -> void:
 	found[clue.clue_id] = true
 	notes.set_clues(level_data.clues, found)
 	_show_clue_card(clue.title, clue.text)
+	if stone != null:
+		stone.clues_ready = found.has("clay") and found.has("pot")
 	_on_near_changed(hero.near)
+
+func _on_stone_used(puzzle_stone) -> void:
+	if busy or run_id == "":
+		return
+	if not puzzle_stone.clues_ready:
+		show_toast("Find the soft clay and the pot first.", 3.0)
+		return
+	if puzzle_stone.stage == 0:
+		puzzle_stone.place_clay()
+		show_toast("You place the soft clay on the stone.", 2.5)
+		_on_near_changed(hero.near)
+	elif puzzle_stone.stage == 1:
+		busy = true
+		var res: Dictionary = await Api.puzzle(run_id, str(puzzle_stone.stone_id))
+		busy = false
+		if not res.ok:
+			_handle_error(res)
+			return
+		puzzle_stone.pour_water()
+		show_toast("The clay gate breaks! Show " + _npc_name(main_id) + ".", 4.0)
+		_on_near_changed(hero.near)
 
 func _on_npc_used(npc: Node) -> void:
 	if busy or run_id == "":
@@ -489,8 +599,24 @@ func _on_npc_used(npc: Node) -> void:
 		return
 	step = Step.TALK_MAIN if npc.part == "main" else Step.FLIP
 	prompt.visible = false
+	if npc.has_method("turn_to"):
+		npc.turn_to(hero.global_position)
 	talk.open(npc, run_id, max_patience)
 	get_tree().paused = true
+
+func _main_win_text() -> String:
+	if level_id == 1:
+		return "Minister Somayya will look at the plan himself."
+	if level_id == 3:
+		return "Ustad Karim stares at the broken clay gate."
+	return "The grain store door opens. " + _npc_name(flip_id) + " is waiting by her porch."
+
+func _flip_win_text() -> String:
+	if level_id == 1:
+		return "The men climb out of the trench!"
+	if level_id == 3:
+		return "The work stops at the gate!"
+	return "The first cart crosses the bridge!"
 
 func _on_talk_won(npc_id: String) -> void:
 	patience = talk.patience
@@ -498,15 +624,16 @@ func _on_talk_won(npc_id: String) -> void:
 	get_tree().paused = false
 	if npc_id == main_id:
 		step = Step.FLIP
-		world.open_store()
-		show_toast("The grain store door opens. " + _npc_name(flip_id) + " is waiting by her porch.", 4.5)
+		if world.has_method("on_main_won"):
+			world.on_main_won()
+		show_toast(_main_win_text(), 4.5)
 		_on_near_changed(hero.near)
 	elif npc_id == flip_id:
 		step = Step.GRADE
 		prompt.visible = false
-		world.fix_bridge()
-		world.cross_cart()
-		show_toast("The first cart crosses the bridge!", 3.0)
+		if world.has_method("on_flip_won"):
+			world.on_flip_won()
+		show_toast(_flip_win_text(), 3.0)
 		await get_tree().create_timer(2.4).timeout
 		_finish()
 
@@ -552,8 +679,8 @@ func _process(delta: float) -> void:
 	cam.global_position = _snap_cam(cam_pos)
 
 func _snap_cam(pos: Vector3) -> Vector3:
-	# Snap the camera to whole pixels of the 480x270 view so walking does not shimmer.
-	var px := CAM_SIZE / float(PIXEL_SIZE.y)
+	# Snap the camera to whole pixels of the view so walking does not shimmer.
+	var px := CAM_SIZE / float(maxi(1, viewport.size.y))
 	var b := cam.global_transform.basis
 	var x := roundf(pos.dot(b.x) / px) * px
 	var y := roundf(pos.dot(b.y) / px) * px

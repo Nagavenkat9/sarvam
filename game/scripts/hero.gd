@@ -3,16 +3,34 @@ extends CharacterBody3D
 
 signal near_changed(target)
 
+const Models = preload("res://scripts/models.gd")
+
 @export var speed := 2.8
 @export var reach := 2.4
 @export var cam: Camera3D
 
 var near: Node = null
 var frozen := false   # true while a cutscene plays
+var model: Node3D = null
+var model_y := 0.0
+var walk_t := 0.0
+var idle_t := 0.0
+var moving := false
+
+func _ready() -> void:
+	model = Models.load_model("hero")
+	if model != null:
+		add_child(model)
+		model_y = model.position.y
+		for part_name in ["Body", "Nose"]:
+			var part := get_node_or_null(part_name) as Node3D
+			if part != null:
+				part.visible = false
 
 func _physics_process(delta: float) -> void:
 	if frozen:
 		velocity = Vector3.ZERO
+		moving = false
 		return
 	if not is_on_floor():
 		velocity.y -= 20.0 * delta
@@ -35,10 +53,27 @@ func _physics_process(delta: float) -> void:
 	velocity.z = dir.z * speed
 	move_and_slide()
 
-	if dir.length() > 0.1:
-		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), delta * 12.0)
+	moving = dir.length() > 0.1
+	if moving:
+		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), delta * 16.0)
 
 	_find_near()
+
+func _process(delta: float) -> void:
+	if model == null:
+		return
+	if moving:
+		walk_t += delta * 11.0
+		idle_t = 0.0
+		model.position.y = model_y + absf(sin(walk_t)) * 0.07
+		model.rotation.z = sin(walk_t) * 0.045
+		model.rotation.x = lerpf(model.rotation.x, 0.05, minf(1.0, delta * 8.0))
+	else:
+		idle_t += delta
+		walk_t = 0.0
+		model.position.y = model_y + sin(idle_t * 2.0) * 0.012
+		model.rotation.z = lerpf(model.rotation.z, 0.0, minf(1.0, delta * 8.0))
+		model.rotation.x = lerpf(model.rotation.x, 0.0, minf(1.0, delta * 8.0))
 
 func _find_near() -> void:
 	var best: Node = null

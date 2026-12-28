@@ -18,7 +18,7 @@ func _build() -> void:
 	theme = UiStyle.make_theme()
 
 	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.04, 0.05, 0.85)
+	dim.color = Color(0.04, 0.025, 0.015, 0.86)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -26,7 +26,7 @@ func _build() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	var panel := UiStyle.panel(Color(0.16, 0.14, 0.1, 0.98), Color(0.45, 0.38, 0.25), 28)
+	var panel := UiStyle.panel(Color(0.24, 0.17, 0.09, 0.98), Color(0.6, 0.4, 0.2), 28)
 	panel.custom_minimum_size = Vector2(760, 0)
 	center.add_child(panel)
 

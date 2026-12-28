@@ -34,9 +34,9 @@ mesh = SubResource("Mesh_head")
 
 [node name="Name" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
-pixel_size = 0.005
+pixel_size = 0.007
 billboard = 1
-outline_size = 12
+outline_size = 14
 font_size = 56
 text = "Name"
 

@@ -5,8 +5,9 @@ extends Node
 const SAVE_PATH := "user://save.cfg"
 const DEFAULT_SERVER := "http://localhost:8080"
 const LANGS := ["en", "te", "hi"]
-# Only Level 2 has content in this build.
-const EXISTS := [2]
+const PIXEL_MODES := ["strong", "light", "off"]
+# Levels with content in this build.
+const EXISTS := [1, 2, 3]
 
 var lang := "en"
 var best := {}
@@ -14,6 +15,7 @@ var volume := 100
 var fullscreen := false
 var server_url := DEFAULT_SERVER
 var judge := false
+var pixel_mode := "light"   # strong 480x270, light 960x540, off full window
 var voice_ok := false   # true after the player allows voice once
 var current_level := 2
 
@@ -39,6 +41,9 @@ func load_save() -> void:
 	fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
 	server_url = str(cfg.get_value("settings", "server", server_url))
 	judge = bool(cfg.get_value("settings", "judge", judge))
+	pixel_mode = str(cfg.get_value("settings", "pixel", pixel_mode))
+	if not PIXEL_MODES.has(pixel_mode):
+		pixel_mode = "light"
 	if server_url.strip_edges() == "":
 		server_url = DEFAULT_SERVER
 
@@ -50,6 +55,7 @@ func save() -> void:
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.set_value("settings", "server", server_url)
 	cfg.set_value("settings", "judge", judge)
+	cfg.set_value("settings", "pixel", pixel_mode)
 	cfg.save(SAVE_PATH)
 
 # --- Settings ---
@@ -104,6 +110,19 @@ func set_server_url(url: String) -> void:
 func set_judge(on: bool) -> void:
 	judge = on
 	save()
+
+func set_pixel_mode(mode: String) -> void:
+	if PIXEL_MODES.has(mode):
+		pixel_mode = mode
+		save()
+
+func pixel_size() -> Vector2i:
+	if pixel_mode == "strong":
+		return Vector2i(480, 270)
+	if pixel_mode == "off":
+		var s := get_window().size
+		return Vector2i(maxi(320, s.x), maxi(180, s.y))
+	return Vector2i(960, 540)
 
 # --- Grades and unlocking ---
 

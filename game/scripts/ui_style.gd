@@ -1,9 +1,14 @@
 extends RefCounted
-# Shared look: dark panels, amber accent, readable buttons, Noto fonts with Telugu and Hindi fallbacks.
+# Shared look: dark wood, turmeric and terracotta, with Noto fonts and Telugu/Hindi fallbacks.
 
-const TEXT := Color(0.96, 0.95, 0.92)
-const DIM := Color(0.6, 0.6, 0.66)
-const AMBER := Color(1.0, 0.82, 0.45)
+const TEXT := Color(0.97, 0.93, 0.84)
+const DIM := Color(0.74, 0.64, 0.52)
+const AMBER := Color(0.98, 0.76, 0.3)
+const TERRA := Color(0.8, 0.4, 0.24)
+const WOOD_DARK := Color(0.13, 0.085, 0.055)
+const WOOD := Color(0.2, 0.13, 0.08)
+const WOOD_LIGHT := Color(0.3, 0.19, 0.11)
+const BORDER := Color(0.55, 0.36, 0.2)
 
 const FONT_REGULAR := "res://fonts/NotoSans-Regular.ttf"
 const FONT_BOLD := "res://fonts/NotoSans-Bold.ttf"
@@ -53,14 +58,31 @@ static func make_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = font()
 	t.default_font_size = 18
-	t.set_stylebox("normal", "Button", _box(Color(0.2, 0.2, 0.24), Color(0.45, 0.45, 0.5)))
-	t.set_stylebox("hover", "Button", _box(Color(0.28, 0.28, 0.33), Color(0.6, 0.6, 0.66)))
-	t.set_stylebox("pressed", "Button", _box(Color(0.38, 0.32, 0.2), Color(0.8, 0.65, 0.35)))
-	t.set_stylebox("disabled", "Button", _box(Color(0.14, 0.14, 0.16), Color(0.25, 0.25, 0.28)))
+	t.set_stylebox("normal", "Button", _box(Color(0.25, 0.16, 0.095), Color(0.56, 0.38, 0.2)))
+	t.set_stylebox("hover", "Button", _box(Color(0.36, 0.22, 0.12), AMBER))
+	t.set_stylebox("pressed", "Button", _box(Color(0.55, 0.28, 0.16), AMBER))
+	t.set_stylebox("disabled", "Button", _box(Color(0.15, 0.11, 0.08), Color(0.28, 0.22, 0.16)))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_color("font_color", "Button", TEXT)
+	t.set_color("font_hover_color", "Button", Color(1.0, 0.92, 0.72))
+	t.set_color("font_pressed_color", "Button", AMBER)
+	t.set_color("font_disabled_color", "Button", DIM)
+	t.set_stylebox("normal", "LineEdit", _box(Color(0.11, 0.075, 0.05), BORDER, 8))
+	t.set_stylebox("focus", "LineEdit", _box(Color(0.13, 0.085, 0.055), AMBER, 8))
+	t.set_color("font_color", "LineEdit", TEXT)
+	t.set_color("font_placeholder_color", "LineEdit", Color(0.62, 0.52, 0.42))
+	t.set_color("caret_color", "LineEdit", AMBER)
+	t.set_stylebox("slider", "HSlider", _box(Color(0.11, 0.075, 0.05), BORDER, 4))
+	t.set_stylebox("grabber_area", "HSlider", _box(TERRA, TERRA, 4))
+	t.set_stylebox("grabber_area_highlight", "HSlider", _box(AMBER, AMBER, 4))
+	t.set_color("font_color", "CheckButton", TEXT)
+	t.set_color("font_hover_color", "CheckButton", Color(1.0, 0.92, 0.72))
+	t.set_color("font_pressed_color", "CheckButton", TEXT)
+	t.set_color("font_hover_pressed_color", "CheckButton", Color(1.0, 0.92, 0.72))
+	t.set_color("font_color", "Label", TEXT)
 	return t
 
-static func panel(color: Color, border := Color(0.35, 0.35, 0.4), margin := 16) -> PanelContainer:
+static func panel(color := WOOD, border := BORDER, margin := 16) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
@@ -78,11 +100,11 @@ static func label(text: String, size: int, color: Color) -> Label:
 	l.add_theme_color_override("font_color", color)
 	return l
 
-static func _box(color: Color, border: Color) -> StyleBoxFlat:
+static func _box(color: Color, border: Color, margin := 10) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
 	sb.border_color = border
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(10)
+	sb.set_content_margin_all(margin)
 	return sb

@@ -94,7 +94,7 @@ func _build_ui() -> void:
 	add_child(back_btn)
 
 	# Right side: hover details.
-	var panel := UiStyle.panel(Color(0.11, 0.11, 0.14, 0.96), Color(0.4, 0.4, 0.46), 20)
+	var panel := UiStyle.panel(UiStyle.WOOD, UiStyle.BORDER, 20)
 	panel.anchor_left = 0.74
 	panel.anchor_right = 0.98
 	panel.anchor_top = 0.14
@@ -144,7 +144,7 @@ func _show_info(id: int) -> void:
 		info_title.text = "The Kingdom of Veerapuram"
 		info_place.text = "6 places lit · 42 under mist"
 		info_best.text = ""
-		info_status.text = "Only Level 2 can be played now."
+		info_status.text = "Levels 1, 2 and 3 are ready."
 		info_status.add_theme_color_override("font_color", UiStyle.AMBER)
 		info_hint.text = "Hover a place to see its rule, mode and best grade. Click to choose."
 		return
@@ -172,15 +172,15 @@ func _show_info(id: int) -> void:
 	info_hint.text = "Click to play." if (exists and unlocked) else "Click to see more."
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, size.x, size.y), Color(0.06, 0.07, 0.09))
-	draw_rect(map_rect, Color(0.13, 0.14, 0.12))
-	draw_rect(map_rect, Color(0.35, 0.32, 0.24), false, 2.0)
+	draw_rect(Rect2(0, 0, size.x, size.y), UiStyle.WOOD_DARK)
+	draw_rect(map_rect, Color(0.3, 0.22, 0.13))
+	draw_rect(map_rect, UiStyle.BORDER, false, 3.0)
 
 	# Village, river and fort regions.
 	var village: Vector2 = map_rect.position + Vector2(0.26, 0.62) * map_rect.size
-	draw_circle(village, map_rect.size.x * 0.22, Color(0.2, 0.3, 0.18, 0.35))
+	draw_circle(village, map_rect.size.x * 0.22, Color(0.3, 0.42, 0.2, 0.4))
 	var fort: Vector2 = map_rect.position + Vector2(0.82, 0.32) * map_rect.size
-	draw_circle(fort, map_rect.size.x * 0.2, Color(0.32, 0.22, 0.16, 0.4))
+	draw_circle(fort, map_rect.size.x * 0.2, Color(0.45, 0.28, 0.16, 0.45))
 
 	# River curve.
 	var river := PackedVector2Array()
@@ -193,7 +193,7 @@ func _draw() -> void:
 
 	# Paths between places.
 	for i in PLACES.size() - 1:
-		draw_line(marker_pos(int(PLACES[i].id)), marker_pos(int(PLACES[i + 1].id)), Color(0.6, 0.55, 0.4, 0.35), 3.0, true)
+		draw_line(marker_pos(int(PLACES[i].id)), marker_pos(int(PLACES[i + 1].id)), Color(0.85, 0.72, 0.45, 0.4), 3.0, true)
 
 	# 42 faint spots under mist.
 	for s in faint_spots:
@@ -202,7 +202,7 @@ func _draw() -> void:
 		draw_circle(fp, 2.0, Color(0.85, 0.88, 0.92, 0.3))
 	for m in [Vector2(0.14, 0.16), Vector2(0.5, 0.14), Vector2(0.86, 0.16), Vector2(0.14, 0.84), Vector2(0.5, 0.86), Vector2(0.86, 0.84), Vector2(0.3, 0.5), Vector2(0.7, 0.5)]:
 		var mp: Vector2 = map_rect.position + m * map_rect.size
-		draw_circle(mp, map_rect.size.x * 0.10, Color(0.75, 0.82, 0.9, 0.05))
+		draw_circle(mp, map_rect.size.x * 0.10, Color(0.85, 0.82, 0.75, 0.06))
 
 	# 6 lit places.
 	var font := UiStyle.font()
