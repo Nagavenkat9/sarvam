@@ -2,15 +2,18 @@ extends Control
 # The grade screen: a big letter stamps down, then the four score parts fill.
 
 signal play_again
+signal back_to_map
 signal quit
 
 const UiStyle = preload("res://scripts/ui_style.gd")
 
 var letter: Label
 var score_label: Label
+var level_label: Label
 var parts_box: VBoxContainer
 var best_label: Label
 var lesson_label: Label
+var map_btn: Button
 var stamp: Tween
 
 func _ready() -> void:
@@ -58,7 +61,8 @@ func _build() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 10)
 	top.add_child(right)
-	right.add_child(_label("LEVEL 2 — RESULT", 16, Color(0.6, 0.6, 0.66)))
+	level_label = _label("LEVEL 2 — RESULT", 16, Color(0.6, 0.6, 0.66))
+	right.add_child(level_label)
 	score_label = _label("", 34, Color(0.96, 0.95, 0.92))
 	right.add_child(score_label)
 	parts_box = VBoxContainer.new()
@@ -79,6 +83,11 @@ func _build() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", 12)
 	v.add_child(buttons)
+	map_btn = Button.new()
+	map_btn.text = "Back to map"
+	map_btn.custom_minimum_size = Vector2(160, 46)
+	map_btn.pressed.connect(func(): back_to_map.emit())
+	buttons.add_child(map_btn)
 	var again := Button.new()
 	again.text = "Play again"
 	again.custom_minimum_size = Vector2(150, 46)
@@ -96,8 +105,9 @@ func _label(text: String, size: int, color: Color) -> Label:
 func _panel(color: Color) -> PanelContainer:
 	return UiStyle.panel(color, Color(0.35, 0.35, 0.4), 28)
 
-func show_grade(data: Dictionary) -> void:
+func show_grade(data: Dictionary, level := 2) -> void:
 	visible = true
+	level_label.text = "LEVEL " + str(level) + " — RESULT"
 	if stamp != null and stamp.is_valid():
 		stamp.kill()
 	for child in parts_box.get_children():

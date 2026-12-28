@@ -5,13 +5,13 @@ extends Node3D
 enum Step { CUTSCENE, EXPLORE, TALK_MAIN, FLIP, GRADE }
 
 const LEVEL_ID := 2
-const LEVEL_FILE := "res://content/level_02.json"
 # The 3D world is drawn at this size and scaled up with Nearest filtering.
 const PIXEL_SIZE := Vector2i(480, 270)
 const CAM_SIZE := 15.0
 const CAM_TILT := Vector3(-35, 45, 0)
 
 # Placeholder Level 2 data, used when content/level_02.json is missing or incomplete.
+# The cutscene matches content/level_02.json.
 const CLUES := [
 	{"id": "carts", "spot": "clue_carts", "title": "Carts", "text": "Three loaded carts stand at the river with nowhere to go."},
 	{"id": "bridge", "spot": "clue_bridge", "title": "Bridge", "text": "The bridge is broken, and there is no one to mend it."},
@@ -22,10 +22,11 @@ const NPCS := [
 	{"id": "avva", "spot": "npc_avva", "part": "flip", "name": "Avva", "greet": "Yes, child?"},
 ]
 const CUTSCENE := [
-	{"who": "farmer", "cam": "cam_1", "anim": "kneel", "sec": 4, "voice": "l2_c1", "text": {"en": "Seth, remember who carried your father's bier!", "hi": "", "te": ""}},
-	{"who": "farmer", "cam": "cam_2", "anim": "sad", "sec": 4, "voice": "l2_c2", "text": {"en": "Remember the year the floods took my crop? I stood by your door.", "hi": "", "te": ""}},
-	{"who": "merchant", "cam": "cam_3", "anim": "angry", "sec": 4, "voice": "l2_c3", "text": {"en": "I paid you for every favour. Do not bring them to my door.", "hi": "", "te": ""}},
-	{"who": "merchant", "cam": "cam_4", "anim": "turn_away", "sec": 4, "voice": "l2_c4", "text": {"en": "The store stays shut.", "hi": "", "te": ""}},
+	{"who": "farmer", "cam": "cam_1", "anim": "kneel", "sec": 5, "voice": "l2_c1", "text": {"en": "Seth, remember who carried your father's bier!", "hi": "", "te": ""}},
+	{"who": "merchant", "cam": "cam_2", "anim": "turn_away", "sec": 4, "voice": "l2_c2", "text": {"en": "I remember. I paid you for it.", "hi": "", "te": ""}},
+	{"who": "farmer", "cam": "cam_3", "anim": "sad", "sec": 4, "voice": "l2_c3", "text": {"en": "My children haven't eaten since yesterday.", "hi": "", "te": ""}},
+	{"who": "merchant", "cam": "cam_4", "anim": "turn_away", "sec": 5, "voice": "l2_c4", "text": {"en": "Then you should have sown earlier.", "hi": "", "te": ""}},
+	{"who": "hero", "cam": "cam_4", "anim": "idle", "sec": 4, "voice": "l2_c5", "text": {"en": "He heard every word. None of it was about him.", "hi": "", "te": ""}},
 ]
 
 @onready var viewport: SubViewport = $Viewport
@@ -37,6 +38,7 @@ const CUTSCENE := [
 @onready var talk: Control = $UI/Talk
 @onready var notes: Control = $UI/Notes
 @onready var grade: Control = $UI/Grade
+@onready var pause_menu: Control = $UI/Pause
 
 var level_data := {}
 var level_id := LEVEL_ID
@@ -76,7 +78,7 @@ func _ready() -> void:
 	cam.rotation_degrees = CAM_TILT
 	sun.rotation_degrees = Vector3(-50, -35, 0)
 	level_data = _load_level()
-	level_id = int(level_data.get("id", LEVEL_ID))
+	level_id = int(level_data.get("id", Game.current_level))
 	main_id = _find_part("main", "dhanraj")
 	flip_id = _find_part("flip", "avva")
 	_build_ui()
@@ -89,7 +91,11 @@ func _ready() -> void:
 	talk.expired.connect(_restart_level)
 	notes.closed.connect(_on_notes_closed)
 	grade.play_again.connect(_restart_level)
+	grade.back_to_map.connect(_back_to_map)
 	grade.quit.connect(func(): get_tree().quit())
+	pause_menu.resumed.connect(_on_pause_resumed)
+	pause_menu.restart.connect(_restart_level)
+	pause_menu.to_map.connect(_back_to_map)
 	_start()
 
 # --- Setup ---
@@ -105,10 +111,14 @@ func _setup_view() -> void:
 	screen.texture = viewport.get_texture()
 	screen.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
+func _level_file() -> String:
+	return "res://content/level_%02d.json" % Game.current_level
+
 func _load_level() -> Dictionary:
 	var data := {}
-	if FileAccess.file_exists(LEVEL_FILE):
-		var f := FileAccess.open(LEVEL_FILE, FileAccess.READ)
+	var path := _level_file()
+	if FileAccess.file_exists(path):
+		var f := FileAccess.open(path, FileAccess.READ)
 		if f != null:
 			var parsed = JSON.parse_string(f.get_as_text())
 			if parsed is Dictionary:
@@ -129,10 +139,11 @@ func _load_level() -> Dictionary:
 				"spot": str(c.get("spot", "clue_" + cid)),
 				"title": _pick(c.get("title", cid.capitalize())),
 				"text": _pick(c.get("text", "")),
+				"model": str(c.get("model", cid)),
 			})
 	if clues_out.is_empty():
 		for c in CLUES:
-			clues_out.append({"id": c.id, "spot": c.spot, "title": c.title, "text": c.text})
+			clues_out.append({"id": c.id, "spot": c.spot, "title": c.title, "text": c.text, "model": c.id})
 	var npcs_out: Array = []
 	var raw_npcs = data.get("npcs", [])
 	if raw_npcs is Array and not raw_npcs.is_empty():
@@ -320,6 +331,7 @@ func _spawn_things() -> void:
 		node.clue_id = str(c.id)
 		node.title = str(c.title)
 		node.text = str(c.text)
+		node.model_name = str(c.get("model", c.id))
 		add_child(node)
 		node.global_position = m.global_position
 		node.add_to_group("interactable")
@@ -335,6 +347,7 @@ func _spawn_things() -> void:
 		node.part = str(n.part)
 		node.display_name = str(n.name)
 		node.greet = str(n.greet)
+		node.model_name = str(n.get("model", ""))
 		add_child(node)
 		node.global_position = m.global_position
 		node.add_to_group("interactable")
@@ -415,6 +428,10 @@ func _restart_level() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
+func _back_to_map() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/map.tscn")
+
 func _on_limit(say: String) -> void:
 	_show_overlay(say, Callable(), false, true)
 
@@ -425,6 +442,17 @@ func _handle_error(res: Dictionary) -> void:
 		_restart_level()
 	else:
 		show_toast(res.say, 4.0)
+
+# --- Pause menu ---
+
+func _open_pause() -> void:
+	prompt.visible = false
+	pause_menu.open()
+	get_tree().paused = true
+
+func _on_pause_resumed() -> void:
+	get_tree().paused = false
+	_on_near_changed(hero.near)
 
 # --- Clues and people ---
 
@@ -508,7 +536,7 @@ func _finish() -> void:
 		return
 	overlay.visible = false
 	Game.save_grade(level_id, str(res.data.get("grade", "D")))
-	grade.show_grade(res.data)
+	grade.show_grade(res.data, level_id)
 	get_tree().paused = true
 
 # --- Per-frame and input ---
@@ -538,6 +566,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		notes.open()
 		prompt.visible = false
 		get_tree().paused = true
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel") and not get_tree().paused and (step == Step.EXPLORE or step == Step.FLIP):
+		_open_pause()
 		get_viewport().set_input_as_handled()
 
 # --- Small messages ---

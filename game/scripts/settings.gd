@@ -1,0 +1,142 @@
+extends Control
+# Settings panel: volume, fullscreen, server address and Judge mode.
+
+signal closed
+
+const UiStyle = preload("res://scripts/ui_style.gd")
+
+var vol_slider: HSlider
+var vol_label: Label
+var full_check: CheckButton
+var server_edit: LineEdit
+var judge_check: CheckButton
+var back_btn: Button
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	theme = UiStyle.make_theme()
+	visible = false
+	_build()
+
+func _build() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.03, 0.04, 0.86)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var panel := UiStyle.panel(Color(0.11, 0.11, 0.14, 0.99), Color(0.4, 0.4, 0.46), 28)
+	panel.custom_minimum_size = Vector2(720, 0)
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	panel.add_child(v)
+	var title := UiStyle.label("Settings", 32, UiStyle.AMBER)
+	title.add_theme_font_override("font", UiStyle.bold_font())
+	v.add_child(title)
+	v.add_child(HSeparator.new())
+
+	# Volume.
+	var row1 := HBoxContainer.new()
+	row1.add_theme_constant_override("separation", 14)
+	v.add_child(row1)
+	var l1 := UiStyle.label("Volume", 20, UiStyle.TEXT)
+	l1.custom_minimum_size = Vector2(180, 0)
+	row1.add_child(l1)
+	vol_slider = HSlider.new()
+	vol_slider.min_value = 0
+	vol_slider.max_value = 100
+	vol_slider.step = 1
+	vol_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vol_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vol_slider.value_changed.connect(_on_volume)
+	row1.add_child(vol_slider)
+	vol_label = UiStyle.label("100%", 18, UiStyle.TEXT)
+	vol_label.custom_minimum_size = Vector2(60, 0)
+	vol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row1.add_child(vol_label)
+
+	# Fullscreen.
+	full_check = CheckButton.new()
+	full_check.text = "Fullscreen"
+	full_check.add_theme_font_size_override("font_size", 20)
+	full_check.toggled.connect(_on_fullscreen)
+	v.add_child(full_check)
+
+	# Server address.
+	v.add_child(UiStyle.label("Server address", 20, UiStyle.TEXT))
+	var row3 := HBoxContainer.new()
+	row3.add_theme_constant_override("separation", 10)
+	v.add_child(row3)
+	server_edit = LineEdit.new()
+	server_edit.placeholder_text = Game.DEFAULT_SERVER
+	server_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	server_edit.custom_minimum_size = Vector2(0, 44)
+	server_edit.text_submitted.connect(_on_server_submit)
+	server_edit.focus_exited.connect(_apply_server)
+	row3.add_child(server_edit)
+	var apply_btn := Button.new()
+	apply_btn.text = "Apply"
+	apply_btn.custom_minimum_size = Vector2(100, 44)
+	apply_btn.pressed.connect(_apply_server)
+	row3.add_child(apply_btn)
+	v.add_child(UiStyle.label("Default: " + Game.DEFAULT_SERVER, 15, UiStyle.DIM))
+
+	# Judge mode.
+	judge_check = CheckButton.new()
+	judge_check.text = "Judge mode"
+	judge_check.add_theme_font_size_override("font_size", 20)
+	judge_check.toggled.connect(_on_judge)
+	v.add_child(judge_check)
+	var jh := UiStyle.label("Unlocks every finished level. Levels not built yet still say Coming soon.", 15, UiStyle.DIM)
+	jh.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(jh)
+
+	var rowb := HBoxContainer.new()
+	rowb.alignment = BoxContainer.ALIGNMENT_END
+	v.add_child(rowb)
+	back_btn = Button.new()
+	back_btn.text = "Back"
+	back_btn.custom_minimum_size = Vector2(140, 46)
+	back_btn.pressed.connect(_close)
+	rowb.add_child(back_btn)
+
+func open() -> void:
+	vol_slider.set_value_no_signal(Game.volume)
+	vol_label.text = str(Game.volume) + "%"
+	full_check.set_pressed_no_signal(Game.fullscreen)
+	server_edit.text = Game.server_url
+	judge_check.set_pressed_no_signal(Game.judge)
+	visible = true
+	back_btn.grab_focus()
+
+func _on_volume(v: float) -> void:
+	Game.set_volume(int(round(v)))
+	vol_label.text = str(Game.volume) + "%"
+
+func _on_fullscreen(on: bool) -> void:
+	Game.set_fullscreen(on)
+
+func _on_server_submit(_text: String) -> void:
+	_apply_server()
+
+func _apply_server() -> void:
+	Game.set_server_url(server_edit.text)
+	server_edit.text = Game.server_url
+
+func _on_judge(on: bool) -> void:
+	Game.set_judge(on)
+
+func _close() -> void:
+	_apply_server()
+	visible = false
+	closed.emit()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close()

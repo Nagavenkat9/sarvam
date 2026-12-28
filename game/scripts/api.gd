@@ -2,8 +2,10 @@ extends Node
 # The only file that talks to the server. Everything else calls these functions.
 # Contract: PRD.md, section 9.
 
-const BASE := "http://localhost:8080"
 const TIMEOUT := 15.0
+
+# Set from Settings (Game.apply_server). Default is the local dev server.
+var base_url := "http://localhost:8080"
 
 func _ready() -> void:
 	# Keep answering while the game is paused behind a screen.
@@ -30,7 +32,7 @@ func voice(voice_id: String) -> Dictionary:
 	var req := HTTPRequest.new()
 	req.timeout = TIMEOUT
 	add_child(req)
-	var err := req.request(BASE + "/voice/" + voice_id.uri_encode())
+	var err := req.request(base_url + "/voice/" + voice_id.uri_encode())
 	if err != OK:
 		req.queue_free()
 		return {"ok": false, "bytes": PackedByteArray()}
@@ -62,7 +64,7 @@ func _send(path: String, method: int, body: String) -> Dictionary:
 	req.timeout = TIMEOUT
 	add_child(req)
 	var headers := PackedStringArray(["Content-Type: application/json"])
-	var err := req.request(BASE + path, headers, method, body)
+	var err := req.request(base_url + path, headers, method, body)
 	if err != OK:
 		req.queue_free()
 		return _fail("offline", "Can't reach the server. Is it running?")

@@ -4,6 +4,7 @@ extends Control
 
 signal finished
 
+const Models = preload("res://scripts/models.gd")
 const VOICE_DIR := "res://audio/voices/"
 const CAM_SIZE_START := 11.0
 const CAM_SIZE_END := 9.8
@@ -15,9 +16,19 @@ class Figure:
 	var anim := "idle"
 	var t := 0.0
 	var base_y := 0.0
+	var model: Node3D = null
+	var anim_player: AnimationPlayer = null
+	var use_code := true
 
 	func _ready() -> void:
 		base_y = position.y
+		if model != null:
+			add_child(model)
+			anim_player = _find_anim_player(model)
+		else:
+			_build_capsule()
+
+	func _build_capsule() -> void:
 		var mesh := CapsuleMesh.new()
 		mesh.radius = 0.35
 		mesh.height = 1.7
@@ -30,12 +41,27 @@ class Figure:
 		body.position = Vector3(0, 0.85, 0)
 		add_child(body)
 
+	func _find_anim_player(node: Node) -> AnimationPlayer:
+		if node is AnimationPlayer:
+			return node as AnimationPlayer
+		for child in node.get_children():
+			var found := _find_anim_player(child)
+			if found != null:
+				return found
+		return null
+
 	func play(anim_name: String) -> void:
 		anim = anim_name
 		t = 0.0
 		rotation = Vector3.ZERO
+		use_code = true
+		if anim_player != null and anim_player.has_animation(anim_name):
+			anim_player.play(anim_name)
+			use_code = false
 
 	func _process(delta: float) -> void:
+		if not use_code:
+			return
 		t += delta
 		var want_rot := Vector3.ZERO
 		var want_y := 0.0
@@ -68,6 +94,7 @@ class Figure:
 
 var cam: Camera3D
 var world: Node3D
+var model_dir := "res://models/"
 var npcs: Array = []
 var steps: Array = []
 var playing := false
@@ -243,6 +270,7 @@ func _get_figure(who: String) -> Figure:
 	if not figures.has(who):
 		var f := Figure.new()
 		f.name = "Cut_" + who
+		f.model = Models.load_model(who, model_dir)
 		world.add_child(f)
 		figures[who] = f
 	return figures[who]

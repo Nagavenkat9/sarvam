@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/places/village.tscn" id="2_village"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/notes.tscn" id="4_notes"]
 [ext_resource type="PackedScene" path="res://scenes/ui/grade.tscn" id="5_grade"]
 [ext_resource type="Script" path="res://scripts/scene_play.gd" id="6_cut"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause.tscn" id="7_pause"]
 
 [sub_resource type="Environment" id="Env_1"]
 background_mode = 1
@@ -65,3 +66,5 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("6_cut")
+
+[node name="Pause" parent="UI" instance=ExtResource("7_pause")]

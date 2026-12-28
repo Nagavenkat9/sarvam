@@ -1,6 +1,8 @@
 extends Node
-# Headless test for steps 4, 5 and 7. Needs game/tools/mock_server.py on port 8080.
+# Headless test for steps 4, 5, 7 and 8. Needs game/tools/mock_server.py on port 8080.
 # Run: godot --headless --path game res://tools/test_flow.tscn
+
+const UiStyle = preload("res://scripts/ui_style.gd")
 
 var fails := 0
 var level: Node
@@ -74,6 +76,11 @@ func make_wav_b64() -> String:
 	return Marshalls.raw_to_base64(bytes)
 
 func _run() -> void:
+	# Keep the player's save file safe while the tests change settings and grades.
+	var had_save := FileAccess.file_exists(Game.SAVE_PATH)
+	var save_backup := PackedByteArray()
+	if had_save:
+		save_backup = FileAccess.get_file_as_bytes(Game.SAVE_PATH)
 	level = preload("res://scenes/level.tscn").instantiate()
 	add_child(level)
 	await wait_frames(3)
@@ -92,7 +99,7 @@ func _run() -> void:
 	# --- Level file ---
 	check(level.level_data.clues.size() == 3, "Level file gives 3 clues")
 	check(level.level_data.npcs.size() == 2, "Level file gives 2 NPCs")
-	check(level.level_data.cutscene.size() == 4, "Level file gives 4 cutscene steps")
+	check(level.level_data.cutscene.size() == 5, "Level file gives 5 cutscene steps")
 	check(level.clues.has("bridge") and level.clues["bridge"].title == "Bridge", "Clue title comes from the level file")
 	check(level.npcs["dhanraj"].display_name == "Seth Dhanraj", "NPC name comes from the level file")
 	Game.lang = "te"
@@ -134,6 +141,21 @@ func _run() -> void:
 	var p1: Vector3 = level.hero.global_position
 	check(p0.distance_to(p1) > 0.3, "Hero walks with WASD")
 	check(_cam_snapped(), "Camera stays snapped while walking")
+
+	# --- Pause menu on Esc while exploring ---
+	key(KEY_ESCAPE, true)
+	await wait_frames(2)
+	key(KEY_ESCAPE, false)
+	await wait_frames(3)
+	check(level.pause_menu.visible and get_tree().paused, "Esc while exploring opens the pause menu")
+	check(level.pause_menu.resume_btn.text == "Resume" and _find_button(level.pause_menu, "Restart level") != null and _find_button(level.pause_menu, "Back to map") != null, "Pause menu has Resume, Restart level and Back to map")
+	check(not level.prompt.visible, "Prompt hides while paused")
+	check(level.pause_menu.restart.get_connections().size() > 0 and level.pause_menu.to_map.get_connections().size() > 0, "Pause menu buttons are connected")
+	key(KEY_ESCAPE, true)
+	await wait_frames(2)
+	key(KEY_ESCAPE, false)
+	await wait_frames(3)
+	check(not level.pause_menu.visible and not get_tree().paused, "Esc again resumes the game")
 
 	# --- Clue with E ---
 	var bridge_marker: Marker3D = level.world.get_node("clue_bridge")
@@ -268,6 +290,9 @@ func _run() -> void:
 	check(graded, "Grade screen appears after the flip")
 	check(level.grade.letter.text == "A", "Grade letter is A (got " + level.grade.letter.text + ")")
 	check(level.won.has("dhanraj") and level.won.has("avva"), "Both characters are marked won")
+	check(level.grade.map_btn != null and level.grade.map_btn.text == "Back to map", "Grade screen has a Back to map button")
+	check(level.grade.level_label.text == "LEVEL 2 — RESULT", "Grade screen shows the level number")
+	check(level.grade.back_to_map.get_connections().size() > 0, "Grade Back to map is connected")
 
 	# --- Voice 404 is silent ---
 	var bad: Dictionary = await Api.voice("missing")
@@ -313,6 +338,391 @@ func _run() -> void:
 	await cut.play(missing, level.cam, level.world, level.level_data.npcs)
 	check(not cut.visible and not cut.playing, "Cutscene with missing camera, figure, anim and voice finishes without crashing")
 	check(cut.figures.is_empty(), "Cutscene cleans up its figures")
+
+	await _run_step8()
+
+	# Put the player's save file back the way it was.
+	if had_save:
+		var f := FileAccess.open(Game.SAVE_PATH, FileAccess.WRITE)
+		if f != null:
+			f.store_buffer(save_backup)
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.SAVE_PATH))
+
+func _run_step8() -> void:
+	# The level UI is done; hide it so the menu and map get mouse input.
+	get_tree().paused = false
+	level.get_node("UI").visible = false
+
+	# --- Content copy and fallback cutscene ---
+	var root_content := ProjectSettings.globalize_path("res://").path_join("../content/level_02.json")
+	if FileAccess.file_exists(root_content):
+		var a := FileAccess.get_file_as_bytes("res://content/level_02.json")
+		var b := FileAccess.get_file_as_bytes(root_content)
+		check(a == b, "game/content/level_02.json is an exact copy of content/level_02.json")
+	else:
+		print("SKIP: top-level content/level_02.json not found")
+	check(FileAccess.file_exists("res://tools/sync.bat"), "sync.bat exists")
+	var sync_text := FileAccess.get_file_as_string("res://tools/sync.bat")
+	check(sync_text.contains("content") and sync_text.contains("voices") and sync_text.contains("xcopy"), "sync.bat copies content and voices")
+	check(_cutscene_matches(level.CUTSCENE, level.level_data.cutscene), "Fallback cutscene matches the level file")
+	check(level.level_data.cutscene.size() == 5, "Level file has 5 cutscene steps")
+
+	# --- Fonts ---
+	var font := UiStyle.font()
+	check(font != null and font.has_char("A".unicode_at(0)), "UI font has Latin letters")
+	var has_tel := false
+	var has_hin := false
+	for f in font.fallbacks:
+		if f.has_char("త".unicode_at(0)) and f.has_char("హ".unicode_at(0)):
+			has_tel = true
+		if f.has_char("ह".unicode_at(0)) and f.has_char("ज्ञ".unicode_at(0)):
+			has_hin = true
+	check(has_tel, "UI font has a Telugu fallback font")
+	check(has_hin, "UI font has a Devanagari fallback font")
+	check(UiStyle.make_theme().default_font == font, "Theme uses the Noto font with fallbacks")
+	for f in ["res://fonts/NotoSans-Regular.ttf", "res://fonts/NotoSans-Bold.ttf", "res://fonts/NotoSansTelugu-Regular.ttf", "res://fonts/NotoSansDevanagari-Regular.ttf", "res://fonts/OFL.txt", "res://CREDITS.md"]:
+		check(FileAccess.file_exists(f), "Font file present: " + f.get_file())
+	check(UiStyle.bold_font() != null and UiStyle.bold_font().has_char("A".unicode_at(0)), "Bold UI font loads")
+
+	# --- Save, settings, unlock rules ---
+	var old_best: Dictionary = Game.best.duplicate()
+	var old_judge: bool = Game.judge
+	Game.best = {}
+	check(Game.is_unlocked(1) and Game.is_unlocked(2), "Easy levels 1 and 2 are always open")
+	check(not Game.is_unlocked(3) and not Game.is_unlocked(4), "Medium levels need both easy levels")
+	check(not Game.is_unlocked(5) and not Game.is_unlocked(6), "Hard levels need both medium levels")
+	Game.best = {1: "C", 2: "D"}
+	check(Game.is_unlocked(3) and Game.is_unlocked(4), "Finishing Levels 1 and 2 unlocks 3 and 4")
+	check(not Game.is_unlocked(5) and not Game.is_unlocked(6), "Hard levels still locked after easy levels")
+	Game.best = {1: "C", 2: "D", 3: "B", 4: "A"}
+	check(Game.is_unlocked(5) and Game.is_unlocked(6), "B or better on 3 and 4 unlocks 5 and 6")
+	Game.best = {1: "C", 2: "D", 3: "C", 4: "A"}
+	check(not Game.is_unlocked(5) and not Game.is_unlocked(6), "C on a medium level does not unlock hard levels")
+	Game.best = {}
+	Game.judge = true
+	check(Game.level_exists(2) and Game.is_unlocked(2), "Judge mode keeps existing Level 2 open")
+	check(not Game.level_exists(3) and not Game.is_unlocked(3), "Judge mode does not unlock levels that do not exist")
+	Game.judge = old_judge
+	Game.best = old_best
+	Game.save()
+
+	# Settings panel.
+	var settings: Control = preload("res://scripts/settings.gd").new()
+	add_child(settings)
+	settings.open()
+	check(settings.visible and settings.vol_slider.value == Game.volume, "Settings opens with current volume")
+	settings.vol_slider.value = 40
+	check(Game.volume == 40 and settings.vol_label.text == "40%", "Volume slider updates Game")
+	check(absf(AudioServer.get_bus_volume_db(0) - linear_to_db(0.4)) < 0.01, "Volume is applied to the Master bus")
+	settings.full_check.button_pressed = true
+	check(Game.fullscreen, "Fullscreen toggle updates Game")
+	settings.server_edit.text = "http://example.com:9000/"
+	settings._apply_server()
+	check(Game.server_url == "http://example.com:9000" and Api.base_url == "http://example.com:9000", "Server address updates Game and api.gd")
+	settings.judge_check.button_pressed = true
+	check(Game.judge, "Judge mode toggle updates Game")
+	var closed_flag := [false]
+	settings.closed.connect(func(): closed_flag[0] = true)
+	settings._close()
+	check(not settings.visible and closed_flag[0], "Settings closes")
+	var cfg := ConfigFile.new()
+	check(cfg.load(Game.SAVE_PATH) == OK, "Save file loads with ConfigFile")
+	check(str(cfg.get_value("settings", "server", "")) == "http://example.com:9000", "Server address is saved")
+	check(int(cfg.get_value("settings", "volume", 0)) == 40, "Volume is saved")
+	check(bool(cfg.get_value("settings", "judge", false)), "Judge mode is saved")
+	check(bool(cfg.get_value("settings", "fullscreen", false)), "Fullscreen is saved")
+	check(str(cfg.get_value("game", "lang", "")) == "en", "Language is saved")
+	# Loading the save file restores the settings.
+	Game.volume = 100
+	Game.server_url = Game.DEFAULT_SERVER
+	Game.judge = false
+	Game.fullscreen = false
+	Game.load_save()
+	check(Game.volume == 40 and Game.server_url == "http://example.com:9000" and Game.judge and Game.fullscreen, "load_save restores settings from user://save.cfg")
+	settings.queue_free()
+	# api.gd uses the address from Settings.
+	var wrong: Dictionary = await Api.health()
+	check(not wrong.ok, "api.gd uses the server address from Settings")
+	Game.set_server_url(Game.DEFAULT_SERVER)
+	Game.set_volume(100)
+	Game.set_fullscreen(false)
+	Game.set_judge(false)
+	Game.set_lang("en")
+	check(Api.base_url == "http://localhost:8080", "Default server address is http://localhost:8080")
+	var health: Dictionary = await Api.health()
+	check(health.ok, "Default address reaches the mock server")
+
+	# --- Menu ---
+	var menu: Control = preload("res://scenes/menu.tscn").instantiate()
+	add_child(menu)
+	await wait_frames(2)
+	check(_find_label(menu, "WHO BROKE YOU") != null, "Menu shows the title WHO BROKE YOU")
+	check(_find_button(menu, "Play") != null and _find_button(menu, "Settings") != null and _find_button(menu, "Quit") != null, "Menu has Play, Settings and Quit")
+	check(menu.lang_btn != null and menu.lang_btn.text.begins_with("Language"), "Menu has a Language button")
+	check(menu.lang_buttons.has("te") and menu.lang_buttons["te"].text == "తెలుగు", "Telugu option is shown in Telugu script")
+	check(menu.lang_buttons.has("hi") and menu.lang_buttons["hi"].text == "हिन्दी", "Hindi option is shown in Devanagari script")
+	check(menu.lang_buttons.has("en") and menu.lang_buttons["en"].text == "English", "English option is shown in English")
+	menu._open_lang()
+	check(menu.lang_panel.visible, "Language panel opens")
+	menu._choose_lang("te")
+	check(Game.lang == "te" and menu.lang_btn.text.contains("తెలుగు") and not menu.lang_panel.visible, "Choosing Telugu updates language and button")
+	var lang_cfg := ConfigFile.new()
+	lang_cfg.load(Game.SAVE_PATH)
+	check(str(lang_cfg.get_value("game", "lang", "")) == "te", "Chosen language is saved to user://")
+	menu._choose_lang("hi")
+	check(Game.lang == "hi" and menu.lang_btn.text.contains("हिन्दी"), "Choosing Hindi updates language and button")
+	menu._choose_lang("en")
+	check(Game.lang == "en" and menu.lang_btn.text.contains("English"), "Choosing English updates language and button")
+	menu._open_settings()
+	check(menu.settings_panel.visible, "Settings opens from the menu")
+	menu.settings_panel._close()
+	check(not menu.settings_panel.visible, "Settings closes back to the menu")
+	var ready_dot := await wait_until(func(): return menu.status_label.text.begins_with("Server ready"), 300)
+	check(ready_dot, "Menu status dot turns ready after /health (got '" + menu.status_label.text + "')")
+	check(menu.status_dot != null and menu.status_dot.visible, "Menu shows a small status dot")
+	menu.queue_free()
+	await wait_frames(2)
+
+	# --- Map ---
+	var map: Control = preload("res://scenes/map.tscn").instantiate()
+	add_child(map)
+	await wait_frames(3)
+	check(map.PLACES.size() == 6, "Map has 6 lit places")
+	check(map.faint_spots.size() == 42, "Map has 42 faint spots under mist")
+	var want := [
+		[1, "Let your boss shine", "Easy"], [2, "Offer gain, don't beg", "Easy"],
+		[3, "Show, don't argue", "Medium"], [4, "Keep your plan quiet", "Medium"],
+		[5, "Say less", "Hard"], [6, "Let them miss you", "Hard"],
+	]
+	var names_ok := true
+	for i in want.size():
+		var p: Dictionary = map.PLACES[i]
+		if int(p.id) != want[i][0] or str(p.name) != want[i][1] or str(p.mode) != want[i][2]:
+			names_ok = false
+	check(names_ok, "Map names and modes match PRD section 6")
+	check(map._place_at(map.marker_pos(2)) == 2 and map._place_at(map.marker_pos(5)) == 5, "Map markers are clickable by position")
+	# Hover with the mouse.
+	var mpos: Vector2 = get_viewport().get_final_transform() * map.marker_pos(2)
+	var motion := InputEventMouseMotion.new()
+	motion.position = mpos
+	motion.global_position = mpos
+	Input.parse_input_event(motion)
+	await wait_frames(3)
+	check(map.hovered == 2, "Hovering a place selects it")
+	check(map.info_title.text == "Offer gain, don't beg", "Hover shows the level name")
+	check(map.info_place.text.contains("Grain store") and map.info_place.text.contains("Easy"), "Hover shows place and mode")
+	check(map.info_best.text.begins_with("Best grade:"), "Hover shows the best grade")
+	check(map.info_status.text == "Play", "Level 2 shows Play")
+	# Clicking a coming-soon place.
+	Game.best = {}
+	var cpos: Vector2 = get_viewport().get_final_transform() * map.marker_pos(3)
+	var down := InputEventMouseButton.new()
+	down.position = cpos
+	down.global_position = cpos
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	Input.parse_input_event(down)
+	await wait_frames(2)
+	var up := InputEventMouseButton.new()
+	up.position = cpos
+	up.global_position = cpos
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	Input.parse_input_event(up)
+	await wait_frames(3)
+	check(map.hovered == 3 and map.toast.visible and map.toast.text == "Level 3 is coming soon.", "Clicking Level 3 says Coming soon")
+	check(map.info_status.text.contains("Coming soon"), "Coming-soon place says Coming soon")
+	check(Game.current_level == 2, "Clicking a coming-soon place does not start a level")
+	map.choose_place(5)
+	check(map.toast.text == "Level 5 is coming soon.", "Level 5 also says Coming soon")
+	check(map.info_status.text.contains("Finish Levels 3 and 4 with B or better"), "Locked hard level shows what is needed")
+	# Judge mode still shows unbuilt levels as Coming soon.
+	Game.judge = true
+	map.choose_place(3)
+	check(map.toast.text == "Level 3 is coming soon." and map.info_status.text.contains("Coming soon"), "Judge mode does not make unbuilt levels playable")
+	Game.judge = false
+	Game.best = old_best
+	map.queue_free()
+	await wait_frames(2)
+
+	# --- Models: missing files keep grey boxes (empty model folder) ---
+	var no_dir := "user://no_models/"
+	var grey_village = preload("res://scenes/places/village.tscn").instantiate()
+	grey_village.model_dir = no_dir
+	add_child(grey_village)
+	await wait_frames(2)
+	check(grey_village.get_node_or_null("Model_grain_store") == null and grey_village.get_node("Store").visible, "Missing grain_store model keeps the grey box")
+	check(grey_village.get_node("HouseA").visible and grey_village.get_node("StepwellN").visible, "Missing house and stepwell models keep the grey boxes")
+	check(grey_village.get_node("BridgeBroken/BridgeNear").visible and not grey_village.bridge_fixed_root.visible, "Missing bridge models keep the grey bridge")
+	check(grey_village.door != null and grey_village.door.name == "Door", "Missing grain_store model keeps the grey door")
+	grey_village.queue_free()
+	var grey_npc = preload("res://scenes/npc.tscn").instantiate()
+	grey_npc.display_name = "Grey"
+	grey_npc.model_name = "merchant"
+	grey_npc.model_dir = no_dir
+	add_child(grey_npc)
+	check(grey_npc.model == null and grey_npc.get_node("Body").visible and grey_npc.get_node("Head").visible, "NPC without a model keeps the grey box")
+	grey_npc.queue_free()
+	var grey_clue = preload("res://scenes/clue.tscn").instantiate()
+	grey_clue.title = "Grey"
+	grey_clue.model_name = "carts"
+	grey_clue.model_dir = no_dir
+	add_child(grey_clue)
+	check(grey_clue.model == null and grey_clue.get_node("Box").visible and grey_clue.get_node("Post").visible, "Clue without a model keeps the grey box")
+	grey_clue.queue_free()
+	await wait_frames(2)
+
+	# --- Models: test .glb files in user://test_models/ ---
+	await _test_models()
+
+func _test_models() -> void:
+	var dir := "user://test_models/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var names := ["house_tile_a", "house_tile_b", "grain_store", "bridge_broken", "bridge_fixed", "cart_bullock", "banyan", "stepwell", "porch_avva", "palm", "banana", "merchant", "old_woman", "carts", "farmer"]
+	for n in names:
+		_make_glb(dir + n + ".glb", n == "grain_store")
+	var Models = preload("res://scripts/models.gd")
+	var m = Models.load_model("merchant", dir)
+	check(m is Node3D, "Models.load_model loads a .glb from a folder")
+	if m != null:
+		check(Models.top_of(m) > 0.5, "Models.top_of measures the model height")
+		m.free()
+	check(Models.load_model("does_not_exist", dir) == null, "Missing model returns null")
+
+	# NPC with a model.
+	var npc = preload("res://scenes/npc.tscn").instantiate()
+	npc.display_name = "Test"
+	npc.model_name = "merchant"
+	npc.model_dir = dir
+	add_child(npc)
+	check(npc.model != null and not npc.get_node("Body").visible and not npc.get_node("Head").visible, "NPC shows its .glb instead of the grey box")
+	check(npc.get_node("Name").position.y > 1.0, "NPC name tag sits above the model")
+	npc.queue_free()
+
+	# Clue with a model.
+	var clue = preload("res://scenes/clue.tscn").instantiate()
+	clue.title = "Test"
+	clue.model_name = "carts"
+	clue.model_dir = dir
+	add_child(clue)
+	check(clue.model != null and not clue.get_node("Box").visible and not clue.get_node("Post").visible, "Clue shows its .glb instead of the grey box")
+	clue.mark_found()
+	check(clue.found, "Clue with a model can be marked found")
+	clue.queue_free()
+
+	# Village with models.
+	var village = preload("res://scenes/places/village.tscn").instantiate()
+	village.model_dir = dir
+	add_child(village)
+	await wait_frames(3)
+	check(village.get_node_or_null("Model_grain_store") != null and not village.get_node("Store").visible, "grain_store model replaces the grey store")
+	check(village.door != null and village.door.name == "door", "grain_store door child is used")
+	var y0: float = village.door.position.y
+	village.open_store()
+	await wait_until(func(): return village.door.position.y > y0 + 2.0, 180)
+	check(village.door.position.y > y0 + 2.0, "grain_store door slides up when the store opens")
+	check(village.get_node_or_null("Model_house_tile_a") != null and not village.get_node("HouseA").visible, "house_tile_a model replaces HouseA")
+	check(village.get_node_or_null("Model_house_tile_b") != null and not village.get_node("HouseB").visible, "house_tile_b model replaces HouseB")
+	check(village.get_node_or_null("Model_banyan") != null and not village.get_node("BanyanTrunk").visible, "banyan model replaces the grey banyan")
+	check(village.get_node_or_null("Model_stepwell") != null and not village.get_node("StepwellN").visible, "stepwell model replaces the grey stepwell")
+	check(village.get_node_or_null("Model_porch_avva") != null and not village.get_node("PorchRoof").visible, "porch_avva model replaces the grey porch")
+	check(village.get_node_or_null("BridgeBroken/Model_bridge_broken") != null and not village.get_node("BridgeBroken/BridgeNear").visible, "bridge_broken model replaces the grey stubs")
+	check(village.get_node_or_null("BridgeFixed/Model_bridge_fixed") != null and not village.get_node("BridgeFixed/Planks").visible, "bridge_fixed model replaces the grey planks")
+	check(not village.bridge_fixed_root.visible and village.bridge_fixed_shape.disabled, "Fixed bridge starts hidden")
+	village.fix_bridge()
+	check(not village.bridge_broken_root.visible and village.bridge_fixed_root.visible and not village.bridge_fixed_shape.disabled and village.bridge_block_shape.disabled, "fix_bridge swaps the models and collisions")
+	var carts := 0
+	for i in 3:
+		var cart: Node3D = village.get_node("Cart%d" % (i + 1))
+		if cart.get_node_or_null("Model_cart_bullock") != null and not cart.get_node("Body").visible:
+			carts += 1
+	check(carts == 3, "cart_bullock model replaces all 3 grey carts")
+	var z0: float = village.cart_cross.position.z
+	village.cross_cart()
+	await wait_until(func(): return village.cart_cross.position.z < z0 - 2.0, 300)
+	check(village.cart_cross.position.z < z0 - 2.0, "Cart with model still crosses the bridge")
+	check(village.get_node_or_null("Model_palm") != null and village.get_node_or_null("Model_banana") != null, "palm and banana models are used")
+	var shape := village.get_node("Store/Body/Shape") as CollisionShape3D
+	check(shape != null and shape.shape is BoxShape3D, "Store collision stays a simple box")
+	var house_shape := village.get_node("HouseA/Body/Shape") as CollisionShape3D
+	check(house_shape != null and house_shape.shape is BoxShape3D, "House collision stays a simple box")
+	village.queue_free()
+	await wait_frames(2)
+
+	# Cutscene figure with a model.
+	var cut = level.cutscene
+	cut.model_dir = dir
+	await cut.play([{"who": "farmer", "cam": "cam_1", "anim": "kneel", "sec": 0.1, "voice": "", "text": {"en": "Model test", "hi": "", "te": ""}}], level.cam, level.world, level.level_data.npcs)
+	check(not cut.playing and cut.figures.is_empty(), "Cutscene with a model figure finishes and cleans up")
+	cut.model_dir = "res://models/"
+
+func _make_glb(path: String, with_door: bool) -> void:
+	var root := Node3D.new()
+	root.name = "Model"
+	var mi := MeshInstance3D.new()
+	mi.name = "Mesh"
+	var box := BoxMesh.new()
+	box.size = Vector3(1.0, 2.0, 1.0)
+	mi.mesh = box
+	mi.position = Vector3(0, 1.0, 0)
+	root.add_child(mi)
+	mi.owner = root
+	if with_door:
+		var door := Node3D.new()
+		door.name = "door"
+		door.position = Vector3(0, 0.5, 0)
+		root.add_child(door)
+		door.owner = root
+		var dm := MeshInstance3D.new()
+		dm.name = "DoorMesh"
+		dm.mesh = box
+		dm.position = Vector3(0, 1.0, 0)
+		door.add_child(dm)
+		dm.owner = root
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	doc.append_from_scene(root, state)
+	doc.write_to_filesystem(state, path)
+	root.free()
+
+func _find_label(root: Node, text: String) -> Label:
+	for n in root.find_children("*", "Label", true, false):
+		if (n as Label).text == text:
+			return n
+	return null
+
+func _find_button(root: Node, text: String) -> Button:
+	for n in root.find_children("*", "Button", true, false):
+		if (n as Button).text == text:
+			return n
+	return null
+
+func _cutscene_matches(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for i in a.size():
+		var x: Dictionary = a[i]
+		var y: Dictionary = b[i]
+		if str(x.get("who", "")) != str(y.get("who", "")):
+			return false
+		if str(x.get("cam", "")) != str(y.get("cam", "")):
+			return false
+		if str(x.get("anim", "")) != str(y.get("anim", "")):
+			return false
+		if absf(float(x.get("sec", 0)) - float(y.get("sec", 0))) > 0.001:
+			return false
+		if str(x.get("voice", "")) != str(y.get("voice", "")):
+			return false
+		var xt = x.get("text", {})
+		var yt = y.get("text", {})
+		if xt is Dictionary and yt is Dictionary:
+			for lang in ["en", "hi", "te"]:
+				if str(xt.get(lang, "")) != str(yt.get(lang, "")):
+					return false
+		elif str(xt) != str(yt):
+			return false
+	return true
 
 func _cam_snapped() -> bool:
 	var px: float = level.CAM_SIZE / float(level.PIXEL_SIZE.y)

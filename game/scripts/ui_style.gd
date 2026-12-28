@@ -1,12 +1,57 @@
 extends RefCounted
-# Shared look for the grey-box UI: dark panels, amber accent, readable buttons.
+# Shared look: dark panels, amber accent, readable buttons, Noto fonts with Telugu and Hindi fallbacks.
 
 const TEXT := Color(0.96, 0.95, 0.92)
 const DIM := Color(0.6, 0.6, 0.66)
 const AMBER := Color(1.0, 0.82, 0.45)
 
+const FONT_REGULAR := "res://fonts/NotoSans-Regular.ttf"
+const FONT_BOLD := "res://fonts/NotoSans-Bold.ttf"
+const FONT_TELUGU := "res://fonts/NotoSansTelugu-Regular.ttf"
+const FONT_HINDI := "res://fonts/NotoSansDevanagari-Regular.ttf"
+
+static var _font: Font = null
+static var _bold: Font = null
+
+static func font() -> Font:
+	if _font == null:
+		_font = _make_font(FONT_REGULAR)
+	return _font
+
+static func bold_font() -> Font:
+	if _bold == null:
+		_bold = _make_font(FONT_BOLD)
+	return _bold
+
+static func _load_font(path: String) -> Font:
+	if ResourceLoader.exists(path):
+		var res = load(path)
+		if res is Font:
+			return res
+	# Works even if the .ttf has not been imported by the editor yet.
+	if FileAccess.file_exists(path):
+		var ff := FontFile.new()
+		if ff.load_dynamic_font(path) == OK:
+			return ff
+	return null
+
+static func _make_font(path: String) -> Font:
+	var base := _load_font(path)
+	if base == null:
+		base = ThemeDB.fallback_font
+	var fv := FontVariation.new()
+	fv.base_font = base
+	var extra: Array[Font] = []
+	for p in [FONT_TELUGU, FONT_HINDI]:
+		var f := _load_font(p)
+		if f != null:
+			extra.append(f)
+	fv.fallbacks = extra
+	return fv
+
 static func make_theme() -> Theme:
 	var t := Theme.new()
+	t.default_font = font()
 	t.default_font_size = 18
 	t.set_stylebox("normal", "Button", _box(Color(0.2, 0.2, 0.24), Color(0.45, 0.45, 0.5)))
 	t.set_stylebox("hover", "Button", _box(Color(0.28, 0.28, 0.33), Color(0.6, 0.6, 0.66)))
