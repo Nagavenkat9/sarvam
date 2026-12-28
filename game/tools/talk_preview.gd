@@ -15,6 +15,7 @@ func frames(n: int) -> void:
 		await get_tree().process_frame
 
 func shot(name: String) -> void:
+	await get_tree().create_timer(0.9).timeout
 	await frames(3)
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(out_dir + name + ".png")

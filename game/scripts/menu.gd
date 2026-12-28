@@ -5,6 +5,7 @@ extends Control
 
 const Kit = preload("res://ui/xp_kit.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Wallpaper = preload("res://ui/xp_wallpaper.gd")
 
 const LANG_NAMES := {"en": "English", "te": "తెలుగు", "hi": "हिन्दी"}
 const ICON_DEFS := [
@@ -38,6 +39,8 @@ var welcome_title: Label
 var welcome_sub: Label
 var welcome_hello: Label
 var welcome_hint: Label
+var welcome_line1: Label
+var welcome_line2: Label
 var play_btn: Button
 var settings_btn: Button
 var quit_btn: Button
@@ -78,8 +81,8 @@ func _build() -> void:
 	for i in ICON_DEFS.size():
 		var def: Dictionary = ICON_DEFS[i]
 		var ic := Kit.desktop_icon(str(def.kind), Kit.T(str(def.key)), {"id": str(def.id)})
-		ic.position = Vector2(14, 14 + i * 94)
-		ic.size = Vector2(86, 88)
+		ic.position = Vector2(6, 12 + i * 88)
+		ic.size = Vector2(112, 80)
 		var id := str(def.id)
 		ic.chosen.connect(_on_icon_chosen)
 		ic.activated.connect(_on_icon_activated)
@@ -143,68 +146,13 @@ func _layout() -> void:
 # --- Wallpaper: daytime wide view of the village ---
 
 func _build_wallpaper() -> void:
-	view = SubViewport.new()
-	view.name = "WallpaperView"
-	view.size = Vector2i(960, 540)
-	view.own_world_3d = true
-	view.msaa_3d = Viewport.MSAA_DISABLED
-	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
-	view.use_taa = false
-	view.use_debanding = false
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(view)
-	var we := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.45, 0.6, 0.8)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.72, 0.95)
-	env.ambient_light_energy = 0.26
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.0
-	env.tonemap_white = 1.0
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.6, 0.7, 0.85)
-	env.fog_density = 0.0012
-	env.fog_sun_scatter = 0.1
-	env.fog_sky_affect = 0.0
-	we.environment = env
-	view.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-32, -48, 0)
-	sun.light_color = Color(1, 0.9, 0.76)
-	sun.light_energy = 1.1
-	sun.shadow_enabled = true
-	sun.shadow_blur = 2.5
-	sun.light_angular_distance = 2.0
-	sun.shadow_opacity = 0.75
-	sun.directional_shadow_max_distance = 80.0
-	view.add_child(sun)
-	var village: Node3D = preload("res://scenes/places/village.tscn").instantiate()
-	view.add_child(village)
-	for lbl in village.find_children("*", "Label3D", true, false):
-		(lbl as Label3D).visible = false
-	cam = Camera3D.new()
-	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 25.5
-	cam.far = 120.0
-	cam.rotation_degrees = Vector3(-35, 45, 0)
-	view.add_child(cam)
-	_update_cam(0.0)
-	wallpaper = TextureRect.new()
-	wallpaper.texture = view.get_texture()
-	wallpaper.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	wallpaper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	wallpaper.stretch_mode = TextureRect.STRETCH_SCALE
-	wallpaper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	wallpaper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(wallpaper)
+	var w: Dictionary = Wallpaper.build(self)
+	view = w.view
+	cam = w.cam
+	wallpaper = w.screen
 
 func _update_cam(time: float) -> void:
-	if cam == null:
-		return
-	var target := Vector3(0.4 + sin(time * 0.07) * 0.7, 0.0, 0.4 + cos(time * 0.05) * 0.5)
-	cam.position = target + cam.transform.basis.z * 30.0
+	Wallpaper.update_cam(cam, time)
 
 func _process(delta: float) -> void:
 	t += delta
@@ -240,51 +188,86 @@ func _activate(id: String) -> void:
 # --- Welcome window ---
 
 func _build_welcome() -> void:
-	welcome_win = Kit.window(Kit.T("welcome_hello"), {"size": Vector2(600, 336), "icon": "pot"})
+	welcome_win = Kit.window(Kit.T("welcome_hello"), {"size": Vector2(668, 366), "icon": "pot", "pad": 12})
 	welcome_win.visible = false
 	welcome_win.closed.connect(_update_tasks)
 	window_layer.add_child(welcome_win)
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 14)
-	welcome_win.content.add_child(top)
-	var logo := Kit.pot_logo(84.0)
-	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top.add_child(logo)
-	var tv := VBoxContainer.new()
-	tv.add_theme_constant_override("separation", 2)
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(tv)
-	welcome_title = Kit.label("WHO BROKE YOU", 34, Color("#0A3D91"), true)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	welcome_win.content.add_child(row)
+	# Tall picture on the left: our village at sunset with the cracked pot.
+	var pic := Control.new()
+	pic.custom_minimum_size = Vector2(214, 0)
+	pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_child(pic)
+	var tex := TextureRect.new()
+	tex.name = "Picture"
+	tex.texture = _load_welcome_tex()
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.add_child(tex)
+	var border := Kit.box({"top": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "border": Color("#7F9DB9"), "border_w": 1.0, "r": 0})
+	border.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pic.add_child(border)
+	var pot := Kit.pot_logo(76.0)
+	pic.add_child(pot)
+	pot.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	pot.offset_left = -38
+	pot.offset_right = 38
+	pot.offset_top = -92
+	pot.offset_bottom = -16
+	# Right: title, two short lines, buttons.
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
+	row.add_child(right)
+	welcome_title = Kit.label("WHO BROKE YOU", 28, Color("#0A3D91"), true)
 	welcome_title.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.85))
 	welcome_title.add_theme_constant_override("shadow_offset_x", 1)
 	welcome_title.add_theme_constant_override("shadow_offset_y", 1)
-	tv.add_child(welcome_title)
+	right.add_child(welcome_title)
 	welcome_sub = Kit.label(Kit.T("welcome_sub"), 14, Color("#4A5A78"))
-	tv.add_child(welcome_sub)
-	welcome_win.content.add_child(Kit.hline())
+	right.add_child(welcome_sub)
+	right.add_child(Kit.hline())
 	welcome_hello = Kit.label(Kit.T("welcome_hello"), 14, Color("#1A1A1A"), true)
-	welcome_win.content.add_child(welcome_hello)
-	welcome_hint = Kit.label(Kit.T("first_run_hint"), 13, Kit.C_DIM)
-	welcome_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	welcome_win.content.add_child(welcome_hint)
+	right.add_child(welcome_hello)
+	welcome_line1 = Kit.label(Kit.T("welcome_line1"), 13, Kit.C_TEXT)
+	welcome_line1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right.add_child(welcome_line1)
+	welcome_line2 = Kit.label(Kit.T("welcome_line2"), 13, Kit.C_TEXT)
+	welcome_line2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right.add_child(welcome_line2)
 	var fill := Kit.spacer(0, 0)
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	welcome_win.content.add_child(fill)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	welcome_win.content.add_child(row)
-	play_btn = Kit.button(Kit.T("play"), {"default": true, "min_size": Vector2(112, 30), "font_size": 14})
+	right.add_child(fill)
+	var btn_row := HBoxContainer.new()
+	btn_row.add_theme_constant_override("separation", 8)
+	right.add_child(btn_row)
+	play_btn = Kit.button(Kit.T("play"), {"default": true, "min_size": Vector2(96, 30), "font_size": 14})
 	play_btn.pressed.connect(_on_play)
-	row.add_child(play_btn)
-	lang_btn = Kit.button(Kit.T("language") + " — English", {"min_size": Vector2(156, 30)})
+	btn_row.add_child(play_btn)
+	lang_btn = Kit.button(Kit.T("language") + " — English", {"min_size": Vector2(150, 30)})
 	lang_btn.pressed.connect(_open_lang)
-	row.add_child(lang_btn)
-	settings_btn = Kit.button(Kit.T("settings"), {"min_size": Vector2(96, 30)})
+	btn_row.add_child(lang_btn)
+	settings_btn = Kit.button(Kit.T("settings"), {"min_size": Vector2(88, 30)})
 	settings_btn.pressed.connect(_open_settings)
-	row.add_child(settings_btn)
-	quit_btn = Kit.button(Kit.T("quit"), {"min_size": Vector2(76, 30)})
+	btn_row.add_child(settings_btn)
+	var quit_row := HBoxContainer.new()
+	quit_row.alignment = BoxContainer.ALIGNMENT_END
+	right.add_child(quit_row)
+	quit_btn = Kit.button(Kit.T("quit"), {"kind": "flat", "min_size": Vector2(64, 22), "font_size": 13})
 	quit_btn.pressed.connect(func(): get_tree().quit())
-	row.add_child(quit_btn)
+	quit_row.add_child(quit_btn)
+
+func _load_welcome_tex() -> Texture2D:
+	var path := "res://ui/thumbs/welcome.png"
+	if FileAccess.file_exists(path):
+		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if img != null:
+			return ImageTexture.create_from_image(img)
+	return null
 
 func _show_welcome() -> void:
 	welcome_win.open()
@@ -412,7 +395,9 @@ func _on_start_item(id: String) -> void:
 		"settings":
 			_open_settings(0)
 		"help":
-			Kit.message_box(self, Kit.T("help_support"), Kit.T("help_text"), {"icon": "question", "buttons": [["ok", Kit.T("ok"), true]], "width": 440})
+			Kit.message_box(self, Kit.T("help"), Kit.T("help_text"), {"icon": "question", "buttons": [["ok", Kit.T("ok"), true]], "width": 440})
+		"about":
+			Kit.message_box(self, Kit.T("about_item"), Kit.T("about_text"), {"icon": "info", "buttons": [["ok", Kit.T("ok"), true]], "width": 430})
 		"run":
 			Kit.message_box(self, Kit.T("run"), Kit.T("run_joke"), {"icon": "info", "buttons": [["ok", Kit.T("ok"), true]], "width": 420})
 		"turnoff":
@@ -529,7 +514,10 @@ func _apply_lang() -> void:
 	welcome_win.set_title(Kit.T("welcome_hello"))
 	welcome_sub.text = Kit.T("welcome_sub")
 	welcome_hello.text = Kit.T("welcome_hello")
-	welcome_hint.text = Kit.T("first_run_hint")
+	if welcome_line1 != null:
+		welcome_line1.text = Kit.T("welcome_line1")
+	if welcome_line2 != null:
+		welcome_line2.text = Kit.T("welcome_line2")
 	play_btn.text = Kit.T("play")
 	settings_btn.text = Kit.T("settings")
 	quit_btn.text = Kit.T("quit")
@@ -581,15 +569,16 @@ func _wake_server() -> void:
 		return
 	if res.ok:
 		var fake := bool(res.data.get("fake", false))
-		_set_status(Color("#3CD23C"), Kit.T("server_fake") if fake else Kit.T("server_ready"))
+		_set_status(Color("#3CD23C"), Kit.T("server_ready"), Kit.T("server_fake") if fake else Kit.T("server_ready"))
 	else:
 		_set_status(Color("#E53935"), Kit.T("server_offline"))
 
-func _set_status(color: Color, text: String) -> void:
+func _set_status(color: Color, text: String, tooltip := "") -> void:
 	_status_color = color
-	_status_text = text
+	_status_text = tooltip if tooltip != "" else text
 	if taskbar != null:
 		taskbar.set_status(color, text)
+		status_label.tooltip_text = _status_text
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):

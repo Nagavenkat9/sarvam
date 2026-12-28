@@ -42,6 +42,9 @@ static var _tex_cache := {}
 static func T(key: String) -> String:
 	return Strings.T(key)
 
+static func npc_name(name: String) -> String:
+	return Strings.npc_name(name)
+
 static func Tf(key: String, args: Array) -> String:
 	return Strings.Tf(key, args)
 

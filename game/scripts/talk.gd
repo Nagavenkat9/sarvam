@@ -1,6 +1,8 @@
 extends Control
 # The conversation screen: an early-2000s instant messenger window over the softly
-# blurred place. Type or hold V to speak, see replies, hear them when voiced.
+# blurred place. A tall photo frame on the left shows the live 3D character; the
+# chat history on the right shows coloured names, with the newest reply highlighted
+# in pale yellow and typed in letter by letter.
 
 signal won(npc_id: String)
 signal closed
@@ -104,10 +106,9 @@ var mood_dot: Control
 var patience_label: Label
 var lamps: Control
 var hint_label: Label
-var pm_label: Label
 var scroll: ScrollContainer
 var history_box: VBoxContainer
-var reply_strip: PanelContainer
+var reply_block: PanelContainer
 var reply_name: Label
 var reply_label: Label
 var heard_label: Label
@@ -130,6 +131,8 @@ var consent_no_btn: Button
 var err_box: Control = null
 var tick_balloon: Control = null
 var _shake_tween: Tween = null
+var _type_tween: Tween = null
+var _typed_reply := ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -150,6 +153,9 @@ func _ready() -> void:
 	_build_consent()
 	resized.connect(_layout)
 
+func _disp() -> String:
+	return Kit.npc_name(npc.display_name) if npc != null else ""
+
 func _build() -> void:
 	theme = Kit.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -167,75 +173,57 @@ func _build() -> void:
 	blur.material = bm
 	add_child(blur)
 
-	win = Kit.window(Kit.T("talk_title"), {"size": Vector2(1000, 610), "icon": "messenger", "pad": 12})
+	win = Kit.window(Kit.T("talk_title"), {"size": Vector2(1000, 610), "icon": "messenger", "pad": 10})
 	win.closed.connect(_on_close_requested)
 	add_child(win)
-	win.content.add_theme_constant_override("separation", 8)
+	win.content.add_theme_constant_override("separation", 0)
 
-	# --- Contact card header ---
-	var header := PanelContainer.new()
-	var hsb := StyleBoxFlat.new()
-	hsb.bg_color = Color("#E4EEFA")
-	hsb.border_color = Kit.C_INPUT_BORDER
-	hsb.set_border_width_all(1)
-	hsb.set_corner_radius_all(3)
-	hsb.set_content_margin_all(8)
-	header.add_theme_stylebox_override("panel", hsb)
-	win.content.add_child(header)
-	var hrow := HBoxContainer.new()
-	hrow.add_theme_constant_override("separation", 12)
-	header.add_child(hrow)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 10)
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	win.content.add_child(cols)
+
+	# Left: tall photo frame, full height of the chat.
 	portrait = Portrait.new()
-	portrait.custom_minimum_size = Vector2(132, 150)
-	portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	hrow.add_child(portrait)
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("separation", 6)
-	hrow.add_child(info)
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 6)
-	info.add_child(top_row)
+	portrait.custom_minimum_size = Vector2(300, 0)
+	portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.add_child(portrait)
+
+	# Right: slim header, chat history, input row.
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
+	cols.add_child(right)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 6)
+	right.add_child(header)
 	name_label = Kit.label("", 16, Color("#0A246A"), true)
-	top_row.add_child(name_label)
-	var sp0 := Kit.spacer(0, 0)
-	sp0.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_row.add_child(sp0)
+	header.add_child(name_label)
+	var hs1 := Kit.spacer(6, 0)
+	header.add_child(hs1)
 	mood_dot = Kit.status_light(Color("#2E9E3E"), 12.0)
 	mood_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top_row.add_child(mood_dot)
+	header.add_child(mood_dot)
 	mood_label = Kit.label("Online", 13, Color("#2E9E3E"), true)
-	top_row.add_child(mood_label)
-	var sp1 := Kit.spacer(10, 0)
-	top_row.add_child(sp1)
-	top_row.add_child(Kit.label(Kit.T("esc_leave"), 12, Kit.C_DIM))
-	var pat_row := HBoxContainer.new()
-	pat_row.add_theme_constant_override("separation", 8)
-	info.add_child(pat_row)
+	header.add_child(mood_label)
+	var hs2 := Kit.spacer(10, 0)
+	header.add_child(hs2)
 	var pat_lbl := Kit.label(Kit.T("patience"), 13, Kit.C_TEXT, true)
-	pat_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pat_row.add_child(pat_lbl)
+	header.add_child(pat_lbl)
 	lamps = Lamps.new()
-	lamps.custom_minimum_size = Vector2(200, 24)
+	lamps.custom_minimum_size = Vector2(146, 22)
 	lamps.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pat_row.add_child(lamps)
+	header.add_child(lamps)
 	patience_label = Kit.label("5 / 5", 13, Kit.C_DIM)
-	patience_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pat_row.add_child(patience_label)
-	hint_label = Kit.label("", 13, Color("#B25A00"))
-	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint_label.visible = false
-	info.add_child(hint_label)
-	pm_label = Kit.label("", 13, Color("#4A5A78"))
-	pm_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_child(pm_label)
-	var fill := Kit.spacer(0, 0)
-	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	info.add_child(fill)
-	var sub := Kit.label("Veerapuram Messenger · 56k", 12, Color("#6A7A92"))
-	info.add_child(sub)
+	header.add_child(patience_label)
+	var hsp := Kit.spacer(0, 0)
+	hsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(hsp)
+	header.add_child(Kit.label(Kit.T("esc_leave"), 12, Kit.C_DIM))
+	right.add_child(Kit.hline())
 
-	# --- Chat panel ---
+	# Chat panel.
 	var chat := PanelContainer.new()
 	var csb := StyleBoxFlat.new()
 	csb.bg_color = Color.WHITE
@@ -244,14 +232,10 @@ func _build() -> void:
 	csb.set_content_margin_all(0)
 	chat.add_theme_stylebox_override("panel", csb)
 	chat.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	win.content.add_child(chat)
-	var chat_v := VBoxContainer.new()
-	chat_v.add_theme_constant_override("separation", 0)
-	chat.add_child(chat_v)
+	right.add_child(chat)
 	scroll = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	chat_v.add_child(scroll)
+	chat.add_child(scroll)
 	var hist_margin := MarginContainer.new()
 	hist_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hist_margin.add_theme_constant_override("margin_left", 10)
@@ -261,27 +245,28 @@ func _build() -> void:
 	scroll.add_child(hist_margin)
 	history_box = VBoxContainer.new()
 	history_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	history_box.add_theme_constant_override("separation", 6)
+	history_box.add_theme_constant_override("separation", 7)
 	hist_margin.add_child(history_box)
 
-	reply_strip = PanelContainer.new()
+	# Newest reply: pale yellow highlight, larger text, typed in letter by letter.
+	reply_block = PanelContainer.new()
 	var rsb := StyleBoxFlat.new()
-	rsb.bg_color = Color("#EAF2FC")
-	rsb.border_color = Kit.C_INPUT_BORDER
-	rsb.border_width_top = 1
+	rsb.bg_color = Color("#FFF8D6")
+	rsb.border_color = Color("#E6D28A")
+	rsb.set_border_width_all(1)
+	rsb.set_corner_radius_all(3)
 	rsb.set_content_margin_all(8)
-	reply_strip.add_theme_stylebox_override("panel", rsb)
-	chat_v.add_child(reply_strip)
+	reply_block.add_theme_stylebox_override("panel", rsb)
 	var rv := VBoxContainer.new()
 	rv.add_theme_constant_override("separation", 2)
-	reply_strip.add_child(rv)
+	reply_block.add_child(rv)
 	reply_name = Kit.label("", 13, Color("#B03030"), true)
 	rv.add_child(reply_name)
-	reply_label = Kit.label("", 15, Kit.C_TEXT)
+	reply_label = Kit.label("", 17, Kit.C_TEXT)
 	reply_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	reply_label.custom_minimum_size = Vector2(0, 40)
+	reply_label.custom_minimum_size = Vector2(0, 24)
 	rv.add_child(reply_label)
-	heard_label = Kit.label("", 13, Kit.C_DIM)
+	heard_label = Kit.label("", 12, Color("#6A6A6A"))
 	heard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heard_label.visible = false
 	rv.add_child(heard_label)
@@ -297,14 +282,15 @@ func _build() -> void:
 	note_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note_label.visible = false
 	note_row.add_child(note_label)
+	history_box.add_child(reply_block)
 
-	# --- Input area ---
+	# Input area.
 	var bottom := HBoxContainer.new()
-	bottom.add_theme_constant_override("separation", 10)
-	win.content.add_child(bottom)
+	bottom.add_theme_constant_override("separation", 8)
+	right.add_child(bottom)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 6)
+	left.add_theme_constant_override("separation", 4)
 	bottom.add_child(left)
 	var input_row := HBoxContainer.new()
 	input_row.add_theme_constant_override("separation", 8)
@@ -312,7 +298,7 @@ func _build() -> void:
 	input = Kit.text_box({"placeholder": Kit.T("type_reply"), "max_length": 300, "h": 28.0})
 	input.text_submitted.connect(_on_submit)
 	input_row.add_child(input)
-	send_btn = Kit.button(Kit.T("send"), {"default": true, "min_size": Vector2(88, 28)})
+	send_btn = Kit.button(Kit.T("send"), {"default": true, "min_size": Vector2(84, 28)})
 	send_btn.pressed.connect(_on_send)
 	input_row.add_child(send_btn)
 	rec_box = HBoxContainer.new()
@@ -327,23 +313,23 @@ func _build() -> void:
 	level_meter = Kit.level_meter(18.0)
 	level_meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rec_box.add_child(level_meter)
-	var bottom_row := HBoxContainer.new()
-	bottom_row.add_theme_constant_override("separation", 8)
-	left.add_child(bottom_row)
+	var hint_row := HBoxContainer.new()
+	hint_row.add_theme_constant_override("separation", 8)
+	left.add_child(hint_row)
 	var hint := Kit.label(Kit.T("hold_hint"), 12, Kit.C_DIM)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bottom_row.add_child(hint)
+	hint_row.add_child(hint)
+	continue_btn = Kit.button(Kit.T("continue"), {"default": true, "min_size": Vector2(96, 25)})
+	continue_btn.visible = false
+	continue_btn.pressed.connect(_on_continue)
+	hint_row.add_child(continue_btn)
+	# Restart is handled by the error box; kept as a hidden node for compatibility.
 	restart_btn = Kit.button(Kit.T("restart_conv"), {"min_size": Vector2(150, 25)})
 	restart_btn.visible = false
 	restart_btn.pressed.connect(_on_restart)
-	bottom_row.add_child(restart_btn)
-	continue_btn = Kit.button(Kit.T("continue"), {"default": true, "min_size": Vector2(100, 25)})
-	continue_btn.visible = false
-	continue_btn.pressed.connect(_on_continue)
-	bottom_row.add_child(continue_btn)
 	var mic_col := VBoxContainer.new()
-	mic_col.add_theme_constant_override("separation", 2)
+	mic_col.add_theme_constant_override("separation", 0)
 	bottom.add_child(mic_col)
 	speak_btn = MicButton.new()
 	speak_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -421,6 +407,7 @@ func open(npc_node: Node, run: String, max_p: int) -> void:
 			"log": [],
 		}
 	waiting = false
+	_typed_reply = ""
 	visible = true
 	input.text = ""
 	_layout()
@@ -455,26 +442,22 @@ func _set_note(text: String, icon_kind := "warn") -> void:
 func _refresh() -> void:
 	var st: Dictionary = state[npc.npc_id]
 	patience = int(st.patience)
-	name_label.text = npc.display_name
-	win.set_title(Kit.T("talk_title") + " — " + npc.display_name)
+	name_label.text = _disp()
+	win.set_title(Kit.T("talk_title") + " — " + _disp())
 	portrait.set_character(str(npc.model_name), str(st.mood))
 	_update_status(str(st.mood))
 	lamps.total = max_patience
 	lamps.lit = int(st.patience)
 	patience_label.text = "%d / %d" % [int(st.patience), max_patience]
-	hint_label.text = str(st.hint)
-	hint_label.visible = str(st.hint) != ""
-	pm_label.text = "~ " + str(npc.greet)
-	reply_name.text = npc.display_name
-	reply_label.text = str(st.reply)
+	reply_name.text = _disp()
+	var new_reply := str(st.reply)
+	reply_label.text = new_reply
 	heard_label.text = Kit.T("you_said") + str(st.heard)
 	heard_label.visible = str(st.heard) != ""
-	_rebuild_log()
 	if st.won:
 		input.editable = false
 		send_btn.disabled = true
 		speak_btn.disabled = true
-		restart_btn.visible = false
 		continue_btn.visible = true
 		_set_note(Kit.T("agreed"), "tick")
 	elif st.lost:
@@ -482,26 +465,40 @@ func _refresh() -> void:
 		send_btn.disabled = true
 		speak_btn.disabled = true
 		continue_btn.visible = false
-		restart_btn.visible = true
-		restart_btn.disabled = false
 		_set_note(Kit.T("patience_gone"))
 	else:
 		input.editable = not waiting
 		send_btn.disabled = waiting
 		speak_btn.disabled = waiting
-		restart_btn.visible = false
 		continue_btn.visible = false
 		if not mic.has_mic():
 			_set_note(Kit.T("no_mic"))
 		else:
 			_set_note("")
+	_rebuild_log()
+	if not waiting and new_reply != _typed_reply:
+		_typed_reply = new_reply
+		_start_typewriter()
+	elif not waiting:
+		reply_label.visible_characters = -1
+
+func _start_typewriter() -> void:
+	if _type_tween != null and _type_tween.is_valid():
+		_type_tween.kill()
+	var n: int = reply_label.text.length()
+	if n <= 0:
+		reply_label.visible_characters = -1
+		return
+	reply_label.visible_characters = 0
+	_type_tween = create_tween()
+	_type_tween.tween_property(reply_label, "visible_characters", n, clampf(float(n) * 0.022, 0.25, 1.1))
 
 func _add_log_row(who: String, text: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var is_you := who == "you"
-	var nl := Kit.label(Kit.T("you_name") if is_you else npc.display_name + ":", 14, Color("#1A6B2A") if is_you else Color("#B03030"), true)
+	var nl := Kit.label(Kit.T("you_name") if is_you else _disp() + ":", 14, Color("#1A6B2A") if is_you else Color("#B03030"), true)
 	nl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(nl)
 	var tl := Kit.label(text, 14, Color("#1A1A1A"))
@@ -511,24 +508,22 @@ func _add_log_row(who: String, text: String) -> void:
 	history_box.add_child(row)
 
 func _rebuild_log() -> void:
+	if reply_block.get_parent() == history_box:
+		history_box.remove_child(reply_block)
 	for child in history_box.get_children():
 		history_box.remove_child(child)
 		child.queue_free()
 	var st: Dictionary = state[npc.npc_id]
 	var entries: Array = st.log
 	if entries.is_empty() and not waiting:
-		var sl := Kit.label(Kit.Tf("chat_started", [npc.display_name]), 13, Color("#6A6A6A"))
-		history_box.add_child(sl)
+		history_box.add_child(Kit.label(Kit.Tf("chat_started", [_disp()]), 13, Color("#6A6A6A")))
 	var last := entries.size() - 1
 	for i in entries.size():
 		var entry: Dictionary = entries[i]
-		if i == last and str(entry.who) == "npc" and str(entry.text) == str(st.reply) and not waiting:
+		if i == last and str(entry.who) == "npc" and not waiting:
 			continue
 		_add_log_row(str(entry.who), str(entry.text))
-	if waiting:
-		var tl := Kit.label(Kit.Tf("typing", [npc.display_name]), 13, Color("#6A6A6A"))
-		tl.name = "Typing"
-		history_box.add_child(tl)
+	history_box.add_child(reply_block)
 	_scroll_to_bottom()
 
 func _scroll_to_bottom() -> void:
@@ -545,7 +540,12 @@ func _set_busy(busy: bool) -> void:
 		send_btn.disabled = true
 		speak_btn.disabled = true
 		if npc != null:
-			reply_label.text = Kit.Tf("typing", [npc.display_name])
+			if _type_tween != null and _type_tween.is_valid():
+				_type_tween.kill()
+			_typed_reply = ""
+			reply_label.visible_characters = -1
+			reply_label.text = Kit.Tf("typing", [_disp()])
+			heard_label.visible = false
 			_rebuild_log()
 
 func _on_submit(_text: String) -> void:
@@ -629,10 +629,10 @@ func _after_reply(res: Dictionary, typed: String) -> void:
 		_show_tick_balloon()
 	elif st.lost:
 		_shake()
-		_show_error(Kit.T("error_title"), Kit.Tf("not_responding", [npc.display_name]), [["try", Kit.T("try_again"), true], ["close", Kit.T("close"), false]])
+		_show_error(Kit.T("error_title"), Kit.Tf("not_responding", [_disp()]), [["try", Kit.T("try_again"), true], ["close", Kit.T("close"), false]])
 	elif st.patience < old_p:
 		_shake()
-		_show_error(Kit.T("patience_lost_title"), Kit.Tf("patience_lost_text", [npc.display_name]), [["ok", Kit.T("ok"), true]])
+		_show_error(Kit.T("patience_lost_title"), Kit.Tf("patience_lost_text", [_disp()]), [["ok", Kit.T("ok"), true]])
 	if not st.won and not st.lost:
 		input.grab_focus()
 
@@ -666,10 +666,10 @@ func _on_err_answered(id: String) -> void:
 func _show_tick_balloon() -> void:
 	if tick_balloon == null or npc == null:
 		return
-	var gr := reply_strip.get_global_rect()
+	var gr := reply_block.get_global_rect()
 	var local := Rect2(gr.position - global_position, gr.size)
-	var anchor := Rect2(local.position + Vector2(local.size.x - 170, 0), Vector2(90, 24))
-	tick_balloon.popup(Kit.Tf("agreed_balloon", [npc.display_name]), anchor, {"icon": "tick", "dir": "down", "seconds": 0.0, "max_w": 300.0})
+	var anchor := Rect2(local.position + Vector2(local.size.x - 190, local.size.y - 18), Vector2(90, 18))
+	tick_balloon.popup(Kit.Tf("agreed_balloon", [_disp()]), anchor, {"icon": "tick", "dir": "up", "seconds": 0.0, "max_w": 300.0})
 	Sound.play_sfx("balloon", -5.0)
 
 # --- Reply voice ---
@@ -801,6 +801,7 @@ func _on_restart() -> void:
 	st.reply = npc.greet
 	st.heard = ""
 	st.log = []
+	_typed_reply = ""
 	restarted.emit(st.patience)
 	Sound.play_music("tension_loop")
 	_refresh()

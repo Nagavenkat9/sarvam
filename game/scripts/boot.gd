@@ -70,11 +70,11 @@ func _draw() -> void:
 	var track_y := 540.0
 	draw_rect(Rect2(track_x, track_y, track_w, 16), Color("#0A1630"))
 	draw_rect(Rect2(track_x, track_y, track_w, 16), Color("#1E3A6E"), false, 1.0)
-	var speeds := [150.0, 210.0, 120.0]
-	var offsets := [0.0, 140.0, 250.0]
+	var group_w := 22.0 * 3.0 + 4.0 * 2.0
+	var span := track_w - group_w - 8.0
+	var gx := track_x + 4.0 + fposmod(t * 150.0, span)
 	for i in 3:
-		var span := track_w - 26.0
-		var x := track_x + 4.0 + fposmod(t * speeds[i] + offsets[i], span)
+		var x := gx + i * 26.0
 		var r := Rect2(x, track_y + 2.0, 22.0, 12.0)
 		draw_rect(r, Color("#1E5FC4"))
 		draw_rect(Rect2(x, track_y + 2.0, 22.0, 6.0), Color("#7CC4FF"))

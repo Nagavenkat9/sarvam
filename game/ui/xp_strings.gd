@@ -20,11 +20,16 @@ const STR := {
 	"turn_off": ["Turn Off Computer", "కంప్యూటర్ ఆఫ్ చేయి", "कंप्यूटर बंद करें"],
 	"control_panel": ["Control Panel", "నియంత్రణ ప్యానెల్", "नियंत्रण कक्ष"],
 	"help_support": ["Help and Support", "సహాయం మరియు మద్దతు", "सहायता और समर्थन"],
+	"about_item": ["About", "గురించి", "परिचय"],
+	"start_first": ["Start your first level", "మీ మొదటి స్థాయిని ప్రారంభించండి", "अपना पहला स्तर शुरू करें"],
+	"continue_level": ["Continue Level %d", "స్థాయి %d కొనసాగించండి", "स्तर %d जारी रखें"],
 	"my_documents": ["My Documents", "నా పత్రాలు", "मेरे दस्तावेज़"],
 	"search": ["Search", "వెతుకు", "खोजें"],
 	"run": ["Run...", "నడపు...", "चलाएँ..."],
 	"welcome_sub": ["A voice-driven game of power", "గొంతుతో ఆడే అధికార ఆట", "आवाज़ से खेला जाने वाला सत्ता का खेल"],
 	"welcome_hello": ["Welcome to VeerOS", "VeerOS కి స్వాగతం", "VeerOS में आपका स्वागत है"],
+	"welcome_line1": ["You are a young clerk in the kingdom of Veerapuram.", "మీరు వీరపురం రాజ్యంలో ఒక యువ క్లర్క్.", "आप वीरपुरम राज्य के एक युवा क्लर्क हैं।"],
+	"welcome_line2": ["Your voice is the only weapon. Talk your way out.", "మీ గొంతే మీ ఏకైక ఆయుధం. మాట్లాడి మీరు గెలవాలి.", "आपकी आवाज़ ही एकमात्र हथियार है। बातों से रास्ता निकालें।"],
 	"first_run_hint": ["Double-click My Kingdom on the desktop to play.", "ఆడటానికి డెస్క్‌టాప్‌లో నా రాజ్యం రెండుసార్లు నొక్కండి.", "खेलने के लिए डेस्कटॉप पर मेरा राज्य पर डबल-क्लिक करें।"],
 	"server_checking": ["Checking server...", "సర్వర్ చూస్తోంది...", "सर्वर जाँचा जा रहा है..."],
 	"server_waking": ["Waking server...", "సర్వర్ మేల్కొంటోంది...", "सर्वर जगाया जा रहा है..."],
@@ -62,8 +67,15 @@ const STR := {
 	"kingdom_info": ["The Kingdom of Veerapuram", "వీరపురం రాజ్యం", "वीरपुरम राज्य"],
 	"kingdom_places": ["6 places lit · 42 under mist", "6 ప్రదేశాలు వెలుగులో · 42 పొగమంచులో", "6 जगहें रोशन · 42 धुंध में"],
 	"hover_hint": ["Hover a place to see its rule, mode and best grade. Click to choose.", "నియమం, స్థాయి, ఉత్తమ గ్రేడ్ చూడటానికి ఒక ప్రదేశంపై కర్సర్ ఉంచండి. ఎంచుకోవడానికి నొక్కండి.", "नियम, स्तर और सर्वश्रेष्ठ ग्रेड देखने के लिए किसी जगह पर कर्सर रखें। चुनने के लिए क्लिक करें।"],
-	"click_play": ["Click to play.", "ఆడటానికి నొక్కండి.", "खेलने के लिए क्लिक करें।"],
-	"click_more": ["Click to see more.", "మరింత చూడటానికి నొక్కండి.", "और देखने के लिए क्लिक करें।"],
+	"click_play": ["Double-click to play.", "ఆడటానికి రెండుసార్లు నొక్కండి.", "खेलने के लिए डबल-क्लिक करें।"],
+	"click_more": ["Double-click to see more.", "మరింత చూడటానికి రెండుసార్లు నొక్కండి.", "और देखने के लिए डबल-क्लिक करें।"],
+	"level_tasks": ["Level Tasks", "స్థాయి పనులు", "स्तर के काम"],
+	"details": ["Details", "వివరాలు", "विवरण"],
+	"play_this_level": ["Play this level", "ఈ స్థాయిని ఆడండి", "यह स्तर खेलें"],
+	"read_lesson": ["Read the lesson", "పాఠం చదవండి", "सीख पढ़ें"],
+	"rule_label": ["Rule: %s", "నియమం: %s", "नियम: %s"],
+	"folders": ["Folders", "ఫోల్డర్లు", "फ़ोल्डर"],
+	"folders_toast": ["Folders: Easy, Medium, Hard and 42 locked files.", "ఫోల్డర్లు: సులభం, మధ్యస్థం, కఠినం మరియు 42 లాక్ ఫైళ్లు.", "फ़ोल्डर: आसान, मध्यम, कठिन और 42 लॉक फ़ाइलें।"],
 	"modes": ["Modes", "స్థాయిలు", "स्तर"],
 	"under_mist": ["Under mist", "పొగమంచులో", "धुंध में"],
 	"mist_note": ["42 places sleep under the mist.", "42 ప్రదేశాలు పొగమంచులో నిద్రిస్తున్నాయి.", "42 जगहें धुंध में सोती हैं।"],
@@ -175,6 +187,7 @@ const STR := {
 	"counting": ["Counting your score...", "మీ స్కోరును లెక్కిస్తోంది...", "आपका स्कोर गिना जा रहा है..."],
 	"clue_found_title": ["%s - Notepad", "%s - నోట్‌ప్యాడ్", "%s - नोटपैड"],
 	"clue_saved": ["Saved to Clue Notes (Tab)", "సూచనల పుస్తకంలో భద్రపరచబడింది (Tab)", "सुराग नोट्स में सहेजा गया (Tab)"],
+	"talk_to": ["Talk to %s", "%s తో మాట్లాడండి", "%s से बात करें"],
 	"find_clues_hint": ["Find 3 clues, then talk to %s.", "3 సూచనలు కనుగొని, తర్వాత %s తో మాట్లాడండి.", "3 सुराग खोजें, फिर %s से बात करें।"],
 	"boot_starting": ["Starting VeerOS...", "VeerOS ప్రారంభమవుతోంది...", "VeerOS शुरू हो रहा है..."],
 	"boot_skip": ["Press any key to skip", "దాటవేయడానికి ఏదైనా కీ నొక్కండి", "छोड़ने के लिए कोई भी कुंजी दबाएँ"],
@@ -207,6 +220,37 @@ const STR := {
 	"level_word": ["Level", "స్థాయి", "स्तर"],
 	"window": ["Window", "విండో", "विंडो"],
 }
+
+const NPC_NAMES := {
+	"Seth Dhanraj": ["Seth Dhanraj", "సేథ్ ధన్‌రాజ్", "सेठ धनराज"],
+	"Avva": ["Avva", "అవ్వ", "अव्वा"],
+	"Minister Somayya": ["Minister Somayya", "మంత్రి సోమయ్య", "मंत्री सोमय्या"],
+	"Foreman": ["Foreman", "ఫోర్‌మ్యాన్", "फ़ोरमैन"],
+	"Ustad Karim": ["Ustad Karim", "ఉస్తాద్ కరీమ్", "उस्ताद करीम"],
+	"Tatayya": ["Tatayya", "తాతయ్య", "तातय्या"],
+}
+
+static func _lang_index() -> int:
+	var lang := "en"
+	var loop := Engine.get_main_loop()
+	if loop is SceneTree:
+		var g = (loop as SceneTree).root.get_node_or_null("Game")
+		if g != null:
+			lang = str(g.lang)
+	if lang == "te":
+		return 1
+	if lang == "hi":
+		return 2
+	return 0
+
+static func npc_name(name: String) -> String:
+	if not NPC_NAMES.has(name):
+		return name
+	var row: Array = NPC_NAMES[name]
+	var idx := _lang_index()
+	if idx < row.size() and str(row[idx]) != "":
+		return str(row[idx])
+	return name
 
 static func T(key: String) -> String:
 	var lang := "en"

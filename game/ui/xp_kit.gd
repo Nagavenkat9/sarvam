@@ -34,6 +34,9 @@ const C_HOVER_BLUE := Color("#E8F1FB")
 static func T(key: String) -> String:
 	return Base.T(key)
 
+static func npc_name(name: String) -> String:
+	return Base.npc_name(name)
+
 static func Tf(key: String, args: Array) -> String:
 	return Base.Tf(key, args)
 
@@ -353,6 +356,13 @@ class XpIconButton extends Button:
 				p = {"top": Color("#6FB8FF"), "bottom": Color("#2A7AE8"), "border": Color("#FFFFFF"), "border_w": 1.0, "r": 3, "glow": Color("#FFFFFF"), "glow_w": 2.0}
 			else:
 				p = {"top": Color("#3F9BFF"), "bottom": Color("#0A55D8"), "border": Color(1, 1, 1, 0.75), "border_w": 1.0, "r": 3, "gloss": Color(1, 1, 1, 0.25), "gloss_h": 9.0, "gloss_r": 2.0}
+		elif kind == "dropdown":
+			if _down:
+				p = {"top": Color("#A9C0DE"), "bottom": Color("#C4D6EC"), "border": Color("#5A7BA8"), "border_w": 1.0, "r": 2}
+			elif hovered:
+				p = {"top": Color("#F4F9FF"), "bottom": Color("#C9DCF2"), "border": Color("#5A7BA8"), "border_w": 1.0, "r": 2, "glow": Color("#FF9A3C"), "glow_w": 2.5}
+			else:
+				p = {"top": Color("#E8F0FA"), "bottom": Color("#B4C6DF"), "border": Color("#7F9DB9"), "border_w": 1.0, "r": 2}
 		elif kind == "flat":
 			if _down:
 				p = {"top": Color("#C9DDF5"), "bottom": Color("#B5D0F0"), "border": Color("#7F9DB9"), "border_w": 1.0, "r": 2}
@@ -1036,33 +1046,22 @@ class XpMsgBox extends Control:
 class XpMenuItem extends Button:
 	var bg: Control
 	var icon_node: XpIcon
-	var style := "left"
+	var title_label: Label
+	var sub_label: Label
+	var style := "light"
 	var hovered := false
 	var _focused := false
 	var _down := false
 
 	func _init(p_text := "", p_icon := "", p_opts := {}) -> void:
-		text = p_text
-		style = str(p_opts.get("style", "left"))
+		text = ""
+		style = str(p_opts.get("style", "light"))
 		flat = true
 		focus_mode = Control.FOCUS_ALL
-		alignment = HORIZONTAL_ALIGNMENT_LEFT
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		custom_minimum_size = Vector2(float(p_opts.get("w", 190.0)), float(p_opts.get("h", 34.0)))
-		add_theme_font_override("font", Base.font())
-		add_theme_font_size_override("font_size", 13)
-		var empty := StyleBoxEmpty.new()
-		empty.content_margin_left = 40.0 if p_icon != "" else 12.0
-		empty.content_margin_right = 8.0
+		custom_minimum_size = Vector2(float(p_opts.get("w", 200.0)), float(p_opts.get("h", 40.0)))
 		for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
-			add_theme_stylebox_override(st, empty)
-		var col := Color.WHITE if style == "left" else Color("#0A246A")
-		for cn in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-			add_theme_color_override(cn, col)
-		if style == "left":
-			add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
-			add_theme_constant_override("shadow_offset_x", 1)
-			add_theme_constant_override("shadow_offset_y", 1)
+			add_theme_stylebox_override(st, StyleBoxEmpty.new())
 		bg = Base.box({})
 		bg.show_behind_parent = true
 		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1071,6 +1070,16 @@ class XpMenuItem extends Button:
 		icon_node.visible = p_icon != ""
 		icon_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(icon_node)
+		title_label = Base.label(p_text, 13, Color("#1A1A1A"), bool(p_opts.get("bold", false)))
+		title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_label.clip_text = true
+		add_child(title_label)
+		var sub := str(p_opts.get("sub", ""))
+		sub_label = Base.label(sub, 11, Color("#6A6A6A"))
+		sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sub_label.clip_text = true
+		sub_label.visible = sub != ""
+		add_child(sub_label)
 		resized.connect(_layout)
 		mouse_entered.connect(func(): hovered = true; _refresh())
 		mouse_exited.connect(func(): hovered = false; _down = false; _refresh())
@@ -1080,30 +1089,93 @@ class XpMenuItem extends Button:
 		focus_exited.connect(func(): _focused = false; _refresh())
 		pressed.connect(func(): Base.play_sfx("button_click", -8.0))
 		_refresh()
+
+	func _ready() -> void:
 		_layout()
 
 	func _layout() -> void:
-		icon_node.position = Vector2(8, (size.y - 24.0) * 0.5)
+		var h := size.y
+		icon_node.position = Vector2(10, roundf((h - 24.0) * 0.5))
 		icon_node.size = Vector2(24, 24)
+		var tx := 42.0 if icon_node.visible else 12.0
+		var tw := maxf(10.0, size.x - tx - 8.0)
+		if sub_label.visible:
+			title_label.position = Vector2(tx, 4)
+			title_label.size = Vector2(tw, 18)
+			title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			sub_label.position = Vector2(tx, 21)
+			sub_label.size = Vector2(tw, 15)
+		else:
+			title_label.position = Vector2(tx, 0)
+			title_label.size = Vector2(tw, h)
+			title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 	func _refresh() -> void:
 		var p := {}
-		if style == "left":
-			if hovered or _focused:
-				p = {"top": Color(1, 1, 1, 0.28), "bottom": Color(1, 1, 1, 0.18), "border": Color(1, 1, 1, 0.55), "border_w": 1.0, "r": 2}
+		var hot := hovered or _focused
+		if style == "footer":
+			if _down:
+				p = {"top": Color("#1E4FB5"), "bottom": Color("#2A5FC8"), "border": Color("#12307A"), "border_w": 1.0, "r": 2}
+			elif hot:
+				p = {"top": Color("#6FA8F5"), "bottom": Color("#3A78E0"), "border": Color("#FFFFFF"), "border_w": 1.0, "r": 2}
 			else:
 				p = {"top": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "border_w": 0.0}
+			title_label.add_theme_color_override("font_color", Color.WHITE)
+			title_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+			title_label.add_theme_constant_override("shadow_offset_x", 1)
+			title_label.add_theme_constant_override("shadow_offset_y", 1)
 		else:
 			if _down:
 				p = {"top": Color("#2A5FC8"), "bottom": Color("#1E4FB5"), "border": Color("#12307A"), "border_w": 1.0, "r": 2}
-			elif hovered or _focused:
+			elif hot:
 				p = {"top": Color("#4A88E8"), "bottom": Color("#316AC5"), "border": Color("#1B3F8F"), "border_w": 1.0, "r": 2}
 			else:
 				p = {"top": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "border_w": 0.0}
+			title_label.add_theme_color_override("font_color", Color.WHITE if hot else Color("#1A1A1A"))
+			sub_label.add_theme_color_override("font_color", Color("#DCE8FF") if hot else Color("#6A6A6A"))
 		bg.set_props(Base.box_props(p))
-		var col := Color.WHITE if (style == "left" or hovered or _focused or _down) else Color("#0A246A")
-		for cn in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-			add_theme_color_override(cn, col)
+
+class XpPowerButton extends Button:
+	var hovered := false
+	var _down := false
+
+	func _init(px := 34.0) -> void:
+		flat = true
+		focus_mode = Control.FOCUS_ALL
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		custom_minimum_size = Vector2(px, px)
+		for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+			add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		mouse_entered.connect(func(): hovered = true; queue_redraw())
+		mouse_exited.connect(func(): hovered = false; _down = false; queue_redraw())
+		button_down.connect(func(): _down = true; queue_redraw())
+		button_up.connect(func(): _down = false; queue_redraw())
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+		pressed.connect(func(): Base.play_sfx("button_click", -7.0))
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r: float = minf(size.x, size.y) * 0.5 - 1.0
+		draw_circle(c + Vector2(0, 1.5), r, Color(0, 0, 0, 0.3))
+		var top := Color("#FF9A8A")
+		var mid := Color("#D9533F")
+		var bot := Color("#A82A1E")
+		var edge := Color("#6E140C")
+		if _down:
+			top = Color("#D9533F")
+			mid = Color("#B8301F")
+			bot = Color("#8E1B12")
+		elif hovered or has_focus():
+			top = Color("#FFC0B0")
+			mid = Color("#F06A55")
+			bot = Color("#C63A2A")
+		draw_circle(c, r, edge)
+		draw_circle(c, r - 2.0, bot)
+		draw_circle(c, r - 4.0, mid)
+		draw_circle(c + Vector2(0, -r * 0.2), r * 0.68, top.lerp(mid, 0.3))
+		draw_circle(c + Vector2(0, -r * 0.38), r * 0.42, top)
+		Base.draw_icon(self, "power", Rect2(c - Vector2(18, 18), Vector2(36, 36)), {"color": Color.WHITE})
 
 class XpStartButton extends Button:
 	var bg: Control
@@ -1319,105 +1391,109 @@ class XpTaskbar extends Control:
 class XpStartMenu extends Control:
 	signal item_selected(id: String)
 	var bg: Control
-	var left_col: Control
-	var right_col: Control
 	var items := {}
 	var first_item: Button = null
+	var _continue_text := ""
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(430, 452)
-		size = Vector2(430, 452)
+		custom_minimum_size = Vector2(430, 290)
+		size = Vector2(430, 290)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		process_mode = Node.PROCESS_MODE_ALWAYS
-		bg = Base.box({"top": Color("#F4F8FE"), "bottom": Color("#DCE8F8"), "border": Color("#0A3D91"), "border_w": 2.0, "r": [8, 8, 0, 0], "border2": Color(1, 1, 1, 0.7), "border2_w": 1.0})
+		var g = null
+		var loop := Engine.get_main_loop()
+		if loop is SceneTree:
+			g = (loop as SceneTree).root.get_node_or_null("Game")
+		if g != null and not g.best.is_empty():
+			_continue_text = Base.Tf("continue_level", [int(g.current_level)])
+		else:
+			_continue_text = Base.T("start_first")
+		bg = Base.box({"top": Color("#F4F8FE"), "bottom": Color("#E4EEFA"), "border": Color("#0A3D91"), "border_w": 2.0, "r": [8, 8, 0, 0], "border2": Color(1, 1, 1, 0.7), "border2_w": 1.0})
 		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(bg)
-		left_col = Base.box({"top": Color("#5E8FE8"), "mid": Color("#3A6AD8"), "bottom": Color("#1E4FB8"), "mid_pos": 0.3, "r": [7, 0, 0, 0]})
-		add_child(left_col)
-		var user_icon := XpIcon.new("user", 48.0)
-		left_col.add_child(user_icon)
-		user_icon.position = Vector2(14, 12)
-		user_icon.size = Vector2(48, 48)
-		var uname := Base.label(Base.T("user_name"), 13, Color.WHITE, true)
+		# Full-width blue header with picture and name.
+		var header := Base.box({"top": Color("#6FA8F5"), "mid": Color("#3A6AD8"), "bottom": Color("#1E4FB8"), "mid_pos": 0.35, "r": [7, 7, 0, 0], "gloss": Color(1, 1, 1, 0.22), "gloss_h": 22.0, "gloss_r": 6.0})
+		add_child(header)
+		header.position = Vector2(2, 2)
+		header.size = Vector2(426, 62)
+		var frame := Base.box({"top": Color.WHITE, "bottom": Color("#E8EEF8"), "border": Color("#0A3D91"), "border_w": 1.0, "r": 3})
+		add_child(frame)
+		frame.position = Vector2(12, 9)
+		frame.size = Vector2(46, 46)
+		var user_icon := XpIcon.new("user", 40.0)
+		add_child(user_icon)
+		user_icon.position = Vector2(15, 12)
+		user_icon.size = Vector2(40, 40)
+		var uname := Base.label(Base.T("user_name"), 14, Color.WHITE, true)
 		uname.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
 		uname.add_theme_constant_override("shadow_offset_x", 1)
 		uname.add_theme_constant_override("shadow_offset_y", 1)
-		uname.position = Vector2(68, 20)
-		uname.size = Vector2(122, 36)
-		uname.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		left_col.add_child(uname)
-		var sep := ColorRect.new()
-		sep.color = Color(1, 1, 1, 0.35)
-		sep.position = Vector2(12, 68)
-		sep.size = Vector2(174, 1)
-		left_col.add_child(sep)
+		uname.position = Vector2(68, 12)
+		uname.size = Vector2(340, 20)
+		add_child(uname)
+		var usub := Base.label("VeerOS · Veerapuram", 11, Color("#DCE8FF"))
+		usub.position = Vector2(68, 33)
+		usub.size = Vector2(340, 16)
+		add_child(usub)
+		# Left column: white. Right column: pale blue.
+		var left := Base.box({"top": Color("#FFFFFF"), "bottom": Color("#F4F7FC"), "border": Color("#B8C8E0"), "border_w": 1.0, "r": 0})
+		add_child(left)
+		left.position = Vector2(2, 64)
+		left.size = Vector2(214, 174)
+		var right := Base.box({"top": Color("#E4F0FD"), "bottom": Color("#C6DCF7"), "border": Color("#B8C8E0"), "border_w": 1.0, "r": 0})
+		add_child(right)
+		right.position = Vector2(216, 64)
+		right.size = Vector2(212, 174)
+		# Footer: blue with a red power button and Turn Off Computer.
+		var footer := Base.box({"top": Color("#4A80E8"), "mid": Color("#2A5FD0"), "bottom": Color("#1A46B0"), "mid_pos": 0.4, "r": [0, 0, 0, 0], "top_line": 1.0, "top_line_col": Color(1, 1, 1, 0.35)})
+		add_child(footer)
+		footer.position = Vector2(2, 238)
+		footer.size = Vector2(426, 50)
 		var left_items := [
-			["play", Base.T("my_kingdom"), "kingdom"],
-			["notes", Base.T("clue_notes"), "notes"],
-			["voice", Base.T("voice_settings"), "voice"],
-			["language", Base.T("language"), "language"],
-			["settings", Base.T("settings_item"), "settings"],
-			["help", Base.T("help_support"), "help"],
+			["play", Base.T("my_kingdom"), "kingdom", {"bold": true, "sub": _continue_text}],
+			["notes", Base.T("clue_notes"), "notes", {}],
+			["voice", Base.T("voice_settings"), "voice", {}],
+			["language", Base.T("language"), "language", {}],
 		]
-		var y := 76.0
+		var y := 70.0
 		for it in left_items:
-			var mi := XpMenuItem.new(str(it[1]), str(it[2]), {"style": "left", "w": 186.0, "h": 36.0})
-			mi.position = Vector2(6, y)
-			mi.size = Vector2(186, 36)
+			var opts: Dictionary = {"style": "light", "w": 204.0, "h": 40.0}
+			for k in it[3]:
+				opts[k] = it[3][k]
+			var mi := XpMenuItem.new(str(it[1]), str(it[2]), opts)
+			mi.position = Vector2(7, y)
+			mi.size = Vector2(204, 40)
 			mi.pressed.connect(_on_item.bind(str(it[0])))
-			left_col.add_child(mi)
+			add_child(mi)
 			items[str(it[0])] = mi
 			if first_item == null:
 				first_item = mi
-			y += 38.0
-		right_col = Base.box({"top": Color("#DCEBFC"), "bottom": Color("#B4D0F2"), "r": [0, 7, 0, 0]})
-		add_child(right_col)
+			y += 40.0
 		var right_items := [
-			["documents", Base.T("my_documents"), "folder"],
-			["play2", Base.T("my_kingdom"), "kingdom"],
-			["search", Base.T("search"), "search"],
-			["help", Base.T("help_support"), "help"],
-			["run", Base.T("run"), "computer"],
 			["settings", Base.T("control_panel"), "settings"],
+			["help", Base.T("help"), "help"],
+			["about", Base.T("about_item"), "info"],
 		]
-		var ry := 12.0
+		var ry := 70.0
 		for it in right_items:
-			var mi2 := XpMenuItem.new(str(it[1]), str(it[2]), {"style": "right", "w": 200.0, "h": 36.0})
-			mi2.position = Vector2(6, ry)
-			mi2.size = Vector2(200, 36)
+			var mi2 := XpMenuItem.new(str(it[1]), str(it[2]), {"style": "light", "w": 202.0, "h": 40.0})
+			mi2.position = Vector2(221, ry)
+			mi2.size = Vector2(202, 40)
 			mi2.pressed.connect(_on_item.bind(str(it[0])))
-			right_col.add_child(mi2)
-			if not items.has(str(it[0])):
-				items[str(it[0])] = mi2
-			ry += 38.0
-		var sep2 := ColorRect.new()
-		sep2.color = Color("#8AA6C8")
-		sep2.position = Vector2(10, 252)
-		sep2.size = Vector2(192, 1)
-		right_col.add_child(sep2)
-		var sep3 := ColorRect.new()
-		sep3.color = Color(1, 1, 1, 0.6)
-		sep3.position = Vector2(10, 253)
-		sep3.size = Vector2(192, 1)
-		right_col.add_child(sep3)
-		var off := XpMenuItem.new(Base.T("turn_off_item"), "power", {"style": "right", "w": 200.0, "h": 38.0})
-		off.position = Vector2(6, 398)
-		off.size = Vector2(200, 38)
+			add_child(mi2)
+			items[str(it[0])] = mi2
+			ry += 40.0
+		var pbtn := XpPowerButton.new(34.0)
+		add_child(pbtn)
+		pbtn.position = Vector2(12, 246)
+		pbtn.size = Vector2(34, 34)
+		pbtn.pressed.connect(_on_item.bind("turnoff"))
+		var off := XpMenuItem.new(Base.T("turn_off_item"), "", {"style": "footer", "w": 360.0, "h": 38.0, "bold": true})
+		off.position = Vector2(52, 244)
+		off.size = Vector2(366, 38)
 		off.pressed.connect(_on_item.bind("turnoff"))
-		right_col.add_child(off)
+		add_child(off)
 		items["turnoff"] = off
-		var strip := Base.box({"top": Color("#3A6AD8"), "bottom": Color("#1E4FB8")})
-		add_child(strip)
-		strip.position = Vector2(2, 440)
-		strip.size = Vector2(426, 10)
-		resized.connect(_layout)
-		_layout()
-
-	func _layout() -> void:
-		left_col.position = Vector2(2, 2)
-		left_col.size = Vector2(198, 438)
-		right_col.position = Vector2(200, 2)
-		right_col.size = Vector2(228, 438)
 
 	func _on_item(id: String) -> void:
 		Base.play_sfx("button_click", -7.0)
@@ -1448,13 +1524,13 @@ class XpDesktopIcon extends Control:
 	func _init(p_kind := "kingdom", p_text := "", p_opts := {}) -> void:
 		icon_kind = p_kind
 		id = str(p_opts.get("id", p_kind))
-		custom_minimum_size = Vector2(86, 88)
-		size = Vector2(86, 88)
+		custom_minimum_size = Vector2(112, 80)
+		size = Vector2(112, 80)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		focus_mode = Control.FOCUS_ALL
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		icon_node = XpIcon.new(icon_kind, 48.0)
-		icon_node.position = Vector2(19, 4)
+		icon_node.position = Vector2(32, 2)
 		icon_node.size = Vector2(48, 48)
 		add_child(icon_node)
 		label = Label.new()
@@ -1468,10 +1544,11 @@ class XpDesktopIcon extends Control:
 		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
 		label.add_theme_constant_override("outline_size", 3)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.position = Vector2(1, 56)
-		label.size = Vector2(84, 32)
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.clip_text = false
+		label.position = Vector2(0, 52)
+		label.size = Vector2(112, 20)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
 		mouse_entered.connect(func(): hovered = true; queue_redraw())

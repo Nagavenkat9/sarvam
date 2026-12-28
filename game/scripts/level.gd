@@ -309,10 +309,10 @@ func _find_part(part: String, fallback: String) -> String:
 
 func _npc_name(id: String) -> String:
 	if npcs.has(id):
-		return npcs[id].display_name
+		return Kit.npc_name(npcs[id].display_name)
 	for n in level_data.npcs:
 		if str(n.get("id", "")) == id:
-			return str(n.get("name", id))
+			return Kit.npc_name(str(n.get("name", id)))
 	return id
 
 func _build_ui() -> void:
@@ -681,7 +681,11 @@ func _on_near_changed(target: Node) -> void:
 	if target == null:
 		prompt.visible = false
 	else:
-		prompt.text = "E — " + target.prompt()
+		var dn = target.get("display_name")
+		if dn != null:
+			prompt.text = "E — " + Kit.Tf("talk_to", [Kit.npc_name(str(dn))])
+		else:
+			prompt.text = "E — " + target.prompt()
 		prompt.visible = true
 		_place_prompt()
 		if target.has_method("turn_to") and hero != null:

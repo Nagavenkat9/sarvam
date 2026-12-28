@@ -1,10 +1,12 @@
 extends Control
-# My Kingdom: the level screen as a VeerOS file explorer window.
-# Address bar C:\Veerapuram, blue task panel on the left, big level icons grouped
-# as Easy, Medium and Hard with real thumbnails, padlocks, grade badges and one
-# folder named 42 locked files. Single click selects, double click or Enter opens.
+# My Kingdom: the level screen as a VeerOS file explorer window over the desktop
+# wallpaper. Address bar C:\Veerapuram, blue task panel with collapsible Level Tasks
+# and Details boxes, big level icons grouped as Easy, Medium and Hard with close
+# thumbnails, padlocks, grade badges and one folder named 42 locked files.
+# Single click selects, double click or Enter opens.
 
 const Kit = preload("res://ui/xp_kit.gd")
+const Wallpaper = preload("res://ui/xp_wallpaper.gd")
 
 const PLACES := [
 	{"id": 1, "name": "Let your boss shine", "mode": "Easy", "place": "Records office", "pos": Vector2(0.20, 0.30)},
@@ -50,8 +52,8 @@ class LevelIcon extends Control:
 		folder = bool(p_opts.get("folder", false))
 		_font = Kit.font()
 		_bold = Kit.bold_font()
-		custom_minimum_size = Vector2(180, 144)
-		size = Vector2(180, 144)
+		custom_minimum_size = Vector2(214, 172)
+		size = Vector2(214, 172)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		focus_mode = Control.FOCUS_ALL
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -63,8 +65,8 @@ class LevelIcon extends Control:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.position = Vector2(2, 104)
-		label.size = Vector2(176, 38)
+		label.position = Vector2(2, 136)
+		label.size = Vector2(210, 34)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
 		mouse_entered.connect(func(): hovered_now = true; hovered.emit(level_id); queue_redraw())
@@ -86,36 +88,34 @@ class LevelIcon extends Control:
 			draw_rect(Rect2(0.5, 0.5, size.x - 1, size.y - 1), Color("#B8D0EE"), false, 1.0)
 		if has_focus():
 			draw_rect(Rect2(2.5, 2.5, size.x - 5, size.y - 5), Color("#1A1A1A") if not selected else Color.WHITE, false, 1.0)
-		var tr := Rect2(2, 2, 176, 99)
+		var tr := Rect2(2, 2, 210, 130)
 		if folder:
-			# Folder tile: white card with a big locked folder.
 			draw_rect(Rect2(tr.position + Vector2(1, 2), tr.size), Color(0, 0, 0, 0.12))
 			draw_rect(tr, Color.WHITE)
 			draw_rect(tr, Color("#7F9DB9"), false, 1.0)
-			Kit.draw_icon(self, "folder_locked", Rect2(tr.position + Vector2(56, 16), Vector2(64, 64)))
+			Kit.draw_icon(self, "folder_locked", Rect2(tr.position + Vector2(73, 29), Vector2(64, 64)))
 			return
-		# Thumbnail with white mat and 1px border.
 		draw_rect(Rect2(tr.position + Vector2(1, 2), tr.size), Color(0, 0, 0, 0.14))
 		draw_rect(tr, Color.WHITE)
 		if thumb != null:
-			draw_texture_rect(thumb, Rect2(tr.position + Vector2(3, 3), Vector2(170, 93)), false)
+			draw_texture_rect(thumb, Rect2(tr.position + Vector2(3, 3), Vector2(204, 124)), false)
 		else:
-			draw_rect(Rect2(tr.position + Vector2(3, 3), Vector2(170, 93)), Color("#C8D8F0"))
+			draw_rect(Rect2(tr.position + Vector2(3, 3), Vector2(204, 124)), Color("#C8D8F0"))
 		draw_rect(tr, Color("#7F9DB9"), false, 1.0)
 		if locked or coming:
-			draw_rect(Rect2(tr.position + Vector2(3, 3), Vector2(170, 93)), Color(0.08, 0.1, 0.16, 0.42))
-			Kit.draw_icon(self, "lock", Rect2(tr.position + Vector2(72, 24), Vector2(32, 32)))
+			draw_rect(Rect2(tr.position + Vector2(3, 3), Vector2(204, 124)), Color(0.08, 0.1, 0.16, 0.42))
+			Kit.draw_icon(self, "lock", Rect2(tr.position + Vector2(89, 46), Vector2(36, 36)))
 			if coming:
-				draw_rect(Rect2(tr.position + Vector2(3, 74), Vector2(170, 22)), Color(0.06, 0.1, 0.2, 0.82))
+				draw_rect(Rect2(tr.position + Vector2(3, 106), Vector2(204, 22)), Color(0.06, 0.1, 0.2, 0.82))
 				var txt := Kit.T("coming_soon")
 				var fs := 12
 				var tw := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-				draw_string(_font, tr.position + Vector2((176 - tw) * 0.5, 90), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+				draw_string(_font, tr.position + Vector2((210 - tw) * 0.5, 122), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 		if grade != "":
-			var br := Rect2(tr.position + Vector2(176 - 28, 2), Vector2(28, 28))
+			var br := Rect2(tr.position + Vector2(210 - 30, 2), Vector2(30, 30))
 			Kit.draw_icon(self, "grade", br)
-			var gw := _bold.get_string_size(grade, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-			draw_string(_bold, br.position + Vector2((28 - gw) * 0.5, 20), grade, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#5A3A08"))
+			var gw := _bold.get_string_size(grade, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			draw_string(_bold, br.position + Vector2((30 - gw) * 0.5, 21), grade, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#5A3A08"))
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton:
@@ -132,11 +132,143 @@ class LevelIcon extends Control:
 				opened.emit(level_id)
 				accept_event()
 
+class ToolButton extends Button:
+	var bg: Control
+	var icon_node: Control
+	var label: Label
+	var hovered := false
+	var _down := false
+	var _focused := false
+
+	func _init(p_text: String, p_icon: String, p_opts := {}) -> void:
+		text = ""
+		flat = true
+		focus_mode = Control.FOCUS_ALL
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		custom_minimum_size = Vector2(float(p_opts.get("w", 76.0)), 32.0)
+		for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+			add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		bg = Kit.box({})
+		bg.show_behind_parent = true
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(bg)
+		icon_node = Kit.icon(p_icon, 24.0, p_opts.get("extra", {}))
+		add_child(icon_node)
+		label = Kit.label(p_text, 13, Kit.C_TEXT)
+		add_child(label)
+		resized.connect(_layout)
+		mouse_entered.connect(func(): hovered = true; _refresh())
+		mouse_exited.connect(func(): hovered = false; _down = false; _refresh())
+		button_down.connect(func(): _down = true; _refresh())
+		button_up.connect(func(): _down = false; _refresh())
+		focus_entered.connect(func(): _focused = true; _refresh())
+		focus_exited.connect(func(): _focused = false; _refresh())
+		pressed.connect(func(): Kit.play_sfx("button_click", -8.0))
+		_refresh()
+
+	func _ready() -> void:
+		_layout()
+
+	func _layout() -> void:
+		if label.text != "":
+			var tw: float = label.get_minimum_size().x
+			var total: float = 24.0 + 4.0 + tw
+			var x0: float = roundf((size.x - total) * 0.5)
+			icon_node.position = Vector2(x0, roundf((size.y - 24.0) * 0.5))
+			icon_node.size = Vector2(24, 24)
+			label.position = Vector2(x0 + 28.0, 0)
+			label.size = Vector2(tw + 2.0, size.y)
+			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		else:
+			icon_node.position = Vector2(roundf((size.x - 24.0) * 0.5), roundf((size.y - 24.0) * 0.5))
+			icon_node.size = Vector2(24, 24)
+
+	func _refresh() -> void:
+		var p := {}
+		if disabled:
+			p = {"top": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "border_w": 0.0}
+		elif _down:
+			p = {"top": Color("#D6D2C2"), "bottom": Color("#E6E3D6"), "border": Kit.C_BTN_BORDER, "border_w": 1.0, "r": 3}
+		elif hovered or _focused:
+			p = {"top": Color("#FFFFFF"), "bottom": Color("#ECEBE6"), "border": Kit.C_BTN_BORDER, "border_w": 1.0, "r": 3, "glow": Color("#FF9A3C"), "glow_w": 3.5}
+		else:
+			p = {"top": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "border_w": 0.0}
+		bg.set_props(Kit.box_props(p))
+		label.add_theme_color_override("font_color", Color("#8A8A8A") if disabled else Kit.C_TEXT)
+
+class TaskBox extends VBoxContainer:
+	var header_btn: Button
+	var body: PanelContainer
+	var title_text := ""
+	var collapsed := false
+
+	func _init(p_title: String) -> void:
+		title_text = p_title
+		add_theme_constant_override("separation", 0)
+		header_btn = Button.new()
+		header_btn.text = "▾  " + p_title
+		header_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		header_btn.focus_mode = Control.FOCUS_ALL
+		header_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		header_btn.custom_minimum_size = Vector2(0, 26)
+		header_btn.add_theme_font_override("font", Kit.bold_font())
+		header_btn.add_theme_font_size_override("font_size", 13)
+		for cn in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			header_btn.add_theme_color_override(cn, Color("#0A246A"))
+		var hsb := StyleBoxFlat.new()
+		hsb.bg_color = Color.WHITE
+		hsb.border_color = Color("#9DB4D4")
+		hsb.set_border_width_all(1)
+		hsb.corner_radius_top_left = 4
+		hsb.corner_radius_top_right = 4
+		hsb.content_margin_left = 8
+		hsb.content_margin_right = 8
+		header_btn.add_theme_stylebox_override("normal", hsb)
+		var hsb_h: StyleBoxFlat = hsb.duplicate()
+		hsb_h.bg_color = Color("#F2F7FF")
+		header_btn.add_theme_stylebox_override("hover", hsb_h)
+		header_btn.add_theme_stylebox_override("pressed", hsb)
+		header_btn.add_theme_stylebox_override("focus", hsb)
+		header_btn.add_theme_stylebox_override("disabled", hsb)
+		add_child(header_btn)
+		body = PanelContainer.new()
+		var bsb := StyleBoxFlat.new()
+		bsb.bg_color = Color("#F4F8FF")
+		bsb.border_color = Color("#9DB4D4")
+		bsb.border_width_left = 1
+		bsb.border_width_right = 1
+		bsb.border_width_bottom = 1
+		bsb.corner_radius_bottom_left = 4
+		bsb.corner_radius_bottom_right = 4
+		bsb.content_margin_left = 10
+		bsb.content_margin_right = 10
+		bsb.content_margin_top = 8
+		bsb.content_margin_bottom = 8
+		body.add_theme_stylebox_override("panel", bsb)
+		add_child(body)
+		header_btn.pressed.connect(_toggle)
+
+	func _toggle() -> void:
+		collapsed = not collapsed
+		body.visible = not collapsed
+		header_btn.text = ("▸  " if collapsed else "▾  ") + title_text
+
+class VSep extends Control:
+	func _init() -> void:
+		custom_minimum_size = Vector2(9, 0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		draw_line(Vector2(4.5, 4), Vector2(4.5, size.y - 4), Color("#A0A0A0"), 1.0)
+		draw_line(Vector2(5.5, 4), Vector2(5.5, size.y - 4), Color("#FFFFFF"), 1.0)
+
 var faint_spots: Array[Vector2] = []
 var hovered := 0
 var selected_id := ""
 var toast_serial := 0
 var thumbs := {}
+var wall_cam: Camera3D
+var t := 0.0
 
 var explorer_win: Control
 var file_view: Control
@@ -170,6 +302,10 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Sound.stop_music()
+
+func _process(delta: float) -> void:
+	t += delta
+	Wallpaper.update_cam(wall_cam, t)
 
 func _make_faint_spots() -> void:
 	faint_spots.clear()
@@ -213,12 +349,11 @@ func _load_thumb(id: int) -> Texture2D:
 	return tex
 
 func _build_ui() -> void:
-	# Desktop backdrop.
-	var bg := Kit.box({"top": Color("#3E74C4"), "bottom": Color("#1E4A8C"), "r": 0})
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	# Desktop wallpaper behind the explorer window.
+	var w: Dictionary = Wallpaper.build(self)
+	wall_cam = w.cam
 
-	explorer_win = Kit.window(Kit.T("explorer_title"), {"size": Vector2(1248, 664), "icon": "folder", "pad": 0})
+	explorer_win = Kit.window(Kit.T("explorer_title"), {"size": Vector2(1248, 620), "icon": "folder", "pad": 0})
 	explorer_win.closed.connect(_back)
 	add_child(explorer_win)
 	explorer_win.content.add_theme_constant_override("separation", 0)
@@ -233,35 +368,30 @@ func _build_ui() -> void:
 	mb.item_clicked.connect(_on_menu)
 	menubar_wrap.add_child(mb)
 
-	# Toolbar.
+	# Toolbar: flat buttons with a border only on hover, larger icons and labels.
 	var toolbar := HBoxContainer.new()
 	toolbar.add_theme_constant_override("separation", 2)
 	var tb_margin := MarginContainer.new()
 	tb_margin.add_theme_constant_override("margin_left", 6)
-	tb_margin.add_theme_constant_override("margin_top", 3)
-	tb_margin.add_theme_constant_override("margin_bottom", 3)
+	tb_margin.add_theme_constant_override("margin_top", 2)
+	tb_margin.add_theme_constant_override("margin_bottom", 2)
 	tb_margin.add_child(toolbar)
 	explorer_win.content.add_child(tb_margin)
-	back_btn = Kit.icon_button("back", {"btn": 28.0, "px": 20.0})
-	back_btn.tooltip_text = Kit.T("back")
+	back_btn = ToolButton.new(Kit.T("back"), "back", {"w": 76.0})
 	back_btn.pressed.connect(_back)
 	toolbar.add_child(back_btn)
-	var fwd := Kit.icon_button("forward", {"btn": 28.0, "px": 20.0, "extra": {"disabled": true}})
+	var fwd := ToolButton.new("", "forward", {"w": 36.0, "extra": {"disabled": true}})
 	fwd.disabled = true
 	toolbar.add_child(fwd)
-	var up := Kit.icon_button("up", {"btn": 28.0, "px": 20.0})
-	up.pressed.connect(_back)
-	toolbar.add_child(up)
-	toolbar.add_child(VSep.new())
-	var views := Kit.icon_button("views", {"btn": 28.0, "px": 20.0})
-	views.pressed.connect(func(): _toast(Kit.T("not_now")))
-	toolbar.add_child(views)
-	var helpb := Kit.icon_button("help", {"btn": 28.0, "px": 20.0})
+	var folders_btn := ToolButton.new(Kit.T("folders"), "folder", {"w": 94.0})
+	folders_btn.pressed.connect(func(): _toast(Kit.T("folders_toast")))
+	toolbar.add_child(folders_btn)
+	var helpb := ToolButton.new(Kit.T("help"), "help", {"w": 74.0})
 	helpb.pressed.connect(_show_about)
 	toolbar.add_child(helpb)
 	explorer_win.content.add_child(Kit.hline())
 
-	# Address bar.
+	# Address bar with a small blue-grey drop-down button.
 	var addr_row := HBoxContainer.new()
 	addr_row.add_theme_constant_override("separation", 6)
 	var addr_margin := MarginContainer.new()
@@ -290,11 +420,14 @@ func _build_ui() -> void:
 	ab_text.size = Vector2(400, 24)
 	ab_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	addr_box.add_child(ab_text)
-	var ab_arrow := Kit.icon("dropdown", 16.0)
-	ab_arrow.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	ab_arrow.position = Vector2(-22, 4)
-	ab_arrow.size = Vector2(16, 16)
-	addr_box.add_child(ab_arrow)
+	var dd_btn := Kit.icon_button("dropdown", {"kind": "dropdown", "btn": 22.0, "px": 12.0})
+	dd_btn.pressed.connect(func(): _toast(Kit.T("not_now")))
+	addr_box.add_child(dd_btn)
+	dd_btn.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	dd_btn.offset_left = -24
+	dd_btn.offset_right = -2
+	dd_btn.offset_top = -11
+	dd_btn.offset_bottom = 11
 	var go_btn := Kit.button("Go", {"default": true, "min_size": Vector2(44, 24)})
 	go_btn.pressed.connect(func(): _toast(Kit.T("not_now")))
 	addr_row.add_child(go_btn)
@@ -306,7 +439,7 @@ func _build_ui() -> void:
 	main.add_theme_constant_override("separation", 0)
 	explorer_win.content.add_child(main)
 
-	# Blue task panel.
+	# Blue task panel with two collapsible white-header boxes.
 	var panel_wrap := MarginContainer.new()
 	panel_wrap.add_theme_constant_override("margin_left", 8)
 	panel_wrap.add_theme_constant_override("margin_top", 8)
@@ -314,39 +447,85 @@ func _build_ui() -> void:
 	panel_wrap.add_theme_constant_override("margin_right", 0)
 	main.add_child(panel_wrap)
 	var task_panel := PanelContainer.new()
-	task_panel.custom_minimum_size = Vector2(212, 0)
+	task_panel.custom_minimum_size = Vector2(224, 0)
 	var tsb := StyleBoxFlat.new()
 	tsb.bg_color = Kit.C_PANEL_BOT
 	tsb.border_color = Color("#4A6BC8")
 	tsb.set_border_width_all(1)
 	tsb.set_corner_radius_all(6)
-	tsb.set_content_margin_all(12)
+	tsb.set_content_margin_all(10)
 	task_panel.add_theme_stylebox_override("panel", tsb)
 	panel_wrap.add_child(task_panel)
 	var tp_bg := Kit.box({"top": Kit.C_PANEL_TOP, "bottom": Kit.C_PANEL_BOT, "r": 6, "border": Color("#4A6BC8"), "border_w": 1.0, "border2": Color(1, 1, 1, 0.35), "border2_w": 1.0})
 	tp_bg.show_behind_parent = true
 	tp_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	task_panel.add_child(tp_bg)
+	var tp_scroll := ScrollContainer.new()
+	tp_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tp_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tp_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	task_panel.add_child(tp_scroll)
 	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 6)
-	task_panel.add_child(pv)
-	info_title = Kit.label("", 15, Color.WHITE, true)
+	pv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pv.add_theme_constant_override("separation", 8)
+	tp_scroll.add_child(pv)
+
+	# Box 1: Level Tasks.
+	var tasks_box := TaskBox.new(Kit.T("level_tasks"))
+	pv.add_child(tasks_box)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 4)
+	tasks_box.body.add_child(tv)
+	var play_link := Button.new()
+	play_link.text = Kit.T("play_this_level")
+	play_link.flat = true
+	play_link.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	play_link.focus_mode = Control.FOCUS_ALL
+	play_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	play_link.add_theme_font_override("font", Kit.bold_font())
+	play_link.add_theme_font_size_override("font_size", 13)
+	for cn in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		play_link.add_theme_color_override(cn, Color("#0A3D91"))
+	for st in ["normal", "hover", "pressed", "focus"]:
+		play_link.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	play_link.pressed.connect(_on_task_play)
+	tv.add_child(play_link)
+	var lesson_link := Button.new()
+	lesson_link.text = Kit.T("read_lesson")
+	lesson_link.flat = true
+	lesson_link.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	lesson_link.focus_mode = Control.FOCUS_ALL
+	lesson_link.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	lesson_link.add_theme_font_override("font", Kit.font())
+	lesson_link.add_theme_font_size_override("font_size", 13)
+	for cn in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		lesson_link.add_theme_color_override(cn, Color("#0A3D91"))
+	for st in ["normal", "hover", "pressed", "focus"]:
+		lesson_link.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	lesson_link.pressed.connect(_on_task_lesson)
+	tv.add_child(lesson_link)
+
+	# Box 2: Details.
+	var details_box := TaskBox.new(Kit.T("details"))
+	pv.add_child(details_box)
+	var dv := VBoxContainer.new()
+	dv.add_theme_constant_override("separation", 4)
+	details_box.body.add_child(dv)
+	info_title = Kit.label("", 14, Color("#0A246A"), true)
 	info_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.35))
-	info_title.add_theme_constant_override("shadow_offset_x", 1)
-	info_title.add_theme_constant_override("shadow_offset_y", 1)
-	pv.add_child(info_title)
-	info_place = Kit.label("", 13, Color("#F0F5FF"))
+	dv.add_child(info_title)
+	info_place = Kit.label("", 13, Kit.C_TEXT)
 	info_place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pv.add_child(info_place)
-	info_best = Kit.label("", 13, Color("#F0F5FF"))
-	pv.add_child(info_best)
-	info_status = Kit.label("", 13, Color.WHITE, true)
+	dv.add_child(info_place)
+	info_best = Kit.label("", 13, Kit.C_TEXT)
+	dv.add_child(info_best)
+	info_status = Kit.label("", 13, Color("#1B6B2C"), true)
 	info_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pv.add_child(info_status)
-	info_hint = Kit.label("", 12, Color("#E4ECFF"))
+	dv.add_child(info_status)
+	info_hint = Kit.label("", 12, Kit.C_DIM)
 	info_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pv.add_child(info_hint)
+	dv.add_child(info_hint)
+
 	var fill := Kit.spacer(0, 0)
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pv.add_child(fill)
@@ -391,18 +570,17 @@ func _build_ui() -> void:
 	var fv_margin := MarginContainer.new()
 	fv_margin.add_theme_constant_override("margin_left", 14)
 	fv_margin.add_theme_constant_override("margin_right", 14)
-	fv_margin.add_theme_constant_override("margin_top", 10)
-	fv_margin.add_theme_constant_override("margin_bottom", 10)
+	fv_margin.add_theme_constant_override("margin_top", 8)
+	fv_margin.add_theme_constant_override("margin_bottom", 8)
 	file_view.add_child(fv_margin)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	fv_margin.add_child(grid)
 
-	# Group cells: Easy, Medium, Hard, and the 42 locked files folder.
 	var groups := [
 		["Easy", [1, 2]],
 		["Medium", [3, 4]],
@@ -416,14 +594,13 @@ func _build_ui() -> void:
 		grid.add_child(cell)
 		cell.add_child(_group_header(Kit.T(str(g[0]).to_lower())))
 		var row := HBoxContainer.new()
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		row.add_theme_constant_override("separation", 10)
+		row.alignment = BoxContainer.ALIGNMENT_BEGIN
+		row.add_theme_constant_override("separation", 8)
 		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cell.add_child(row)
 		for id in g[1]:
 			var icon := _make_level_icon(int(id))
 			row.add_child(icon)
-	# Fourth cell: the folder.
 	var fcell := VBoxContainer.new()
 	fcell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fcell.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -431,7 +608,7 @@ func _build_ui() -> void:
 	grid.add_child(fcell)
 	fcell.add_child(_group_header(Kit.T("under_mist")))
 	var frow := HBoxContainer.new()
-	frow.alignment = BoxContainer.ALIGNMENT_CENTER
+	frow.alignment = BoxContainer.ALIGNMENT_BEGIN
 	frow.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	fcell.add_child(frow)
 	var folder_icon := LevelIcon.new("folder", Kit.T("locked_files"), {"folder": true, "locked": true})
@@ -503,7 +680,6 @@ func _group_header(text: String) -> Control:
 	return row
 
 func _make_level_icon(id: int) -> Control:
-	var p := _place(id)
 	var exists := Game.level_exists(id)
 	var unlocked := Game.is_unlocked(id)
 	var g := str(Game.best.get(id, ""))
@@ -523,8 +699,8 @@ func _make_level_icon(id: int) -> Control:
 
 func _layout() -> void:
 	if explorer_win != null:
-		explorer_win.position = Vector2(16, 12)
-		explorer_win.size = Vector2(maxf(900.0, size.x - 32.0), maxf(560.0, size.y - 30.0 - 26.0))
+		explorer_win.position = Vector2(16, 10)
+		explorer_win.size = Vector2(maxf(900.0, size.x - 32.0), minf(620.0, size.y - 30.0 - 70.0))
 	if taskbar != null:
 		taskbar.position = Vector2(0, size.y - 30)
 		taskbar.size = Vector2(size.x, 30)
@@ -552,7 +728,7 @@ func _show_info(id: int) -> void:
 		info_place.text = Kit.T("kingdom_places")
 		info_best.text = ""
 		info_status.text = Kit.T("level_ready")
-		info_status.add_theme_color_override("font_color", Color.WHITE)
+		info_status.add_theme_color_override("font_color", Color("#1B6B2C"))
 		info_hint.text = Kit.T("hover_hint")
 		return
 	var p := _place(id)
@@ -560,7 +736,7 @@ func _show_info(id: int) -> void:
 		return
 	info_title.text = Kit.T("level_%d" % id)
 	info_place.text = Kit.T("place_%d" % id) + " — " + Kit.T(str(p.mode).to_lower())
-	info_place.add_theme_color_override("font_color", Color("#F0F5FF"))
+	info_place.add_theme_color_override("font_color", Kit.C_TEXT)
 	var g := str(Game.best.get(id, ""))
 	info_best.text = Kit.T("best_grade") + (g if g != "" else "—")
 	var exists := Game.level_exists(id)
@@ -569,13 +745,13 @@ func _show_info(id: int) -> void:
 		info_status.text = Kit.T("coming_soon")
 		if not unlocked:
 			info_status.text += " — " + _unlock_text(id)
-		info_status.add_theme_color_override("font_color", Color("#DCE6FF"))
+		info_status.add_theme_color_override("font_color", Color("#4A5A78"))
 	elif not unlocked:
 		info_status.text = Kit.T("locked") + " — " + _unlock_text(id)
-		info_status.add_theme_color_override("font_color", Color("#FFE08A"))
+		info_status.add_theme_color_override("font_color", Color("#B03030"))
 	else:
 		info_status.text = Kit.T("play_status")
-		info_status.add_theme_color_override("font_color", Color.WHITE)
+		info_status.add_theme_color_override("font_color", Color("#1B6B2C"))
 	info_hint.text = Kit.T("click_play") if (exists and unlocked) else Kit.T("click_more")
 
 func _show_folder_info() -> void:
@@ -583,7 +759,7 @@ func _show_folder_info() -> void:
 	info_place.text = "C:\\Veerapuram\\Mist"
 	info_best.text = ""
 	info_status.text = Kit.T("coming_soon")
-	info_status.add_theme_color_override("font_color", Color("#DCE6FF"))
+	info_status.add_theme_color_override("font_color", Color("#4A5A78"))
 	info_hint.text = Kit.T("mist_note")
 
 # --- Selection, hover, open ---
@@ -666,6 +842,26 @@ func _toast(text: String) -> void:
 		toast.visible = false
 		toast_balloon.hide_balloon()
 
+# --- Task panel links ---
+
+func _current_level_id() -> int:
+	if selected_id != "" and selected_id != "folder":
+		return int(selected_id)
+	if hovered != 0:
+		return hovered
+	return 1
+
+func _on_task_play() -> void:
+	if selected_id == "folder":
+		_toast(Kit.T("toast_mist"))
+		return
+	choose_place(_current_level_id())
+
+func _on_task_lesson() -> void:
+	var id := _current_level_id()
+	var txt := Kit.Tf("rule_label", [Kit.T("level_%d" % id)]) + "\n" + Kit.T("place_%d" % id)
+	Kit.message_box(self, Kit.T("read_lesson"), txt, {"icon": "info", "buttons": [["ok", Kit.T("ok"), true]], "width": 420})
+
 # --- Menu, toolbar, taskbar ---
 
 func _on_menu(id: String) -> void:
@@ -695,10 +891,11 @@ func _wake_server() -> void:
 	if res.ok:
 		var fake := bool(res.data.get("fake", false))
 		_status_text = Kit.T("server_fake") if fake else Kit.T("server_ready")
-		taskbar.set_status(Color("#3CD23C"), _status_text)
+		taskbar.set_status(Color("#3CD23C"), Kit.T("server_ready"))
+		taskbar.status_label.tooltip_text = _status_text
 	else:
 		_status_text = Kit.T("server_offline")
-		taskbar.set_status(Color("#E53935"), _status_text)
+		taskbar.set_status(Color("#E53935"), Kit.T("server_offline"))
 
 func _on_status_pressed() -> void:
 	if _status_text == "":
@@ -741,12 +938,3 @@ func _unhandled_input(event: InputEvent) -> void:
 				_show_info(int(key))
 			(icons[key] as Control).grab_focus()
 			get_viewport().set_input_as_handled()
-
-class VSep extends Control:
-	func _init() -> void:
-		custom_minimum_size = Vector2(9, 0)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		draw_line(Vector2(4.5, 4), Vector2(4.5, size.y - 4), Color("#A0A0A0"), 1.0)
-		draw_line(Vector2(5.5, 4), Vector2(5.5, size.y - 4), Color("#FFFFFF"), 1.0)
