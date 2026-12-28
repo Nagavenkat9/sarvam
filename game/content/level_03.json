@@ -1,0 +1,70 @@
+{
+  "id": 3,
+  "mode": "medium",
+  "place": "canal_gate",
+  "title": { "en": "Show, don't argue", "hi": "", "te": "" },
+  "goal": { "en": "Show Ustad Karim that his gate will not hold", "hi": "", "te": "" },
+  "clues": [
+    {
+      "id": "crack",
+      "spot": "clue_crack",
+      "text": { "en": "A wet line runs down the canal gate.", "hi": "", "te": "" }
+    },
+    {
+      "id": "clay",
+      "spot": "clue_clay",
+      "text": { "en": "Soft clay lies by the bank.", "hi": "", "te": "" }
+    },
+    {
+      "id": "pot",
+      "spot": "clue_pot",
+      "text": { "en": "A pot sits by the bank, ready to pour water.", "hi": "", "te": "" }
+    }
+  ],
+  "npcs": [
+    { "id": "karim", "spot": "npc_karim", "model": "builder", "part": "main", "name": "Ustad Karim" },
+    { "id": "tatayya", "spot": "npc_tatayya", "model": "old_man", "part": "flip", "name": "Tatayya" }
+  ],
+  "cutscene": [
+    {
+      "who": "builder",
+      "cam": "cam_1",
+      "anim": "point",
+      "sec": 5,
+      "voice": "l3_c1",
+      "text": { "en": "My rope is stronger. Look how thick it is.", "hi": "", "te": "" }
+    },
+    {
+      "who": "old_man",
+      "cam": "cam_2",
+      "anim": "angry",
+      "sec": 4,
+      "voice": "l3_c2",
+      "text": { "en": "Thick? Mine held a boat through the flood.", "hi": "", "te": "" }
+    },
+    {
+      "who": "builder",
+      "cam": "cam_3",
+      "anim": "point",
+      "sec": 4,
+      "voice": "l3_c3",
+      "text": { "en": "Mine has never snapped. Ask anyone at the gate.", "hi": "", "te": "" }
+    },
+    {
+      "who": "old_man",
+      "cam": "cam_4",
+      "anim": "turn_away",
+      "sec": 5,
+      "voice": "l3_c4",
+      "text": { "en": "You have never tied a real knot in your life.", "hi": "", "te": "" }
+    },
+    {
+      "who": "hero",
+      "cam": "cam_4",
+      "anim": "idle",
+      "sec": 4,
+      "voice": "l3_c5",
+      "text": { "en": "Night fell. The argument went on. The boat drifted away.", "hi": "", "te": "" }
+    }
+  ]
+}

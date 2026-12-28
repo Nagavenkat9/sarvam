@@ -1,0 +1,70 @@
+{
+  "id": 1,
+  "mode": "easy",
+  "place": "records_office",
+  "title": { "en": "Let your boss shine", "hi": "", "te": "" },
+  "goal": { "en": "Help the minister find the mistake himself", "hi": "", "te": "" },
+  "clues": [
+    {
+      "id": "slope",
+      "spot": "clue_slope",
+      "text": { "en": "The canal on the map runs uphill.", "hi": "", "te": "" }
+    },
+    {
+      "id": "old_map",
+      "spot": "clue_old_map",
+      "text": { "en": "The old maps show the correct levels for the canal.", "hi": "", "te": "" }
+    },
+    {
+      "id": "seal",
+      "spot": "clue_seal",
+      "text": { "en": "The plan carries the minister's name. His pride is at stake.", "hi": "", "te": "" }
+    }
+  ],
+  "npcs": [
+    { "id": "somayya", "spot": "npc_somayya", "model": "minister", "part": "main", "name": "Minister Somayya" },
+    { "id": "foreman", "spot": "npc_foreman", "model": "foreman", "part": "flip", "name": "Foreman" }
+  ],
+  "cutscene": [
+    {
+      "who": "clerk",
+      "cam": "cam_1",
+      "anim": "point",
+      "sec": 5,
+      "voice": "l1_c1",
+      "text": { "en": "Minister, your canal runs uphill here. I have corrected it.", "hi": "", "te": "" }
+    },
+    {
+      "who": "minister",
+      "cam": "cam_2",
+      "anim": "angry",
+      "sec": 4,
+      "voice": "l1_c2",
+      "text": { "en": "You say this before the whole court?", "hi": "", "te": "" }
+    },
+    {
+      "who": "clerk",
+      "cam": "cam_3",
+      "anim": "happy",
+      "sec": 4,
+      "voice": "l1_c3",
+      "text": { "en": "Anyone can see it. The old maps prove me right.", "hi": "", "te": "" }
+    },
+    {
+      "who": "minister",
+      "cam": "cam_4",
+      "anim": "turn_away",
+      "sec": 5,
+      "voice": "l1_c4",
+      "text": { "en": "Then let the old maps draft the next plan.", "hi": "", "te": "" }
+    },
+    {
+      "who": "hero",
+      "cam": "cam_4",
+      "anim": "idle",
+      "sec": 4,
+      "voice": "l1_c5",
+      "text": { "en": "Next morning, his desk was empty. The court moved on.", "hi": "", "te": "" }
+    }
+  ]
+}
