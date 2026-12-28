@@ -1277,6 +1277,13 @@ class XpTaskbar extends Control:
 		if tasks.has(id):
 			(tasks[id] as XpButton).set_active(active)
 
+	func remove_task(id: String) -> void:
+		if tasks.has(id):
+			var b: XpButton = tasks[id]
+			task_box.remove_child(b)
+			b.queue_free()
+			tasks.erase(id)
+
 	func set_status(color: Color, text: String) -> void:
 		status_dot.set_color(color)
 		_status_text = text

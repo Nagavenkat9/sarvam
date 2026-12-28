@@ -18,6 +18,7 @@ var server_url := DEFAULT_SERVER
 var judge := false
 var pixel_mode := "light"   # strong 480x270, light 960x540, off full window
 var voice_ok := false   # true after the player allows voice once
+var welcome_seen := false   # true after the first-run welcome window has opened once
 var current_level := 2
 
 func _ready() -> void:
@@ -44,6 +45,7 @@ func load_save() -> void:
 	server_url = str(cfg.get_value("settings", "server", server_url))
 	judge = bool(cfg.get_value("settings", "judge", judge))
 	pixel_mode = str(cfg.get_value("settings", "pixel", pixel_mode))
+	welcome_seen = bool(cfg.get_value("game", "welcome_seen", welcome_seen))
 	if not PIXEL_MODES.has(pixel_mode):
 		pixel_mode = "light"
 	if server_url.strip_edges() == "":
@@ -53,6 +55,7 @@ func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("game", "lang", lang)
 	cfg.set_value("game", "best", best)
+	cfg.set_value("game", "welcome_seen", welcome_seen)
 	cfg.set_value("settings", "music", music_volume)
 	cfg.set_value("settings", "sound", sound_volume)
 	cfg.set_value("settings", "fullscreen", fullscreen)
