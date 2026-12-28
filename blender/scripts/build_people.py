@@ -168,29 +168,29 @@ def add_foot(objs, side, skin, sole_mat="wood", strap_mat="sack_dark", style="sa
     fx = side * 0.115
     fm = foot_mat or skin
     tm = toe_mat or skin
-    # sole
-    objs.append(C.box("sole", (0.105, 0.285, 0.028), (fx, -0.055, 0.014), sole_mat, bevel=0.012))
+    # compact sole, just past the toes (no long ski look)
+    objs.append(C.box("sole", (0.100, 0.250, 0.026), (fx, -0.050, 0.013), sole_mat, bevel=0.012))
     # foot body: heel -> ball, rounded
-    objs.append(C.capsule("foot", (fx, 0.055, 0.065), (fx, -0.10, 0.055), 0.048, 0.052, fm, sides=8, cap_rings=2, body_rings=1))
+    objs.append(C.capsule("foot", (fx, 0.035, 0.065), (fx, -0.085, 0.055), 0.048, 0.052, fm, sides=8, cap_rings=2, body_rings=1))
     # instep / arch
-    ell(objs, "instep", (fx, -0.02, 0.085), (0.050, 0.085, 0.045), fm, segs=10, rings=6)
+    ell(objs, "instep", (fx, -0.015, 0.085), (0.050, 0.078, 0.045), fm, segs=10, rings=6)
     # toes (5 small rounded shapes)
     for k in range(5):
         tx = fx + (k - 2) * 0.020 * (-side)  # big toe on the inner side
-        ty = -0.155 - (0.012 if k == 0 else 0.0) + abs(k - 1.5) * 0.006
+        ty = -0.132 - (0.010 if k == 0 else 0.0) + abs(k - 1.5) * 0.005
         r = 0.016 if k == 0 else 0.0125 - abs(k - 1.5) * 0.001
         ell(objs, "toe", (tx, ty, 0.040), (r, r * 1.25, r * 0.95), tm, segs=6, rings=4)
     if style == "sandal":
         # thin toe strap + ankle strap
-        objs.append(C.torus("toe_strap", 0.054, 0.008, (fx, -0.095, 0.068), strap_mat, major_segs=10, minor_segs=4,
-                            rot=(0.18, 0, 0), scale=(1.0, 1.18, 1.0)))
-        objs.append(C.torus("ankle_strap", 0.050, 0.009, (fx, 0.02, 0.135), strap_mat, major_segs=10, minor_segs=4,
-                            scale=(1.0, 1.15, 1.0)))
+        objs.append(C.torus("toe_strap", 0.054, 0.008, (fx, -0.082, 0.068), strap_mat, major_segs=10, minor_segs=4,
+                            rot=(0.18, 0, 0), scale=(1.0, 1.12, 1.0)))
+        objs.append(C.torus("ankle_strap", 0.050, 0.009, (fx, 0.015, 0.135), strap_mat, major_segs=10, minor_segs=4,
+                            scale=(1.0, 1.12, 1.0)))
     elif style == "shoe":
         # closed shoe upper + gold trim
-        ell(objs, "shoe_upper", (fx, -0.075, 0.075), (0.056, 0.125, 0.055), fm, segs=10, rings=6)
-        objs.append(C.torus("shoe_trim", 0.052, 0.009, (fx, -0.02, 0.105), strap_mat, major_segs=10, minor_segs=4,
-                            scale=(1.0, 1.15, 1.0)))
+        ell(objs, "shoe_upper", (fx, -0.055, 0.075), (0.056, 0.105, 0.055), fm, segs=10, rings=6)
+        objs.append(C.torus("shoe_trim", 0.052, 0.009, (fx, -0.010, 0.105), strap_mat, major_segs=10, minor_segs=4,
+                            scale=(1.0, 1.12, 1.0)))
 
 
 # ===========================================================================
@@ -283,17 +283,25 @@ def add_head(objs, hc, hs, skin="skin", lip="lip", brow_mat="hair", hair_mat="ha
             ell(objs, "hair_cap", P(0, 0.035, 0.040), R(0.158, 0.160, 0.115), hair_mat, segs=16, rings=9)
             for s in (-1, 1):
                 ell(objs, "sideburn", P(s * 0.143, -0.025, -0.010), R(0.014, 0.025, 0.038), hair_mat, segs=8, rings=5)
-            if hair_style in ("short", "side_part", "bun"):
-                # swept fringe across the forehead (flatter locks, tucked into the hairline)
+            if hair_style == "side_part":
+                # natural side-parted hair: two soft swept masses hugging the top of the head, no brim
+                ell(objs, "hair_sweep_l", P(-0.045, -0.020, 0.112), R(0.120, 0.112, 0.048), hair_mat, segs=12, rings=7,
+                    rot=(0.18, 0.10, 0.22))
+                ell(objs, "hair_sweep_r", P(0.070, -0.030, 0.102), R(0.072, 0.090, 0.040), hair_mat, segs=10, rings=6,
+                    rot=(0.12, -0.12, -0.20))
+                ell(objs, "hair_part", P(0.030, -0.075, 0.128), R(0.014, 0.070, 0.022), "skin_dark", segs=8, rings=5)
+            elif hair_style == "short":
+                # soft hairline roll hugging the top of the forehead
+                ell(objs, "hair_roll", P(0, -0.070, 0.108), R(0.128, 0.070, 0.040), hair_mat, segs=12, rings=7,
+                    rot=(0.25, 0.0, 0.0))
+            elif hair_style == "bun":
+                # grey hairline tucked under the veil
                 for k, (fx, fy, fz, rx, ry, rz) in enumerate((
-                        (-0.095, -0.100, 0.094, 0.055, 0.026, 0.024),
-                        (-0.035, -0.110, 0.102, 0.060, 0.024, 0.024),
-                        (0.030, -0.108, 0.104, 0.060, 0.024, 0.024),
-                        (0.090, -0.096, 0.096, 0.050, 0.024, 0.022))):
-                    if hair_style == "side_part":
-                        fz += 0.006 * (1 if k < 2 else -1)
+                        (-0.090, -0.092, 0.096, 0.055, 0.022, 0.022),
+                        (-0.030, -0.100, 0.102, 0.058, 0.020, 0.022),
+                        (0.030, -0.098, 0.102, 0.058, 0.020, 0.022),
+                        (0.088, -0.088, 0.096, 0.050, 0.020, 0.020))):
                     ell(objs, "fringe", P(fx, fy, fz), R(rx, ry, rz), hair_mat, segs=8, rings=5)
-            if hair_style == "bun":
                 ell(objs, "hair_bun", P(0, 0.165, 0.020), R(0.075, 0.075, 0.070), hair_mat, segs=14, rings=8)
     # bindi / tilak
     if bindi == "round":
@@ -925,15 +933,13 @@ def build_farmer():
                       torso_scale=0.93, arm_radius=0.064, bare_chest=True, hair_style="none",
                       moustache=1, smile=True, lip_scale=0.85, brow_thick=1.0)
     add_dhoti(objs, info, mat="limewash", hem_z=0.16, trim="turmeric", pleats=True, waist_z=0.98, waist_band="sack_dark")
-    # turmeric shoulder cloth (angavastram) over the left shoulder
-    def cl(t):
-        return Vector((0.20 - 0.03 * t, -0.165 - 0.02 * math.sin(t * math.pi), 1.36 - 0.42 * t))
-    add_draped_band(objs, "angavastram", cl, lambda t: 0.075 + 0.02 * t,
-                    lambda t: Vector((0.15, -1.0, 0.1)), "turmeric", rows=3, fold_amp=0.012, border="gold", border_w=0.025)
-    def cb(t):
-        return Vector((0.20 - 0.04 * t, 0.02 + 0.15 * t, 1.36 - 0.44 * t))
-    add_draped_band(objs, "angavastram_back", cb, lambda t: 0.085 + 0.02 * t,
-                    lambda t: Vector((0.1, 1.0, 0.05)), "turmeric", rows=3, fold_amp=0.012, border="gold", border_w=0.025)
+    # turmeric shoulder cloth (angavastram): one continuous curved drape over the left shoulder
+    def angavastram(t):
+        a = t * math.pi
+        return Vector((0.17 + 0.05 * math.sin(a), -0.17 + 0.35 * t, 0.93 + 0.45 * (math.sin(a) ** 0.9)))
+    add_draped_band(objs, "angavastram", angavastram, lambda t: 0.075 + 0.022 * math.sin(t * math.pi),
+                    lambda t: Vector((0.2, -math.cos(t * math.pi), 0.35 + 0.65 * math.sin(t * math.pi))),
+                    "turmeric", rows=4, fold_amp=0.012, fold_freq=2.0, border="gold", border_w=0.025, n_cols=13)
     add_turban(objs, info, mat="turmeric", band_mat="turmeric", style="wrapped")
     return [C.join_objs(objs, "farmer")]
 

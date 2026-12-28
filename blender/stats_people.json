@@ -1,6 +1,6 @@
 {
   "hero": {
-    "tris": 10054,
+    "tris": 9786,
     "limit": 12000,
     "blender_min": [
       -0.376,
@@ -10,7 +10,7 @@
     "blender_max": [
       0.485,
       0.28,
-      1.75
+      1.76
     ],
     "godot_min": [
       -0.376,
@@ -19,7 +19,7 @@
     ],
     "godot_max": [
       0.485,
-      1.75,
+      1.76,
       0.23
     ],
     "objects": [
@@ -27,11 +27,11 @@
     ]
   },
   "farmer": {
-    "tris": 10048,
+    "tris": 9536,
     "limit": 12000,
     "blender_min": [
       -0.356,
-      -0.235,
+      -0.21,
       0.0
     ],
     "blender_max": [
@@ -47,14 +47,14 @@
     "godot_max": [
       0.356,
       1.775,
-      0.235
+      0.21
     ],
     "objects": [
       "farmer"
     ]
   },
   "merchant": {
-    "tris": 11772,
+    "tris": 11452,
     "limit": 12000,
     "blender_min": [
       -0.464,
@@ -81,7 +81,7 @@
     ]
   },
   "old_woman": {
-    "tris": 10618,
+    "tris": 10490,
     "limit": 12000,
     "blender_min": [
       -0.418,
@@ -108,7 +108,7 @@
     ]
   },
   "minister": {
-    "tris": 11684,
+    "tris": 11428,
     "limit": 12000,
     "blender_min": [
       -0.462,
@@ -135,7 +135,7 @@
     ]
   },
   "clerk": {
-    "tris": 10054,
+    "tris": 9622,
     "limit": 12000,
     "blender_min": [
       -0.376,
@@ -162,7 +162,7 @@
     ]
   },
   "foreman": {
-    "tris": 10820,
+    "tris": 10244,
     "limit": 12000,
     "blender_min": [
       -0.553,
@@ -189,7 +189,7 @@
     ]
   },
   "builder": {
-    "tris": 11182,
+    "tris": 10926,
     "limit": 12000,
     "blender_min": [
       -0.423,
@@ -216,7 +216,7 @@
     ]
   },
   "old_man": {
-    "tris": 10328,
+    "tris": 10008,
     "limit": 12000,
     "blender_min": [
       -0.378,
@@ -243,7 +243,7 @@
     ]
   },
   "worker": {
-    "tris": 10304,
+    "tris": 9792,
     "limit": 12000,
     "blender_min": [
       -0.52,
