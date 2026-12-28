@@ -1,0 +1,434 @@
+{
+  "grass_clump": {
+    "tris": 376,
+    "limit": 2500,
+    "blender_min": [
+      -0.411,
+      -0.348,
+      -0.004
+    ],
+    "blender_max": [
+      0.414,
+      0.332,
+      0.583
+    ],
+    "godot_min": [
+      -0.411,
+      -0.004,
+      -0.332
+    ],
+    "godot_max": [
+      0.414,
+      0.583,
+      0.348
+    ],
+    "objects": [
+      "grass_clump"
+    ]
+  },
+  "flower_bush": {
+    "tris": 1328,
+    "limit": 2500,
+    "blender_min": [
+      -0.488,
+      -0.429,
+      -0.02
+    ],
+    "blender_max": [
+      0.49,
+      0.458,
+      0.573
+    ],
+    "godot_min": [
+      -0.488,
+      -0.02,
+      -0.458
+    ],
+    "godot_max": [
+      0.49,
+      0.573,
+      0.429
+    ],
+    "objects": [
+      "flower_bush"
+    ]
+  },
+  "rock_a": {
+    "tris": 764,
+    "limit": 2500,
+    "blender_min": [
+      -0.658,
+      -0.543,
+      -0.104
+    ],
+    "blender_max": [
+      0.75,
+      0.534,
+      0.859
+    ],
+    "godot_min": [
+      -0.658,
+      -0.104,
+      -0.534
+    ],
+    "godot_max": [
+      0.75,
+      0.859,
+      0.543
+    ],
+    "objects": [
+      "rock_a"
+    ]
+  },
+  "rock_b": {
+    "tris": 656,
+    "limit": 2500,
+    "blender_min": [
+      -0.542,
+      -0.388,
+      -0.061
+    ],
+    "blender_max": [
+      0.724,
+      0.389,
+      0.919
+    ],
+    "godot_min": [
+      -0.542,
+      -0.061,
+      -0.389
+    ],
+    "godot_max": [
+      0.724,
+      0.919,
+      0.388
+    ],
+    "objects": [
+      "rock_b"
+    ]
+  },
+  "reeds": {
+    "tris": 1188,
+    "limit": 2500,
+    "blender_min": [
+      -0.632,
+      -0.681,
+      -0.003
+    ],
+    "blender_max": [
+      0.704,
+      0.626,
+      1.819
+    ],
+    "godot_min": [
+      -0.632,
+      -0.003,
+      -0.626
+    ],
+    "godot_max": [
+      0.704,
+      1.819,
+      0.681
+    ],
+    "objects": [
+      "reeds"
+    ]
+  },
+  "well_pulley": {
+    "tris": 2456,
+    "limit": 2500,
+    "blender_min": [
+      -0.87,
+      -0.861,
+      0.0
+    ],
+    "blender_max": [
+      0.912,
+      0.861,
+      2.065
+    ],
+    "godot_min": [
+      -0.87,
+      0.0,
+      -0.861
+    ],
+    "godot_max": [
+      0.912,
+      2.065,
+      0.861
+    ],
+    "objects": [
+      "well_pulley"
+    ]
+  },
+  "string_cot": {
+    "tris": 1012,
+    "limit": 2500,
+    "blender_min": [
+      -0.888,
+      -0.417,
+      0.0
+    ],
+    "blender_max": [
+      0.888,
+      0.417,
+      0.65
+    ],
+    "godot_min": [
+      -0.888,
+      0.0,
+      -0.417
+    ],
+    "godot_max": [
+      0.888,
+      0.65,
+      0.417
+    ],
+    "objects": [
+      "string_cot"
+    ]
+  },
+  "hen": {
+    "tris": 1924,
+    "limit": 2500,
+    "blender_min": [
+      -0.222,
+      -0.31,
+      0.004
+    ],
+    "blender_max": [
+      0.222,
+      0.34,
+      0.59
+    ],
+    "godot_min": [
+      -0.222,
+      0.004,
+      -0.34
+    ],
+    "godot_max": [
+      0.222,
+      0.59,
+      0.31
+    ],
+    "objects": [
+      "hen"
+    ]
+  },
+  "goat": {
+    "tris": 2124,
+    "limit": 2500,
+    "blender_min": [
+      -0.33,
+      -0.556,
+      0.0
+    ],
+    "blender_max": [
+      0.33,
+      0.428,
+      1.034
+    ],
+    "godot_min": [
+      -0.33,
+      0.0,
+      -0.428
+    ],
+    "godot_max": [
+      0.33,
+      1.034,
+      0.556
+    ],
+    "objects": [
+      "goat"
+    ]
+  },
+  "resting_bullock": {
+    "tris": 2464,
+    "limit": 2500,
+    "blender_min": [
+      -0.62,
+      -0.991,
+      0.02
+    ],
+    "blender_max": [
+      0.62,
+      0.626,
+      1.086
+    ],
+    "godot_min": [
+      -0.62,
+      0.02,
+      -0.626
+    ],
+    "godot_max": [
+      0.62,
+      1.086,
+      0.991
+    ],
+    "objects": [
+      "resting_bullock"
+    ]
+  },
+  "clothes_line": {
+    "tris": 1712,
+    "limit": 2500,
+    "blender_min": [
+      -1.42,
+      -0.17,
+      0.0
+    ],
+    "blender_max": [
+      1.42,
+      0.17,
+      2.06
+    ],
+    "godot_min": [
+      -1.42,
+      0.0,
+      -0.17
+    ],
+    "godot_max": [
+      1.42,
+      2.06,
+      0.17
+    ],
+    "objects": [
+      "clothes_line"
+    ]
+  },
+  "firewood": {
+    "tris": 872,
+    "limit": 2500,
+    "blender_min": [
+      -0.39,
+      -0.427,
+      -0.034
+    ],
+    "blender_max": [
+      0.887,
+      0.362,
+      0.62
+    ],
+    "godot_min": [
+      -0.39,
+      -0.034,
+      -0.362
+    ],
+    "godot_max": [
+      0.887,
+      0.62,
+      0.427
+    ],
+    "objects": [
+      "firewood"
+    ]
+  },
+  "basket_grain": {
+    "tris": 1754,
+    "limit": 2500,
+    "blender_min": [
+      -0.353,
+      -0.353,
+      0.0
+    ],
+    "blender_max": [
+      0.495,
+      0.353,
+      0.625
+    ],
+    "godot_min": [
+      -0.353,
+      0.0,
+      -0.353
+    ],
+    "godot_max": [
+      0.495,
+      0.625,
+      0.353
+    ],
+    "objects": [
+      "basket_grain"
+    ]
+  },
+  "diya_lamp": {
+    "tris": 1426,
+    "limit": 2500,
+    "blender_min": [
+      -0.178,
+      -0.25,
+      0.0
+    ],
+    "blender_max": [
+      0.55,
+      0.16,
+      0.838
+    ],
+    "godot_min": [
+      -0.178,
+      0.0,
+      -0.16
+    ],
+    "godot_max": [
+      0.55,
+      0.838,
+      0.25
+    ],
+    "objects": [
+      "diya_lamp"
+    ]
+  },
+  "signpost": {
+    "tris": 1280,
+    "limit": 2500,
+    "blender_min": [
+      -0.554,
+      -0.21,
+      0.0
+    ],
+    "blender_max": [
+      0.554,
+      0.21,
+      2.03
+    ],
+    "godot_min": [
+      -0.554,
+      0.0,
+      -0.21
+    ],
+    "godot_max": [
+      0.554,
+      2.03,
+      0.21
+    ],
+    "objects": [
+      "signpost"
+    ]
+  },
+  "small_boat": {
+    "tris": 1507,
+    "limit": 2500,
+    "blender_min": [
+      -0.69,
+      -0.68,
+      0.0
+    ],
+    "blender_max": [
+      0.829,
+      0.68,
+      0.484
+    ],
+    "godot_min": [
+      -0.69,
+      0.0,
+      -0.68
+    ],
+    "godot_max": [
+      0.829,
+      0.484,
+      0.68
+    ],
+    "objects": [
+      "small_boat"
+    ]
+  }
+}
