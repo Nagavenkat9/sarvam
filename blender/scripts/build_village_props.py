@@ -477,16 +477,16 @@ def build_haystack():
     _hay_tier(objs, "hay_low", 0.0, 0.78, 0.90, 0.62, "gold", n=16, rings=5, ragged=0.07, seed=0.5)
     _hay_tier(objs, "hay_mid", 0.55, 1.28, 0.74, 0.42, "turmeric", n=14, rings=5, ragged=0.06, seed=2.1)
     _hay_tier(objs, "hay_top", 1.05, 1.80, 0.52, 0.03, "gold", n=14, rings=5, ragged=0.05, seed=4.3)
-    # top tuft
-    objs.append(C.uvsphere("hay_tuft", 0.10, (0, 0, 1.82), "turmeric", segs=8, rings=5, scale=(1.0, 1.0, 1.3)))
-    for k in range(5):
-        a = k * TAU / 5.0 + 0.3
-        base = Vector((math.cos(a) * 0.04, math.sin(a) * 0.04, 1.84))
-        tip = base + Vector((math.cos(a) * 0.14, math.sin(a) * 0.14, 0.16))
-        N.leaf_card(objs, "tuft_straw", base, tip, 0.05, "gold" if k % 2 == 0 else "turmeric",
-                    normal_hint=(0, 0, 1), fold=0.01)
+    # top tuft: small straw knot with a fan of straw tips
+    objs.append(C.uvsphere("hay_tuft", 0.065, (0, 0, 1.80), "turmeric", segs=8, rings=5, scale=(1.0, 1.0, 1.2)))
+    for k in range(7):
+        a = k * TAU / 7.0 + 0.3
+        base = Vector((math.cos(a) * 0.03, math.sin(a) * 0.03, 1.82))
+        tip = base + Vector((math.cos(a) * 0.13, math.sin(a) * 0.13, 0.12 + 0.04 * math.sin(k * 1.7)))
+        N.leaf_card(objs, "tuft_straw", base, tip, 0.055, "gold" if k % 2 == 0 else "turmeric",
+                    normal_hint=(0, 0, 1), fold=0.012)
     # --- Loose straw strands sticking out of the tiers ---
-    for k in range(34):
+    for k in range(44):
         h1, h2, h3 = N.hnoise(k, 1.0), N.hnoise(k, 2.0), N.hnoise(k, 3.0)
         tier = k % 3
         if tier == 0:
@@ -498,16 +498,16 @@ def build_haystack():
         a = k * 2.399
         ca, sa = math.cos(a), math.sin(a)
         base = Vector((ca * r * 0.96, sa * r * 0.96, z))
-        tip = base + Vector((ca * (0.16 + 0.10 * h2), sa * (0.16 + 0.10 * h2), -0.10 - 0.10 * h3))
-        N.leaf_card(objs, "straw", base, tip, 0.045, ("gold", "turmeric", "sack")[k % 3],
-                    normal_hint=(0, 0, 1), fold=0.012)
+        tip = base + Vector((ca * (0.18 + 0.12 * h2), sa * (0.18 + 0.12 * h2), -0.12 - 0.12 * h3))
+        N.leaf_card(objs, "straw", base, tip, 0.06, ("gold", "turmeric", "sack")[k % 3],
+                    normal_hint=(0, 0, 1), fold=0.014)
     # --- Rope bands around the stack with knots ---
     objs.append(C.torus("hay_rope", 0.735, 0.028, (0, 0, 0.58), "sack", major_segs=16, minor_segs=4))
     objs.append(C.torus("hay_rope2", 0.535, 0.026, (0, 0, 1.06), "sack_dark", major_segs=14, minor_segs=4))
     objs.append(C.uvsphere("hay_knot", 0.05, (0.0, -0.75, 0.58), "sack_dark", segs=6, rings=4, scale=(1.2, 0.8, 1.0)))
-    # --- Wooden pitchfork stuck into the side ---
-    p0 = Vector((0.50, -0.46, 0.55))
-    p1 = Vector((0.92, -0.86, 1.42))
+    # --- Wooden pitchfork leaning against the side of the stack ---
+    p0 = Vector((0.88, -0.80, 0.03))
+    p1 = Vector((0.58, -0.52, 1.36))
     objs.append(C.capsule("fork_handle", p0, p1, 0.030, 0.026, "wood", sides=8, cap_rings=2, body_rings=2))
     axis = (p1 - p0).normalized()
     side = Vector((-axis.y, axis.x, 0.0)).normalized()
@@ -516,7 +516,7 @@ def build_haystack():
                            bevel=0.01))
     for k in (-1, 0, 1):
         t0 = head + side * (k * 0.12)
-        t1 = t0 + axis * 0.24 + Vector((0, 0, -0.02))
+        t1 = t0 + axis * 0.24
         objs.append(C.beam_cyl("fork_tine", tuple(t0), tuple(t1), 0.022, 0.008, "wood_light", sides=5))
     # --- Loose straw on the ground around the base ---
     for k in range(10):
@@ -568,17 +568,15 @@ def build_market_stall():
     for sx in (-1, 1):
         for sy in (-1, 1):
             px, py = sx * 1.0, sy * 0.72
-            objs.append(C.box("stall_base", (0.20, 0.20, 0.10), (px, py, 0.05), "stone_dark", bevel=0.025))
-            objs.append(C.box("stall_post", (0.10, 0.10, 2.12), (px, py, 1.06), "wood", bevel=0.018))
-            objs.append(C.box("stall_collar", (0.14, 0.14, 0.05), (px, py, 0.16), "wood_light", bevel=0.01))
-            for zz in (1.92, 2.04):
-                objs.append(C.torus("stall_lash", 0.075, 0.020, (px, py, zz), "sack", major_segs=8, minor_segs=4))
-    # --- Bamboo frame under the awning ---
-    for sy in (-1, 1):
-        objs.append(C.beam_cyl("stall_beam_x", (-1.06, sy * 0.72, 2.10), (1.06, sy * 0.72, 2.10), 0.035, 0.035, "wood_light",
-                               sides=6))
+            objs.append(C.box("stall_base", (0.20, 0.20, 0.10), (px, py, 0.05), "stone_dark", bevel=0.0))
+            objs.append(C.box("stall_post", (0.10, 0.10, 2.02), (px, py, 1.01), "wood", bevel=0.018))
+            objs.append(C.box("stall_collar", (0.14, 0.14, 0.05), (px, py, 0.16), "wood_light", bevel=0.0))
+            objs.append(C.torus("stall_lash", 0.075, 0.022, (px, py, 1.92), "sack", major_segs=6, minor_segs=3))
+    # --- Bamboo frame under the awning (follows the slope) ---
+    objs.append(C.beam_cyl("stall_beam_x", (-1.06, -0.72, 1.96), (1.06, -0.72, 1.96), 0.035, 0.035, "wood_light", sides=6))
+    objs.append(C.beam_cyl("stall_beam_x", (-1.06, 0.72, 2.20), (1.06, 0.72, 2.20), 0.035, 0.035, "wood_light", sides=6))
     for sx in (-1, 1):
-        objs.append(C.beam_cyl("stall_beam_y", (sx * 1.0, -0.80, 2.10), (sx * 1.0, 0.80, 2.10), 0.032, 0.032, "wood_light",
+        objs.append(C.beam_cyl("stall_beam_y", (sx * 1.0, -0.80, 1.96), (sx * 1.0, 0.80, 2.20), 0.032, 0.032, "wood_light",
                                sides=6))
     # --- Striped awning: 5 strips alternating terracotta / turmeric, sloping to the front (-Y) ---
     n_strips = 5
@@ -591,7 +589,7 @@ def build_market_stall():
     objs.append(C.box("stall_table", (1.90, 1.20, 0.08), (0, 0, 0.80), "wood_light", bevel=0.02))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            objs.append(C.box("stall_leg", (0.08, 0.08, 0.76), (sx * 0.86, sy * 0.50, 0.38), "wood", bevel=0.015))
+            objs.append(C.box("stall_leg", (0.08, 0.08, 0.76), (sx * 0.86, sy * 0.50, 0.38), "wood", bevel=0.0))
     # front cloth drape with folds
     cols, rows = 7, 3
     verts = []
@@ -621,28 +619,28 @@ def build_market_stall():
     # 2 woven baskets with grain mounds
     for (bx, by, br, gm) in ((-0.52, 0.12, 0.24, "turmeric"), (0.02, 0.20, 0.20, "gold")):
         specs = [(0.0, br * 0.72), (0.06, br * 0.92), (0.14, br), (0.20, br * 0.94), (0.22, br * 1.04)]
-        rings = [C.ellipse_ring(bx, by, 0.84 + z, r, r, n=12) for (z, r) in specs]
+        rings = [C.ellipse_ring(bx, by, 0.84 + z, r, r, n=10) for (z, r) in specs]
         objs.append(C.loft("basket", rings, "sack_dark", cap_start=True, cap_end=False))
-        objs.append(C.torus("basket_rim", br * 1.02, 0.022, (bx, by, 1.06), "wood_light", major_segs=12, minor_segs=4))
-        objs.append(C.uvsphere("basket_grain", br * 0.88, (bx, by, 1.04), gm, segs=10, rings=5, scale=(1.0, 1.0, 0.42)))
+        objs.append(C.torus("basket_rim", br * 1.02, 0.022, (bx, by, 1.06), "wood_light", major_segs=8, minor_segs=3))
+        objs.append(C.uvsphere("basket_grain", br * 0.88, (bx, by, 1.04), gm, segs=8, rings=4, scale=(1.0, 1.0, 0.42)))
         objs.append(C.uvsphere("basket_grain_top", br * 0.45, (bx + 0.02, by - 0.02, 1.10), "gold" if gm != "gold" else "turmeric",
-                               segs=8, rings=4, scale=(1.0, 1.0, 0.5)))
+                               segs=6, rings=3, scale=(1.0, 1.0, 0.5)))
     # fruit pile (mangoes) on a leaf plate
     for k, (fx, fy, fz, mat) in enumerate(((0.42, 0.14, 0.90, "turmeric"), (0.54, 0.20, 0.90, "gold"),
                                            (0.48, 0.02, 0.90, "turmeric"), (0.62, 0.08, 0.90, "leaf_light"),
                                            (0.50, 0.12, 0.99, "gold"), (0.38, 0.24, 0.90, "gold"))):
-        objs.append(C.uvsphere("mango", 0.075, (fx, fy, fz), mat, segs=8, rings=5, scale=(1.15, 0.9, 0.85),
+        objs.append(C.uvsphere("mango", 0.075, (fx, fy, fz), mat, segs=6, rings=4, scale=(1.15, 0.9, 0.85),
                                rot=(0.2 * k, 0.1 * k, k * 0.7)))
-    objs.append(C.cyl("fruit_plate", 0.26, 0.24, 0.025, (0.50, 0.14, 0.845), "leaf", sides=12, bevel=0.008))
+    objs.append(C.cyl("fruit_plate", 0.26, 0.24, 0.025, (0.50, 0.14, 0.845), "leaf", sides=10, bevel=0.0))
     # 3 small spice pots with mounds
     for (px, py, pr, pm, mm) in ((0.78, -0.22, 0.10, "terracotta", "turmeric"), (0.52, -0.30, 0.085, "terracotta_dark", "red"),
                                  (0.28, -0.28, 0.075, "terracotta", "gold")):
-        objs.append(C.cyl("spice_pot", pr * 0.72, pr, 0.13, (px, py, 0.84), pm, sides=10, bevel=0.012))
-        objs.append(C.torus("spice_rim", pr * 0.98, 0.014, (px, py, 0.97), "terracotta_dark", major_segs=10, minor_segs=4))
-        objs.append(C.uvsphere("spice_mound", pr * 0.85, (px, py, 0.97), mm, segs=8, rings=4, scale=(1.0, 1.0, 0.5)))
+        objs.append(C.cyl("spice_pot", pr * 0.72, pr, 0.13, (px, py, 0.84), pm, sides=8, bevel=0.0))
+        objs.append(C.torus("spice_rim", pr * 0.98, 0.014, (px, py, 0.97), "terracotta_dark", major_segs=6, minor_segs=3))
+        objs.append(C.uvsphere("spice_mound", pr * 0.85, (px, py, 0.97), mm, segs=6, rings=4, scale=(1.0, 1.0, 0.5)))
     # --- Hanging brass weighing scale from the front frame ---
     scx, scy = 0.72, -0.74
-    objs.append(C.beam_cyl("scale_chain", (scx, scy, 2.10), (scx, scy, 1.62), 0.018, 0.018, "gold", sides=5))
+    objs.append(C.beam_cyl("scale_chain", (scx, scy, 1.97), (scx, scy, 1.62), 0.018, 0.018, "gold", sides=5))
     objs.append(C.beam_box("scale_beam", (scx - 0.26, scy, 1.63), (scx + 0.26, scy, 1.59), 0.04, 0.04, "gold", bevel=0.008))
     for (px, bz, pz) in ((scx - 0.26, 1.63, 1.36), (scx + 0.26, 1.59, 1.33)):
         objs.append(C.cyl("scale_pan", 0.06, 0.12, 0.05, (px, scy, pz), "gold", sides=8, bevel=0.0))
@@ -651,16 +649,16 @@ def build_market_stall():
             objs.append(C.beam_cyl("scale_cord", (px, scy, bz), (px + math.cos(a) * 0.10, scy + math.sin(a) * 0.10, pz + 0.05),
                                    0.010, 0.010, "sack_dark", sides=4))
     # --- Marigold garland swag across the front valance ---
-    C.add_garland(objs, (-0.95, -0.88, 2.00), (0.95, -0.88, 2.00), sag=0.18, leaves=14, flowers=4,
+    C.add_garland(objs, (-0.95, -0.88, 2.00), (0.95, -0.88, 2.00), sag=0.18, leaves=10, flowers=3,
                   leaf_size=0.08, flower_r=0.05)
     # --- Sacks under the table ---
     for (sx, sy, ss, mat) in ((-0.55, 0.05, 0.62, "sack"), (0.05, 0.10, 0.58, "sack_dark"), (0.55, 0.02, 0.60, "sack")):
-        specs = [(0.0, 0.27, 0.23), (0.12, 0.33, 0.28), (0.28, 0.35, 0.30), (0.44, 0.30, 0.26),
-                 (0.56, 0.20, 0.17), (0.64, 0.125, 0.11)]
-        rings = [C.ellipse_ring(sx, sy, 0.0 + zz * ss, rx * ss, ry * ss, n=10) for (zz, rx, ry) in specs]
+        specs = [(0.0, 0.27, 0.23), (0.14, 0.34, 0.29), (0.34, 0.35, 0.30), (0.52, 0.24, 0.20),
+                 (0.64, 0.125, 0.11)]
+        rings = [C.ellipse_ring(sx, sy, 0.0 + zz * ss, rx * ss, ry * ss, n=8) for (zz, rx, ry) in specs]
         objs.append(C.loft("under_sack", rings, mat, cap_start=True, cap_end=True))
         objs.append(C.torus("under_sack_tie", 0.135 * ss, 0.024 * ss, (sx, sy, 0.64 * ss), "sack_dark",
-                            major_segs=8, minor_segs=4))
+                            major_segs=6, minor_segs=3))
     return [C.join_objs(objs, "market_stall")]
 
 

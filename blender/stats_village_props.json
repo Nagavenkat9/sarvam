@@ -79,5 +79,113 @@
     "objects": [
       "stepwell"
     ]
+  },
+  "fence": {
+    "tris": 1242,
+    "limit": 2500,
+    "blender_min": [
+      -1.07,
+      -0.137,
+      0.0
+    ],
+    "blender_max": [
+      1.07,
+      0.19,
+      1.2
+    ],
+    "godot_min": [
+      -1.07,
+      0.0,
+      -0.19
+    ],
+    "godot_max": [
+      1.07,
+      1.2,
+      0.137
+    ],
+    "objects": [
+      "fence"
+    ]
+  },
+  "pots": {
+    "tris": 1696,
+    "limit": 2500,
+    "blender_min": [
+      -0.532,
+      -0.337,
+      0.0
+    ],
+    "blender_max": [
+      0.514,
+      0.408,
+      0.78
+    ],
+    "godot_min": [
+      -0.532,
+      0.0,
+      -0.408
+    ],
+    "godot_max": [
+      0.514,
+      0.78,
+      0.337
+    ],
+    "objects": [
+      "pots"
+    ]
+  },
+  "haystack": {
+    "tris": 1200,
+    "limit": 2500,
+    "blender_min": [
+      -1.17,
+      -1.186,
+      -0.096
+    ],
+    "blender_max": [
+      1.201,
+      1.198,
+      1.98
+    ],
+    "godot_min": [
+      -1.17,
+      -0.096,
+      -1.198
+    ],
+    "godot_max": [
+      1.201,
+      1.98,
+      1.186
+    ],
+    "objects": [
+      "haystack"
+    ]
+  },
+  "market_stall": {
+    "tris": 2432,
+    "limit": 2500,
+    "blender_min": [
+      -1.158,
+      -0.939,
+      0.0
+    ],
+    "blender_max": [
+      1.158,
+      0.86,
+      2.3
+    ],
+    "godot_min": [
+      -1.158,
+      0.0,
+      -0.86
+    ],
+    "godot_max": [
+      1.158,
+      2.3,
+      0.939
+    ],
+    "objects": [
+      "market_stall"
+    ]
   }
 }
