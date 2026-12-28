@@ -1,7 +1,8 @@
-"""Shared helpers for the WHO BROKE YOU Level 2 Blender models.
+"""Shared helpers for the WHO BROKE YOU high-detail Blender models.
 
-Run with:  blender --background --factory-startup --python blender/scripts/build_village.py
-           blender --background --factory-startup --python blender/scripts/build_people.py
+Run with:  blender --background --factory-startup --python blender/scripts/build_<group>.py
+           (build_people, build_houses, build_nature, build_canal, build_scenery,
+            build_office, build_village_props)
 
 Conventions
 -----------
@@ -11,7 +12,8 @@ Conventions
   (0, 0, 0) and scale is (1, 1, 1) on every exported object.
 * Origin is at the base centre (0, 0, 0) unless a model documents otherwise
   (the bridges use deck-top centre so they sit at ground level in the river).
-* Flat colours only, shared palette, no image textures.
+* Smooth shading + bevels, shared flat palette, no image textures; subtle
+  per-vertex colour variation is exported as COLOR_0 (multiplies base colour).
 """
 
 import bpy

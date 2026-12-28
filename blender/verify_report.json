@@ -1,12 +1,359 @@
 {
   "min_bytes": 5120,
+  "max_bytes": 3145728,
   "models": {
-    "house_tile_a": {
+    "office": {
       "kind": "house",
-      "limit": 2000,
+      "limit": 15000,
       "ok": true,
       "errors": [],
-      "bytes": 70032,
+      "bytes": 411656,
+      "gltf_nodes": [
+        "office"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone",
+        "stone_dark",
+        "stone_light",
+        "terracotta_dark",
+        "terracotta_light",
+        "terracotta",
+        "limewash",
+        "turmeric",
+        "wood",
+        "wood_light",
+        "gold",
+        "indigo_dark",
+        "indigo",
+        "brick",
+        "sack_dark",
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "marigold",
+        "wood_mid",
+        "sack"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 21,
+      "color0_primitives": 21,
+      "has_color0": true,
+      "tris": 14992,
+      "objects": [
+        {
+          "name": "office",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 14992
+        }
+      ],
+      "godot_bounds": [
+        [
+          -3.964,
+          0.0,
+          -2.067
+        ],
+        [
+          3.964,
+          6.306,
+          2.067
+        ]
+      ],
+      "materials": [
+        "brick",
+        "gold",
+        "indigo",
+        "indigo_dark",
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "limewash",
+        "marigold",
+        "sack",
+        "sack_dark",
+        "stone",
+        "stone_dark",
+        "stone_light",
+        "terracotta",
+        "terracotta_dark",
+        "terracotta_light",
+        "turmeric",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "map_table": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 89384,
+      "gltf_nodes": [
+        "map_table"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood_light",
+        "wood",
+        "gold",
+        "white",
+        "turmeric",
+        "limewash",
+        "sack_dark",
+        "indigo",
+        "water_light",
+        "water",
+        "leaf",
+        "leaf_light",
+        "terracotta_light",
+        "terracotta",
+        "red",
+        "red_dark",
+        "indigo_dark",
+        "sack"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 18,
+      "color0_primitives": 18,
+      "has_color0": true,
+      "tris": 2422,
+      "objects": [
+        {
+          "name": "map_table",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 2422
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.092,
+          0.0,
+          -0.6
+        ],
+        [
+          1.092,
+          0.979,
+          0.633
+        ]
+      ],
+      "materials": [
+        "gold",
+        "indigo",
+        "indigo_dark",
+        "leaf",
+        "leaf_light",
+        "limewash",
+        "red",
+        "red_dark",
+        "sack",
+        "sack_dark",
+        "terracotta",
+        "terracotta_light",
+        "turmeric",
+        "water",
+        "water_light",
+        "white",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "scroll_shelf": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 90292,
+      "gltf_nodes": [
+        "scroll_shelf"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "wood_mid",
+        "wood_light",
+        "gold",
+        "sack",
+        "sack_dark",
+        "turmeric",
+        "limewash"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 8,
+      "color0_primitives": 8,
+      "has_color0": true,
+      "tris": 2184,
+      "objects": [
+        {
+          "name": "scroll_shelf",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 2184
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.02,
+          0.0,
+          -0.3
+        ],
+        [
+          1.02,
+          2.109,
+          0.3
+        ]
+      ],
+      "materials": [
+        "gold",
+        "limewash",
+        "sack",
+        "sack_dark",
+        "turmeric",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "old_map": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 60336,
+      "gltf_nodes": [
+        "old_map"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "sack",
+        "sack_dark",
+        "wood",
+        "wood_light",
+        "iron",
+        "indigo",
+        "water_light",
+        "leaf",
+        "leaf_dark",
+        "terracotta",
+        "terracotta_dark",
+        "gold",
+        "indigo_dark",
+        "red"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 14,
+      "color0_primitives": 14,
+      "has_color0": true,
+      "tris": 1386,
+      "objects": [
+        {
+          "name": "old_map",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1386
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.322,
+          -0.025,
+          -0.071
+        ],
+        [
+          1.322,
+          2.4,
+          0.28
+        ]
+      ],
+      "materials": [
+        "gold",
+        "indigo",
+        "indigo_dark",
+        "iron",
+        "leaf",
+        "leaf_dark",
+        "red",
+        "sack",
+        "sack_dark",
+        "terracotta",
+        "terracotta_dark",
+        "water_light",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "house_tile_a": {
+      "kind": "house",
+      "limit": 15000,
+      "ok": true,
+      "errors": [],
+      "bytes": 356496,
       "gltf_nodes": [
         "house_tile_a"
       ],
@@ -17,19 +364,30 @@
         "terracotta_light",
         "limewash",
         "wood",
-        "indigo",
+        "wood_light",
         "turmeric",
-        "indigo_dark",
         "gold",
-        "terracotta",
+        "red",
+        "indigo",
+        "indigo_dark",
         "terracotta_dark",
+        "terracotta",
         "white",
+        "sack",
+        "sack_dark",
+        "leaf_dark",
         "leaf",
-        "leaf_light"
+        "leaf_light",
+        "wood_mid",
+        "marigold",
+        "brick"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
-      "tris": 1068,
+      "gltf_primitives": 22,
+      "color0_primitives": 22,
+      "has_color0": true,
+      "tris": 13252,
       "objects": [
         {
           "name": "house_tile_a",
@@ -50,28 +408,34 @@
             1.0,
             1.0
           ],
-          "tris": 1068
+          "tris": 13252
         }
       ],
       "godot_bounds": [
         [
-          -2.937,
-          0.0,
-          -2.437
+          -2.964,
+          -0.296,
+          -2.53
         ],
         [
-          2.937,
-          5.487,
-          2.437
+          2.964,
+          5.448,
+          2.53
         ]
       ],
       "materials": [
+        "brick",
         "gold",
         "indigo",
         "indigo_dark",
         "leaf",
+        "leaf_dark",
         "leaf_light",
         "limewash",
+        "marigold",
+        "red",
+        "sack",
+        "sack_dark",
         "stone",
         "stone_dark",
         "terracotta",
@@ -79,15 +443,17 @@
         "terracotta_light",
         "turmeric",
         "white",
-        "wood"
+        "wood",
+        "wood_light",
+        "wood_mid"
       ]
     },
     "house_tile_b": {
       "kind": "house",
-      "limit": 2000,
+      "limit": 15000,
       "ok": true,
       "errors": [],
-      "bytes": 84760,
+      "bytes": 381628,
       "gltf_nodes": [
         "house_tile_b"
       ],
@@ -99,18 +465,29 @@
         "turmeric",
         "limewash",
         "wood",
+        "wood_light",
+        "gold",
         "indigo",
         "indigo_dark",
-        "gold",
-        "terracotta",
         "terracotta_dark",
+        "terracotta",
         "white",
+        "red",
+        "sack",
+        "sack_dark",
+        "leaf_dark",
         "leaf",
-        "leaf_light"
+        "leaf_light",
+        "wood_mid",
+        "marigold",
+        "brick"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
-      "tris": 1328,
+      "gltf_primitives": 22,
+      "color0_primitives": 22,
+      "has_color0": true,
+      "tris": 14288,
       "objects": [
         {
           "name": "house_tile_b",
@@ -131,28 +508,34 @@
             1.0,
             1.0
           ],
-          "tris": 1328
+          "tris": 14288
         }
       ],
       "godot_bounds": [
         [
-          -2.944,
-          0.0,
-          -2.427
+          -3.225,
+          -0.306,
+          -2.559
         ],
         [
-          2.944,
-          5.537,
-          2.448
+          3.225,
+          5.498,
+          2.559
         ]
       ],
       "materials": [
+        "brick",
         "gold",
         "indigo",
         "indigo_dark",
         "leaf",
+        "leaf_dark",
         "leaf_light",
         "limewash",
+        "marigold",
+        "red",
+        "sack",
+        "sack_dark",
         "stone",
         "stone_dark",
         "terracotta",
@@ -160,15 +543,115 @@
         "terracotta_light",
         "turmeric",
         "white",
-        "wood"
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "porch_avva": {
+      "kind": "house front",
+      "limit": 15000,
+      "ok": true,
+      "errors": [],
+      "bytes": 365000,
+      "gltf_nodes": [
+        "porch_avva"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone",
+        "stone_dark",
+        "terracotta_light",
+        "limewash",
+        "wood",
+        "wood_light",
+        "iron_light",
+        "turmeric",
+        "wood_mid",
+        "gold",
+        "indigo_dark",
+        "indigo",
+        "terracotta_dark",
+        "terracotta",
+        "sack",
+        "sack_dark",
+        "leaf_dark",
+        "leaf",
+        "leaf_light",
+        "marigold",
+        "brick"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 21,
+      "color0_primitives": 21,
+      "has_color0": true,
+      "tris": 13904,
+      "objects": [
+        {
+          "name": "porch_avva",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 13904
+        }
+      ],
+      "godot_bounds": [
+        [
+          -2.746,
+          -0.302,
+          -2.047
+        ],
+        [
+          2.746,
+          4.571,
+          2.169
+        ]
+      ],
+      "materials": [
+        "brick",
+        "gold",
+        "indigo",
+        "indigo_dark",
+        "iron_light",
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "limewash",
+        "marigold",
+        "sack",
+        "sack_dark",
+        "stone",
+        "stone_dark",
+        "terracotta",
+        "terracotta_dark",
+        "terracotta_light",
+        "turmeric",
+        "wood",
+        "wood_light",
+        "wood_mid"
       ]
     },
     "grain_store": {
       "kind": "hero building",
-      "limit": 4000,
+      "limit": 25000,
       "ok": true,
       "errors": [],
-      "bytes": 214916,
+      "bytes": 589600,
       "gltf_nodes": [
         "body",
         "door",
@@ -186,16 +669,25 @@
         "turmeric",
         "wood",
         "gold",
+        "red",
+        "terracotta_dark",
         "terracotta",
         "terracotta_light",
-        "terracotta_dark",
+        "leaf_dark",
+        "leaf",
+        "leaf_light",
+        "marigold",
+        "brick",
         "indigo"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
+      "gltf_primitives": 24,
+      "color0_primitives": 24,
+      "has_color0": true,
       "door_node_index": 1,
       "door_parent_is_root": true,
-      "tris": 3702,
+      "tris": 23262,
       "objects": [
         {
           "name": "grain_store",
@@ -237,7 +729,7 @@
             1.0,
             1.0
           ],
-          "tris": 3330
+          "tris": 21938
         },
         {
           "name": "door",
@@ -258,26 +750,32 @@
             1.0,
             1.0
           ],
-          "tris": 372
+          "tris": 1324
         }
       ],
       "godot_bounds": [
         [
-          -4.901,
-          0.0,
-          -2.809
+          -4.927,
+          -0.091,
+          -2.873
         ],
         [
-          4.925,
-          8.902,
-          2.809
+          5.963,
+          8.853,
+          2.873
         ]
       ],
       "materials": [
+        "brick",
         "gold",
         "indigo",
         "indigo_dark",
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
         "limewash",
+        "marigold",
+        "red",
         "sack",
         "sack_dark",
         "stone",
@@ -308,203 +806,16 @@
           1.0,
           1.0
         ],
-        "tris": 372
+        "tris": 1324
       },
       "door_child_of_root": true
     },
-    "bridge_broken": {
-      "kind": "structure",
-      "limit": 2000,
-      "ok": true,
-      "errors": [],
-      "bytes": 30216,
-      "gltf_nodes": [
-        "bridge_broken"
-      ],
-      "gltf_meshes": 1,
-      "gltf_materials": [
-        "wood",
-        "wood_light",
-        "wood_mid",
-        "sack"
-      ],
-      "gltf_images": 0,
-      "gltf_textures": 0,
-      "tris": 484,
-      "objects": [
-        {
-          "name": "bridge_broken",
-          "type": "MESH",
-          "parent": null,
-          "location": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "scale": [
-            1.0,
-            1.0,
-            1.0
-          ],
-          "tris": 484
-        }
-      ],
-      "godot_bounds": [
-        [
-          -1.2,
-          -0.785,
-          -1.5
-        ],
-        [
-          1.281,
-          1.11,
-          1.5
-        ]
-      ],
-      "materials": [
-        "sack",
-        "wood",
-        "wood_light",
-        "wood_mid"
-      ]
-    },
-    "bridge_fixed": {
-      "kind": "structure",
-      "limit": 2000,
-      "ok": true,
-      "errors": [],
-      "bytes": 27436,
-      "gltf_nodes": [
-        "bridge_fixed"
-      ],
-      "gltf_meshes": 1,
-      "gltf_materials": [
-        "wood",
-        "wood_light",
-        "wood_mid",
-        "sack"
-      ],
-      "gltf_images": 0,
-      "gltf_textures": 0,
-      "tris": 432,
-      "objects": [
-        {
-          "name": "bridge_fixed",
-          "type": "MESH",
-          "parent": null,
-          "location": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "scale": [
-            1.0,
-            1.0,
-            1.0
-          ],
-          "tris": 432
-        }
-      ],
-      "godot_bounds": [
-        [
-          -1.2,
-          -0.55,
-          -1.5
-        ],
-        [
-          1.2,
-          1.11,
-          1.5
-        ]
-      ],
-      "materials": [
-        "sack",
-        "wood",
-        "wood_light",
-        "wood_mid"
-      ]
-    },
-    "cart_bullock": {
-      "kind": "prop",
-      "limit": 1000,
-      "ok": true,
-      "errors": [],
-      "bytes": 48672,
-      "gltf_nodes": [
-        "cart_bullock"
-      ],
-      "gltf_meshes": 1,
-      "gltf_materials": [
-        "wood_mid",
-        "wood_light",
-        "wood",
-        "turmeric",
-        "sack",
-        "sack_dark"
-      ],
-      "gltf_images": 0,
-      "gltf_textures": 0,
-      "tris": 857,
-      "objects": [
-        {
-          "name": "cart_bullock",
-          "type": "MESH",
-          "parent": null,
-          "location": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "scale": [
-            1.0,
-            1.0,
-            1.0
-          ],
-          "tris": 857
-        }
-      ],
-      "godot_bounds": [
-        [
-          -0.97,
-          0.0,
-          -0.609
-        ],
-        [
-          1.01,
-          1.828,
-          1.953
-        ]
-      ],
-      "materials": [
-        "sack",
-        "sack_dark",
-        "turmeric",
-        "wood",
-        "wood_light",
-        "wood_mid"
-      ]
-    },
     "banyan": {
       "kind": "tree",
-      "limit": 2000,
+      "limit": 12000,
       "ok": true,
       "errors": [],
-      "bytes": 90920,
+      "bytes": 387440,
       "gltf_nodes": [
         "banyan"
       ],
@@ -518,11 +829,14 @@
         "leaf_dark",
         "sack",
         "terracotta",
-        "terracotta_dark"
+        "wood"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
-      "tris": 1256,
+      "gltf_primitives": 9,
+      "color0_primitives": 9,
+      "has_color0": true,
+      "tris": 7570,
       "objects": [
         {
           "name": "banyan",
@@ -543,19 +857,19 @@
             1.0,
             1.0
           ],
-          "tris": 1256
+          "tris": 7570
         }
       ],
       "godot_bounds": [
         [
-          -3.46,
+          -3.932,
           0.0,
-          -3.017
+          -3.305
         ],
         [
-          3.492,
-          5.614,
-          2.897
+          3.813,
+          5.832,
+          3.126
         ]
       ],
       "materials": [
@@ -566,180 +880,33 @@
         "stone",
         "stone_dark",
         "terracotta",
-        "terracotta_dark",
-        "wood_light"
-      ]
-    },
-    "stepwell": {
-      "kind": "structure",
-      "limit": 2000,
-      "ok": true,
-      "errors": [],
-      "bytes": 31112,
-      "gltf_nodes": [
-        "stepwell"
-      ],
-      "gltf_meshes": 1,
-      "gltf_materials": [
-        "stone_dark",
-        "stone",
-        "stone_light",
-        "water",
-        "water_light",
-        "turmeric"
-      ],
-      "gltf_images": 0,
-      "gltf_textures": 0,
-      "tris": 482,
-      "objects": [
-        {
-          "name": "stepwell",
-          "type": "MESH",
-          "parent": null,
-          "location": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "scale": [
-            1.0,
-            1.0,
-            1.0
-          ],
-          "tris": 482
-        }
-      ],
-      "godot_bounds": [
-        [
-          -2.2,
-          0.0,
-          -2.0
-        ],
-        [
-          2.2,
-          0.9,
-          2.005
-        ]
-      ],
-      "materials": [
-        "stone",
-        "stone_dark",
-        "stone_light",
-        "turmeric",
-        "water",
-        "water_light"
-      ]
-    },
-    "porch_avva": {
-      "kind": "house front",
-      "limit": 2000,
-      "ok": true,
-      "errors": [],
-      "bytes": 87480,
-      "gltf_nodes": [
-        "porch_avva"
-      ],
-      "gltf_meshes": 1,
-      "gltf_materials": [
-        "stone",
-        "stone_dark",
-        "terracotta_light",
-        "limewash",
-        "wood",
-        "wood_light",
-        "indigo",
-        "turmeric",
-        "indigo_dark",
-        "gold",
-        "terracotta",
-        "terracotta_dark",
-        "sack",
-        "sack_dark",
-        "leaf",
-        "leaf_light"
-      ],
-      "gltf_images": 0,
-      "gltf_textures": 0,
-      "tris": 1358,
-      "objects": [
-        {
-          "name": "porch_avva",
-          "type": "MESH",
-          "parent": null,
-          "location": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "rotation": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "scale": [
-            1.0,
-            1.0,
-            1.0
-          ],
-          "tris": 1358
-        }
-      ],
-      "godot_bounds": [
-        [
-          -2.717,
-          0.0,
-          -1.959
-        ],
-        [
-          2.717,
-          4.606,
-          1.959
-        ]
-      ],
-      "materials": [
-        "gold",
-        "indigo",
-        "indigo_dark",
-        "leaf",
-        "leaf_light",
-        "limewash",
-        "sack",
-        "sack_dark",
-        "stone",
-        "stone_dark",
-        "terracotta",
-        "terracotta_dark",
-        "terracotta_light",
-        "turmeric",
         "wood",
         "wood_light"
       ]
     },
     "palm": {
-      "kind": "small prop",
-      "limit": 300,
+      "kind": "tree",
+      "limit": 12000,
       "ok": true,
       "errors": [],
-      "bytes": 18988,
+      "bytes": 186972,
       "gltf_nodes": [
         "palm"
       ],
       "gltf_meshes": 1,
       "gltf_materials": [
         "wood_light",
-        "leaf_dark",
-        "leaf",
+        "sack_dark",
         "leaf_light",
-        "sack_dark"
+        "leaf",
+        "leaf_dark"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
-      "tris": 249,
+      "gltf_primitives": 5,
+      "color0_primitives": 5,
+      "has_color0": true,
+      "tris": 3002,
       "objects": [
         {
           "name": "palm",
@@ -760,19 +927,19 @@
             1.0,
             1.0
           ],
-          "tris": 249
+          "tris": 3002
         }
       ],
       "godot_bounds": [
         [
-          -2.327,
+          -2.805,
           0.0,
-          -2.663
+          -3.192
         ],
         [
-          2.779,
-          5.36,
-          2.433
+          3.432,
+          5.887,
+          3.051
         ]
       ],
       "materials": [
@@ -784,24 +951,29 @@
       ]
     },
     "banana": {
-      "kind": "small prop",
-      "limit": 300,
+      "kind": "tree",
+      "limit": 12000,
       "ok": true,
       "errors": [],
-      "bytes": 16556,
+      "bytes": 81916,
       "gltf_nodes": [
         "banana"
       ],
       "gltf_meshes": 1,
       "gltf_materials": [
         "leaf_dark",
-        "leaf_light",
         "leaf",
-        "turmeric"
+        "leaf_light",
+        "turmeric",
+        "gold",
+        "terracotta_dark"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
-      "tris": 244,
+      "gltf_primitives": 6,
+      "color0_primitives": 6,
+      "has_color0": true,
+      "tris": 1696,
       "objects": [
         {
           "name": "banana",
@@ -822,34 +994,2296 @@
             1.0,
             1.0
           ],
-          "tris": 244
+          "tris": 1696
         }
       ],
       "godot_bounds": [
         [
-          -1.832,
+          -1.975,
           0.0,
-          -1.921
+          -1.882
         ],
         [
-          1.832,
-          2.04,
-          1.921
+          1.866,
+          2.22,
+          1.97
         ]
       ],
       "materials": [
+        "gold",
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "terracotta_dark",
+        "turmeric"
+      ]
+    },
+    "cart_bullock": {
+      "kind": "prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 70380,
+      "gltf_nodes": [
+        "cart_bullock"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood_mid",
+        "iron",
+        "wood_light",
+        "wood",
+        "turmeric",
+        "sack",
+        "sack_dark",
+        "gold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 8,
+      "color0_primitives": 8,
+      "has_color0": true,
+      "tris": 2252,
+      "objects": [
+        {
+          "name": "cart_bullock",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 2252
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.029,
+          -0.035,
+          -0.642
+        ],
+        [
+          1.029,
+          1.774,
+          1.989
+        ]
+      ],
+      "materials": [
+        "gold",
+        "iron",
+        "sack",
+        "sack_dark",
+        "turmeric",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "bridge_fixed": {
+      "kind": "structure",
+      "limit": 15000,
+      "ok": true,
+      "errors": [],
+      "bytes": 164848,
+      "gltf_nodes": [
+        "bridge_fixed"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "iron",
+        "wood_light",
+        "wood_mid",
+        "sack",
+        "sack_dark",
+        "gold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 7,
+      "color0_primitives": 7,
+      "has_color0": true,
+      "tris": 5672,
+      "objects": [
+        {
+          "name": "bridge_fixed",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 5672
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.22,
+          -0.55,
+          -1.503
+        ],
+        [
+          1.22,
+          1.172,
+          1.503
+        ]
+      ],
+      "materials": [
+        "gold",
+        "iron",
+        "sack",
+        "sack_dark",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "bridge_broken": {
+      "kind": "structure",
+      "limit": 15000,
+      "ok": true,
+      "errors": [],
+      "bytes": 162856,
+      "gltf_nodes": [
+        "bridge_broken"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "wood_light",
+        "iron",
+        "wood_mid",
+        "sack",
+        "sack_dark",
+        "gold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 7,
+      "color0_primitives": 7,
+      "has_color0": true,
+      "tris": 5154,
+      "objects": [
+        {
+          "name": "bridge_broken",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 5154
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.22,
+          -0.771,
+          -1.503
+        ],
+        [
+          1.258,
+          1.172,
+          1.503
+        ]
+      ],
+      "materials": [
+        "gold",
+        "iron",
+        "sack",
+        "sack_dark",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "stepwell": {
+      "kind": "structure",
+      "limit": 15000,
+      "ok": true,
+      "errors": [],
+      "bytes": 195008,
+      "gltf_nodes": [
+        "stepwell"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone_dark",
+        "stone",
+        "stone_light",
+        "turmeric",
+        "water",
+        "water_light",
+        "leaf",
+        "marigold",
+        "gold",
+        "leaf_dark"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 10,
+      "color0_primitives": 10,
+      "has_color0": true,
+      "tris": 6174,
+      "objects": [
+        {
+          "name": "stepwell",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 6174
+        }
+      ],
+      "godot_bounds": [
+        [
+          -2.205,
+          0.0,
+          -2.005
+        ],
+        [
+          2.205,
+          0.9,
+          2.039
+        ]
+      ],
+      "materials": [
+        "gold",
+        "leaf",
+        "leaf_dark",
+        "marigold",
+        "stone",
+        "stone_dark",
+        "stone_light",
+        "turmeric",
+        "water",
+        "water_light"
+      ]
+    },
+    "canal_gate": {
+      "kind": "hero building",
+      "limit": 25000,
+      "ok": true,
+      "errors": [],
+      "bytes": 271516,
+      "gltf_nodes": [
+        "canal_gate"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "water",
+        "water_light",
+        "stone_dark",
+        "stone",
+        "indigo_dark",
+        "iron",
+        "turmeric",
+        "wood",
+        "gold",
+        "wood_mid",
+        "wood_light",
+        "iron_light",
+        "sack",
+        "terracotta_dark",
+        "terracotta",
+        "terracotta_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 16,
+      "color0_primitives": 16,
+      "has_color0": true,
+      "tris": 10644,
+      "objects": [
+        {
+          "name": "canal_gate",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 10644
+        }
+      ],
+      "godot_bounds": [
+        [
+          -4.26,
+          0.0,
+          -1.6
+        ],
+        [
+          4.26,
+          6.645,
+          1.6
+        ]
+      ],
+      "materials": [
+        "gold",
+        "indigo_dark",
+        "iron",
+        "iron_light",
+        "sack",
+        "stone",
+        "stone_dark",
+        "terracotta",
+        "terracotta_dark",
+        "terracotta_light",
+        "turmeric",
+        "water",
+        "water_light",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "trench": {
+      "kind": "structure",
+      "limit": 15000,
+      "ok": true,
+      "errors": [],
+      "bytes": 101164,
+      "gltf_nodes": [
+        "trench"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone_dark",
+        "sack_dark",
+        "wood_light",
+        "stone",
+        "wood"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 5,
+      "color0_primitives": 5,
+      "has_color0": true,
+      "tris": 2954,
+      "objects": [
+        {
+          "name": "trench",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 2954
+        }
+      ],
+      "godot_bounds": [
+        [
+          -3.0,
+          0.0,
+          -1.038
+        ],
+        [
+          3.0,
+          1.006,
+          1.043
+        ]
+      ],
+      "materials": [
+        "sack_dark",
+        "stone",
+        "stone_dark",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "trench_props": {
+      "kind": "structure",
+      "limit": 15000,
+      "ok": true,
+      "errors": [],
+      "bytes": 166512,
+      "gltf_nodes": [
+        "trench_props"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone_dark",
+        "sack_dark",
+        "wood_light",
+        "stone",
+        "wood",
+        "iron",
+        "wood_mid",
+        "sack",
+        "turmeric",
+        "red",
+        "gold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 11,
+      "color0_primitives": 11,
+      "has_color0": true,
+      "tris": 5644,
+      "objects": [
+        {
+          "name": "trench_props",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 5644
+        }
+      ],
+      "godot_bounds": [
+        [
+          -3.0,
+          0.0,
+          -1.07
+        ],
+        [
+          3.0,
+          1.695,
+          1.164
+        ]
+      ],
+      "materials": [
+        "gold",
+        "iron",
+        "red",
+        "sack",
+        "sack_dark",
+        "stone",
+        "stone_dark",
+        "turmeric",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "clay_gate": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 40144,
+      "gltf_nodes": [
+        "clay_gate"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone",
+        "stone_light",
+        "stone_dark",
+        "water",
+        "clay",
+        "clay_dark",
+        "water_light",
+        "turmeric"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 8,
+      "color0_primitives": 8,
+      "has_color0": true,
+      "tris": 1098,
+      "objects": [
+        {
+          "name": "clay_gate",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1098
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.411,
+          0.0,
+          -0.303
+        ],
+        [
+          0.416,
+          0.64,
+          0.3
+        ]
+      ],
+      "materials": [
+        "clay",
+        "clay_dark",
+        "stone",
+        "stone_dark",
+        "stone_light",
+        "turmeric",
+        "water",
+        "water_light"
+      ]
+    },
+    "clay_gate_broken": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 44256,
+      "gltf_nodes": [
+        "clay_gate_broken"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone",
+        "stone_light",
+        "stone_dark",
+        "clay",
+        "clay_dark",
+        "water",
+        "water_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 7,
+      "color0_primitives": 7,
+      "has_color0": true,
+      "tris": 1288,
+      "objects": [
+        {
+          "name": "clay_gate_broken",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1288
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.411,
+          0.0,
+          -0.303
+        ],
+        [
+          0.513,
+          0.465,
+          0.302
+        ]
+      ],
+      "materials": [
+        "clay",
+        "clay_dark",
+        "stone",
+        "stone_dark",
+        "stone_light",
+        "water",
+        "water_light"
+      ]
+    },
+    "clay_bank": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 76476,
+      "gltf_nodes": [
+        "clay_bank"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "clay",
+        "clay_dark",
+        "water_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 3,
+      "color0_primitives": 3,
+      "has_color0": true,
+      "tris": 1652,
+      "objects": [
+        {
+          "name": "clay_bank",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1652
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.723,
+          -0.09,
+          -0.425
+        ],
+        [
+          0.72,
+          0.5,
+          0.588
+        ]
+      ],
+      "materials": [
+        "clay",
+        "clay_dark",
+        "water_light"
+      ]
+    },
+    "water_pot": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 37420,
+      "gltf_nodes": [
+        "water_pot"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "terracotta",
+        "turmeric",
+        "terracotta_dark",
+        "water",
+        "water_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 5,
+      "color0_primitives": 5,
+      "has_color0": true,
+      "tris": 966,
+      "objects": [
+        {
+          "name": "water_pot",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 966
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.292,
+          0.0,
+          -0.288
+        ],
+        [
+          0.292,
+          0.633,
+          0.288
+        ]
+      ],
+      "materials": [
+        "terracotta",
+        "terracotta_dark",
+        "turmeric",
+        "water",
+        "water_light"
+      ]
+    },
+    "writing_seat": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 76428,
+      "gltf_nodes": [
+        "writing_seat"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "wood_light",
+        "indigo",
+        "white",
+        "indigo_dark",
+        "red",
+        "gold",
+        "turmeric"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 8,
+      "color0_primitives": 8,
+      "has_color0": true,
+      "tris": 1864,
+      "objects": [
+        {
+          "name": "writing_seat",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1864
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.7,
+          0.0,
+          -0.35
+        ],
+        [
+          0.7,
+          0.724,
+          0.51
+        ]
+      ],
+      "materials": [
+        "gold",
+        "indigo",
+        "indigo_dark",
+        "red",
+        "turmeric",
+        "white",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "grass_clump": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 23648,
+      "gltf_nodes": [
+        "grass_clump"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "turmeric",
+        "gold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 5,
+      "color0_primitives": 5,
+      "has_color0": true,
+      "tris": 376,
+      "objects": [
+        {
+          "name": "grass_clump",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 376
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.411,
+          -0.004,
+          -0.332
+        ],
+        [
+          0.414,
+          0.583,
+          0.348
+        ]
+      ],
+      "materials": [
+        "gold",
         "leaf",
         "leaf_dark",
         "leaf_light",
         "turmeric"
       ]
     },
-    "hero": {
-      "kind": "character",
-      "limit": 1500,
+    "flower_bush": {
+      "kind": "small prop",
+      "limit": 2500,
       "ok": true,
       "errors": [],
-      "bytes": 47804,
+      "bytes": 74356,
+      "gltf_nodes": [
+        "flower_bush"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "leaf",
+        "leaf_light",
+        "leaf_dark",
+        "marigold",
+        "turmeric",
+        "gold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 6,
+      "color0_primitives": 6,
+      "has_color0": true,
+      "tris": 1328,
+      "objects": [
+        {
+          "name": "flower_bush",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1328
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.488,
+          -0.02,
+          -0.458
+        ],
+        [
+          0.49,
+          0.573,
+          0.429
+        ]
+      ],
+      "materials": [
+        "gold",
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "marigold",
+        "turmeric"
+      ]
+    },
+    "rock_a": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 38108,
+      "gltf_nodes": [
+        "rock_a"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone",
+        "stone_dark",
+        "stone_light",
+        "leaf_dark"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 4,
+      "color0_primitives": 4,
+      "has_color0": true,
+      "tris": 764,
+      "objects": [
+        {
+          "name": "rock_a",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 764
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.658,
+          -0.104,
+          -0.534
+        ],
+        [
+          0.75,
+          0.859,
+          0.543
+        ]
+      ],
+      "materials": [
+        "leaf_dark",
+        "stone",
+        "stone_dark",
+        "stone_light"
+      ]
+    },
+    "rock_b": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 31820,
+      "gltf_nodes": [
+        "rock_b"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone",
+        "stone_light",
+        "stone_dark",
+        "leaf_dark",
+        "leaf",
+        "leaf_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 6,
+      "color0_primitives": 6,
+      "has_color0": true,
+      "tris": 656,
+      "objects": [
+        {
+          "name": "rock_b",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 656
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.542,
+          -0.061,
+          -0.389
+        ],
+        [
+          0.724,
+          0.919,
+          0.388
+        ]
+      ],
+      "materials": [
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "stone",
+        "stone_dark",
+        "stone_light"
+      ]
+    },
+    "reeds": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 45928,
+      "gltf_nodes": [
+        "reeds"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "leaf",
+        "leaf_light",
+        "sack_dark",
+        "wood_light",
+        "leaf_dark"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 5,
+      "color0_primitives": 5,
+      "has_color0": true,
+      "tris": 1188,
+      "objects": [
+        {
+          "name": "reeds",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1188
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.632,
+          -0.003,
+          -0.626
+        ],
+        [
+          0.704,
+          1.819,
+          0.681
+        ]
+      ],
+      "materials": [
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "sack_dark",
+        "wood_light"
+      ]
+    },
+    "well_pulley": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 78468,
+      "gltf_nodes": [
+        "well_pulley"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone_dark",
+        "stone",
+        "stone_light",
+        "water",
+        "water_light",
+        "wood",
+        "wood_light",
+        "iron",
+        "sack"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 9,
+      "color0_primitives": 9,
+      "has_color0": true,
+      "tris": 2456,
+      "objects": [
+        {
+          "name": "well_pulley",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 2456
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.87,
+          0.0,
+          -0.861
+        ],
+        [
+          0.912,
+          2.065,
+          0.861
+        ]
+      ],
+      "materials": [
+        "iron",
+        "sack",
+        "stone",
+        "stone_dark",
+        "stone_light",
+        "water",
+        "water_light",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "string_cot": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 50812,
+      "gltf_nodes": [
+        "string_cot"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "sack",
+        "sack_dark",
+        "limewash",
+        "indigo",
+        "turmeric"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 6,
+      "color0_primitives": 6,
+      "has_color0": true,
+      "tris": 1012,
+      "objects": [
+        {
+          "name": "string_cot",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1012
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.888,
+          0.0,
+          -0.417
+        ],
+        [
+          0.888,
+          0.65,
+          0.417
+        ]
+      ],
+      "materials": [
+        "indigo",
+        "limewash",
+        "sack",
+        "sack_dark",
+        "turmeric",
+        "wood"
+      ]
+    },
+    "hen": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 76872,
+      "gltf_nodes": [
+        "hen"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "limewash",
+        "red",
+        "turmeric",
+        "hair",
+        "white",
+        "indigo_dark",
+        "leaf_dark"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 7,
+      "color0_primitives": 7,
+      "has_color0": true,
+      "tris": 1924,
+      "objects": [
+        {
+          "name": "hen",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1924
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.222,
+          0.004,
+          -0.34
+        ],
+        [
+          0.222,
+          0.59,
+          0.31
+        ]
+      ],
+      "materials": [
+        "hair",
+        "indigo_dark",
+        "leaf_dark",
+        "limewash",
+        "red",
+        "turmeric",
+        "white"
+      ]
+    },
+    "goat": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 104420,
+      "gltf_nodes": [
+        "goat"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "limewash",
+        "hair_brown",
+        "grey",
+        "hair",
+        "white",
+        "red",
+        "gold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 7,
+      "color0_primitives": 7,
+      "has_color0": true,
+      "tris": 2124,
+      "objects": [
+        {
+          "name": "goat",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 2124
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.33,
+          0.0,
+          -0.428
+        ],
+        [
+          0.33,
+          1.034,
+          0.556
+        ]
+      ],
+      "materials": [
+        "gold",
+        "grey",
+        "hair",
+        "hair_brown",
+        "limewash",
+        "red",
+        "white"
+      ]
+    },
+    "resting_bullock": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 125880,
+      "gltf_nodes": [
+        "resting_bullock"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "limewash",
+        "hair_brown",
+        "grey",
+        "hair",
+        "white",
+        "turmeric",
+        "sack_dark",
+        "red",
+        "gold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 9,
+      "color0_primitives": 9,
+      "has_color0": true,
+      "tris": 2464,
+      "objects": [
+        {
+          "name": "resting_bullock",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 2464
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.62,
+          0.02,
+          -0.626
+        ],
+        [
+          0.62,
+          1.086,
+          0.991
+        ]
+      ],
+      "materials": [
+        "gold",
+        "grey",
+        "hair",
+        "hair_brown",
+        "limewash",
+        "red",
+        "sack_dark",
+        "turmeric",
+        "white"
+      ]
+    },
+    "clothes_line": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 61532,
+      "gltf_nodes": [
+        "clothes_line"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone_dark",
+        "wood",
+        "sack_dark",
+        "white",
+        "indigo",
+        "turmeric",
+        "terracotta",
+        "gold",
+        "leaf",
+        "limewash",
+        "wood_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 11,
+      "color0_primitives": 11,
+      "has_color0": true,
+      "tris": 1712,
+      "objects": [
+        {
+          "name": "clothes_line",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1712
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.42,
+          0.0,
+          -0.17
+        ],
+        [
+          1.42,
+          2.06,
+          0.17
+        ]
+      ],
+      "materials": [
+        "gold",
+        "indigo",
+        "leaf",
+        "limewash",
+        "sack_dark",
+        "stone_dark",
+        "terracotta",
+        "turmeric",
+        "white",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "firewood": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 30104,
+      "gltf_nodes": [
+        "firewood"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood_light",
+        "sack",
+        "wood_mid",
+        "wood"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 4,
+      "color0_primitives": 4,
+      "has_color0": true,
+      "tris": 872,
+      "objects": [
+        {
+          "name": "firewood",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 872
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.39,
+          -0.034,
+          -0.362
+        ],
+        [
+          0.887,
+          0.62,
+          0.427
+        ]
+      ],
+      "materials": [
+        "sack",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "basket_grain": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 51484,
+      "gltf_nodes": [
+        "basket_grain"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "sack_dark",
+        "wood_light",
+        "turmeric",
+        "gold",
+        "wood"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 5,
+      "color0_primitives": 5,
+      "has_color0": true,
+      "tris": 1754,
+      "objects": [
+        {
+          "name": "basket_grain",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1754
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.353,
+          0.0,
+          -0.353
+        ],
+        [
+          0.495,
+          0.625,
+          0.353
+        ]
+      ],
+      "materials": [
+        "gold",
+        "sack_dark",
+        "turmeric",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "diya_lamp": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 72708,
+      "gltf_nodes": [
+        "diya_lamp"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "gold",
+        "turmeric",
+        "terracotta"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 3,
+      "color0_primitives": 3,
+      "has_color0": true,
+      "tris": 1426,
+      "objects": [
+        {
+          "name": "diya_lamp",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1426
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.178,
+          0.0,
+          -0.16
+        ],
+        [
+          0.55,
+          0.838,
+          0.25
+        ]
+      ],
+      "materials": [
+        "gold",
+        "terracotta",
+        "turmeric"
+      ]
+    },
+    "signpost": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 40788,
+      "gltf_nodes": [
+        "signpost"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone_dark",
+        "wood",
+        "wood_light",
+        "turmeric",
+        "wood_mid",
+        "indigo",
+        "terracotta",
+        "iron"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 8,
+      "color0_primitives": 8,
+      "has_color0": true,
+      "tris": 1280,
+      "objects": [
+        {
+          "name": "signpost",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1280
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.554,
+          0.0,
+          -0.21
+        ],
+        [
+          0.554,
+          2.03,
+          0.21
+        ]
+      ],
+      "materials": [
+        "indigo",
+        "iron",
+        "stone_dark",
+        "terracotta",
+        "turmeric",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "small_boat": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 51120,
+      "gltf_nodes": [
+        "small_boat"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "sack",
+        "sack_dark",
+        "wood",
+        "indigo_dark",
+        "wood_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 5,
+      "color0_primitives": 5,
+      "has_color0": true,
+      "tris": 1507,
+      "objects": [
+        {
+          "name": "small_boat",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1507
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.69,
+          0.0,
+          -0.68
+        ],
+        [
+          0.829,
+          0.484,
+          0.68
+        ]
+      ],
+      "materials": [
+        "indigo_dark",
+        "sack",
+        "sack_dark",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "fence": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 44388,
+      "gltf_nodes": [
+        "fence"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone_dark",
+        "wood",
+        "wood_light",
+        "sack",
+        "iron",
+        "wood_mid",
+        "leaf",
+        "leaf_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 8,
+      "color0_primitives": 8,
+      "has_color0": true,
+      "tris": 1242,
+      "objects": [
+        {
+          "name": "fence",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1242
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.07,
+          0.0,
+          -0.19
+        ],
+        [
+          1.07,
+          1.2,
+          0.137
+        ]
+      ],
+      "materials": [
+        "iron",
+        "leaf",
+        "leaf_light",
+        "sack",
+        "stone_dark",
+        "wood",
+        "wood_light",
+        "wood_mid"
+      ]
+    },
+    "pots": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 71280,
+      "gltf_nodes": [
+        "pots"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "terracotta",
+        "turmeric",
+        "terracotta_dark",
+        "water",
+        "water_light",
+        "gold",
+        "sack_dark",
+        "leaf_dark",
+        "leaf",
+        "leaf_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 10,
+      "color0_primitives": 10,
+      "has_color0": true,
+      "tris": 1696,
+      "objects": [
+        {
+          "name": "pots",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1696
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.532,
+          0.0,
+          -0.408
+        ],
+        [
+          0.514,
+          0.78,
+          0.337
+        ]
+      ],
+      "materials": [
+        "gold",
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "sack_dark",
+        "terracotta",
+        "terracotta_dark",
+        "turmeric",
+        "water",
+        "water_light"
+      ]
+    },
+    "haystack": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 62756,
+      "gltf_nodes": [
+        "haystack"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "gold",
+        "turmeric",
+        "sack",
+        "sack_dark",
+        "wood",
+        "wood_light"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 6,
+      "color0_primitives": 6,
+      "has_color0": true,
+      "tris": 1200,
+      "objects": [
+        {
+          "name": "haystack",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 1200
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.17,
+          -0.096,
+          -1.198
+        ],
+        [
+          1.201,
+          1.98,
+          1.186
+        ]
+      ],
+      "materials": [
+        "gold",
+        "sack",
+        "sack_dark",
+        "turmeric",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "market_stall": {
+      "kind": "small prop",
+      "limit": 2500,
+      "ok": true,
+      "errors": [],
+      "bytes": 81292,
+      "gltf_nodes": [
+        "market_stall"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "stone_dark",
+        "wood",
+        "wood_light",
+        "sack",
+        "terracotta",
+        "turmeric",
+        "indigo",
+        "sack_dark",
+        "gold",
+        "leaf_light",
+        "leaf",
+        "terracotta_dark",
+        "red",
+        "leaf_dark",
+        "marigold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 15,
+      "color0_primitives": 15,
+      "has_color0": true,
+      "tris": 2432,
+      "objects": [
+        {
+          "name": "market_stall",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 2432
+        }
+      ],
+      "godot_bounds": [
+        [
+          -1.158,
+          0.0,
+          -0.86
+        ],
+        [
+          1.158,
+          2.3,
+          0.939
+        ]
+      ],
+      "materials": [
+        "gold",
+        "indigo",
+        "leaf",
+        "leaf_dark",
+        "leaf_light",
+        "marigold",
+        "red",
+        "sack",
+        "sack_dark",
+        "stone_dark",
+        "terracotta",
+        "terracotta_dark",
+        "turmeric",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "hero": {
+      "kind": "character",
+      "limit": 12000,
+      "ok": true,
+      "errors": [],
+      "bytes": 242376,
       "gltf_nodes": [
         "hero"
       ],
@@ -857,18 +3291,24 @@
       "gltf_materials": [
         "wood",
         "skin",
+        "sack_dark",
         "limewash",
         "indigo",
-        "hair",
         "skin_dark",
-        "terracotta_dark",
+        "white",
+        "hair_brown",
+        "hair",
+        "lip",
         "turmeric",
         "sack",
         "gold"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
-      "tris": 688,
+      "gltf_primitives": 13,
+      "color0_primitives": 13,
+      "has_color0": true,
+      "tris": 9786,
       "objects": [
         {
           "name": "hero",
@@ -889,40 +3329,43 @@
             1.0,
             1.0
           ],
-          "tris": 688
+          "tris": 9786
         }
       ],
       "godot_bounds": [
         [
           -0.376,
           0.0,
-          -0.29
+          -0.28
         ],
         [
-          0.49,
-          1.7,
-          0.21
+          0.485,
+          1.76,
+          0.23
         ]
       ],
       "materials": [
         "gold",
         "hair",
+        "hair_brown",
         "indigo",
         "limewash",
+        "lip",
         "sack",
+        "sack_dark",
         "skin",
         "skin_dark",
-        "terracotta_dark",
         "turmeric",
+        "white",
         "wood"
       ]
     },
     "farmer": {
       "kind": "character",
-      "limit": 1500,
+      "limit": 12000,
       "ok": true,
       "errors": [],
-      "bytes": 52296,
+      "bytes": 236888,
       "gltf_nodes": [
         "farmer"
       ],
@@ -930,15 +3373,21 @@
       "gltf_materials": [
         "wood",
         "skin_dark",
-        "limewash",
+        "sack_dark",
+        "white",
+        "hair_brown",
         "hair",
         "terracotta_dark",
+        "limewash",
         "turmeric",
-        "sack_dark"
+        "gold"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
-      "tris": 816,
+      "gltf_primitives": 10,
+      "color0_primitives": 10,
+      "has_color0": true,
+      "tris": 9536,
       "objects": [
         {
           "name": "farmer",
@@ -959,56 +3408,64 @@
             1.0,
             1.0
           ],
-          "tris": 816
+          "tris": 9536
         }
       ],
       "godot_bounds": [
         [
-          -0.376,
+          -0.356,
           0.0,
-          -0.209
+          -0.203
         ],
         [
-          0.376,
-          1.717,
-          0.222
+          0.356,
+          1.775,
+          0.21
         ]
       ],
       "materials": [
+        "gold",
         "hair",
+        "hair_brown",
         "limewash",
         "sack_dark",
         "skin_dark",
         "terracotta_dark",
         "turmeric",
+        "white",
         "wood"
       ]
     },
     "merchant": {
       "kind": "character",
-      "limit": 1500,
+      "limit": 12000,
       "ok": true,
       "errors": [],
-      "bytes": 75180,
+      "bytes": 298896,
       "gltf_nodes": [
         "merchant"
       ],
       "gltf_meshes": 1,
       "gltf_materials": [
         "wood",
+        "skin",
+        "gold",
         "limewash",
         "turmeric",
-        "skin",
-        "hair",
         "skin_dark",
+        "white",
+        "hair_brown",
+        "hair",
         "terracotta_dark",
         "indigo",
-        "gold",
-        "terracotta"
+        "red"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
-      "tris": 1160,
+      "gltf_primitives": 12,
+      "color0_primitives": 12,
+      "has_color0": true,
+      "tris": 11452,
       "objects": [
         {
           "name": "merchant",
@@ -1029,40 +3486,42 @@
             1.0,
             1.0
           ],
-          "tris": 1160
+          "tris": 11452
         }
       ],
       "godot_bounds": [
         [
-          -0.45,
+          -0.464,
           0.0,
-          -0.271
+          -0.284
         ],
         [
-          0.45,
-          2.06,
-          0.36
+          0.464,
+          2.125,
+          0.355
         ]
       ],
       "materials": [
         "gold",
         "hair",
+        "hair_brown",
         "indigo",
         "limewash",
+        "red",
         "skin",
         "skin_dark",
-        "terracotta",
         "terracotta_dark",
         "turmeric",
+        "white",
         "wood"
       ]
     },
     "old_woman": {
       "kind": "character",
-      "limit": 1500,
+      "limit": 12000,
       "ok": true,
       "errors": [],
-      "bytes": 51684,
+      "bytes": 282636,
       "gltf_nodes": [
         "old_woman"
       ],
@@ -1070,17 +3529,23 @@
       "gltf_materials": [
         "wood",
         "skin",
+        "gold",
         "limewash",
-        "grey",
-        "hair",
         "skin_dark",
-        "terracotta_dark",
         "white",
+        "hair_brown",
+        "hair",
+        "grey",
+        "lip",
+        "red",
         "indigo"
       ],
       "gltf_images": 0,
       "gltf_textures": 0,
-      "tris": 760,
+      "gltf_primitives": 12,
+      "color0_primitives": 12,
+      "has_color0": true,
+      "tris": 10490,
       "objects": [
         {
           "name": "old_woman",
@@ -1101,31 +3566,530 @@
             1.0,
             1.0
           ],
-          "tris": 760
+          "tris": 10490
         }
       ],
       "godot_bounds": [
         [
-          -0.416,
-          -0.001,
-          -0.184
+          -0.418,
+          0.0,
+          -0.185
         ],
         [
-          0.376,
-          1.68,
+          0.364,
+          1.673,
+          0.413
+        ]
+      ],
+      "materials": [
+        "gold",
+        "grey",
+        "hair",
+        "hair_brown",
+        "indigo",
+        "limewash",
+        "lip",
+        "red",
+        "skin",
+        "skin_dark",
+        "white",
+        "wood"
+      ]
+    },
+    "minister": {
+      "kind": "character",
+      "limit": 12000,
+      "ok": true,
+      "errors": [],
+      "bytes": 305136,
+      "gltf_nodes": [
+        "minister"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "skin_light",
+        "gold",
+        "limewash",
+        "indigo",
+        "skin_dark",
+        "white",
+        "hair_brown",
+        "hair",
+        "grey",
+        "terracotta_dark",
+        "red",
+        "turmeric",
+        "sack"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 14,
+      "color0_primitives": 14,
+      "has_color0": true,
+      "tris": 11428,
+      "objects": [
+        {
+          "name": "minister",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 11428
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.462,
+          0.0,
+          -0.262
+        ],
+        [
+          0.409,
+          2.389,
+          0.343
+        ]
+      ],
+      "materials": [
+        "gold",
+        "grey",
+        "hair",
+        "hair_brown",
+        "indigo",
+        "limewash",
+        "red",
+        "sack",
+        "skin_dark",
+        "skin_light",
+        "terracotta_dark",
+        "turmeric",
+        "white",
+        "wood"
+      ]
+    },
+    "clerk": {
+      "kind": "character",
+      "limit": 12000,
+      "ok": true,
+      "errors": [],
+      "bytes": 238836,
+      "gltf_nodes": [
+        "clerk"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "skin",
+        "sack_dark",
+        "limewash",
+        "leaf",
+        "skin_dark",
+        "white",
+        "hair_brown",
+        "hair",
+        "lip",
+        "turmeric",
+        "sack",
+        "indigo",
+        "gold"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 14,
+      "color0_primitives": 14,
+      "has_color0": true,
+      "tris": 9622,
+      "objects": [
+        {
+          "name": "clerk",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 9622
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.376,
+          0.0,
+          -0.28
+        ],
+        [
+          0.485,
+          1.737,
+          0.227
+        ]
+      ],
+      "materials": [
+        "gold",
+        "hair",
+        "hair_brown",
+        "indigo",
+        "leaf",
+        "limewash",
+        "lip",
+        "sack",
+        "sack_dark",
+        "skin",
+        "skin_dark",
+        "turmeric",
+        "white",
+        "wood"
+      ]
+    },
+    "foreman": {
+      "kind": "character",
+      "limit": 12000,
+      "ok": true,
+      "errors": [],
+      "bytes": 256644,
+      "gltf_nodes": [
+        "foreman"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "skin_dark",
+        "sack_dark",
+        "white",
+        "hair_brown",
+        "hair",
+        "terracotta_dark",
+        "limewash",
+        "turmeric",
+        "indigo",
+        "wood_light",
+        "iron"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 12,
+      "color0_primitives": 12,
+      "has_color0": true,
+      "tris": 10244,
+      "objects": [
+        {
+          "name": "foreman",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 10244
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.553,
+          -0.1,
+          -0.203
+        ],
+        [
+          0.406,
+          1.775,
           0.358
         ]
       ],
       "materials": [
+        "hair",
+        "hair_brown",
+        "indigo",
+        "iron",
+        "limewash",
+        "sack_dark",
+        "skin_dark",
+        "terracotta_dark",
+        "turmeric",
+        "white",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "builder": {
+      "kind": "character",
+      "limit": 12000,
+      "ok": true,
+      "errors": [],
+      "bytes": 310708,
+      "gltf_nodes": [
+        "builder"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "skin",
+        "limewash",
+        "skin_dark",
+        "white",
+        "hair_brown",
+        "hair",
+        "grey",
+        "terracotta_dark",
+        "indigo",
+        "gold",
+        "wood_light",
+        "turmeric",
+        "iron"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 14,
+      "color0_primitives": 14,
+      "has_color0": true,
+      "tris": 10926,
+      "objects": [
+        {
+          "name": "builder",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 10926
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.423,
+          0.0,
+          -0.187
+        ],
+        [
+          0.378,
+          1.705,
+          0.343
+        ]
+      ],
+      "materials": [
+        "gold",
         "grey",
         "hair",
+        "hair_brown",
         "indigo",
+        "iron",
         "limewash",
         "skin",
         "skin_dark",
         "terracotta_dark",
+        "turmeric",
+        "white",
+        "wood",
+        "wood_light"
+      ]
+    },
+    "old_man": {
+      "kind": "character",
+      "limit": 12000,
+      "ok": true,
+      "errors": [],
+      "bytes": 250352,
+      "gltf_nodes": [
+        "old_man"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "skin",
+        "sack_dark",
+        "indigo",
+        "limewash",
+        "skin_dark",
+        "white",
+        "hair_brown",
+        "hair",
+        "grey",
+        "terracotta_dark",
+        "gold",
+        "water_light",
+        "turmeric",
+        "terracotta"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 15,
+      "color0_primitives": 15,
+      "has_color0": true,
+      "tris": 10008,
+      "objects": [
+        {
+          "name": "old_man",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 10008
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.378,
+          0.0,
+          -0.201
+        ],
+        [
+          0.378,
+          1.685,
+          0.294
+        ]
+      ],
+      "materials": [
+        "gold",
+        "grey",
+        "hair",
+        "hair_brown",
+        "indigo",
+        "limewash",
+        "sack_dark",
+        "skin",
+        "skin_dark",
+        "terracotta",
+        "terracotta_dark",
+        "turmeric",
+        "water_light",
         "white",
         "wood"
+      ]
+    },
+    "worker": {
+      "kind": "character",
+      "limit": 12000,
+      "ok": true,
+      "errors": [],
+      "bytes": 238832,
+      "gltf_nodes": [
+        "worker"
+      ],
+      "gltf_meshes": 1,
+      "gltf_materials": [
+        "wood",
+        "skin_dark",
+        "sack_dark",
+        "white",
+        "hair_brown",
+        "hair",
+        "terracotta_dark",
+        "limewash",
+        "turmeric",
+        "wood_light",
+        "iron"
+      ],
+      "gltf_images": 0,
+      "gltf_textures": 0,
+      "gltf_primitives": 11,
+      "color0_primitives": 11,
+      "has_color0": true,
+      "tris": 9792,
+      "objects": [
+        {
+          "name": "worker",
+          "type": "MESH",
+          "parent": null,
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "tris": 9792
+        }
+      ],
+      "godot_bounds": [
+        [
+          -0.52,
+          0.0,
+          -0.187
+        ],
+        [
+          0.388,
+          1.78,
+          0.327
+        ]
+      ],
+      "materials": [
+        "hair",
+        "hair_brown",
+        "iron",
+        "limewash",
+        "sack_dark",
+        "skin_dark",
+        "terracotta_dark",
+        "turmeric",
+        "white",
+        "wood",
+        "wood_light"
       ]
     }
   },

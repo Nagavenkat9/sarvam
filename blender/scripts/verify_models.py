@@ -1,10 +1,11 @@
-"""Verify every exported .glb in game/models.
+"""Verify every exported .glb in game/models (all 53 high-detail models).
 
 Run:  blender --background --factory-startup --python blender/scripts/verify_models.py
 
 For each model:
-  * file exists and is larger than 5 KB
-  * GLB JSON has no images / textures (flat colours only)
+  * file exists, is larger than 5 KB and smaller than 3 MB
+  * GLB JSON has no images / textures (flat colours + vertex colours only)
+  * every primitive has a COLOR_0 vertex-colour attribute
   * re-import the .glb into Blender and count triangles from the imported mesh
   * check triangle limit, object names, bounds, and that grain_store has a child
     node called "door"
@@ -20,26 +21,74 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 
+# High-detail limits: small prop 2,500; character 12,000; house 15,000;
+# hero building 25,000; tree 12,000; each .glb < 3 MB.
 EXPECTED = [
     # name, triangle limit, kind
-    ("house_tile_a", 2000, "house"),
-    ("house_tile_b", 2000, "house"),
-    ("grain_store", 4000, "hero building"),
-    ("bridge_broken", 2000, "structure"),
-    ("bridge_fixed", 2000, "structure"),
-    ("cart_bullock", 1000, "prop"),
-    ("banyan", 2000, "tree"),
-    ("stepwell", 2000, "structure"),
-    ("porch_avva", 2000, "house front"),
-    ("palm", 300, "small prop"),
-    ("banana", 300, "small prop"),
-    ("hero", 1500, "character"),
-    ("farmer", 1500, "character"),
-    ("merchant", 1500, "character"),
-    ("old_woman", 1500, "character"),
+    # --- Level 1: records office ---
+    ("office", 15000, "house"),
+    ("map_table", 2500, "small prop"),
+    ("scroll_shelf", 2500, "small prop"),
+    ("old_map", 2500, "small prop"),
+    # --- Level 2: village houses + hero granary ---
+    ("house_tile_a", 15000, "house"),
+    ("house_tile_b", 15000, "house"),
+    ("porch_avva", 15000, "house front"),
+    ("grain_store", 25000, "hero building"),
+    # --- Level 2: nature + cart ---
+    ("banyan", 12000, "tree"),
+    ("palm", 12000, "tree"),
+    ("banana", 12000, "tree"),
+    ("cart_bullock", 2500, "prop"),
+    # --- Level 2: bridges + stepwell ---
+    ("bridge_fixed", 15000, "structure"),
+    ("bridge_broken", 15000, "structure"),
+    ("stepwell", 15000, "structure"),
+    # --- Level 3: canal gate ---
+    ("canal_gate", 25000, "hero building"),
+    ("trench", 15000, "structure"),
+    ("trench_props", 15000, "structure"),
+    ("clay_gate", 2500, "small prop"),
+    ("clay_gate_broken", 2500, "small prop"),
+    ("clay_bank", 2500, "small prop"),
+    ("water_pot", 2500, "small prop"),
+    ("writing_seat", 2500, "small prop"),
+    # --- small scenery ---
+    ("grass_clump", 2500, "small prop"),
+    ("flower_bush", 2500, "small prop"),
+    ("rock_a", 2500, "small prop"),
+    ("rock_b", 2500, "small prop"),
+    ("reeds", 2500, "small prop"),
+    ("well_pulley", 2500, "small prop"),
+    ("string_cot", 2500, "small prop"),
+    ("hen", 2500, "small prop"),
+    ("goat", 2500, "small prop"),
+    ("resting_bullock", 2500, "small prop"),
+    ("clothes_line", 2500, "small prop"),
+    ("firewood", 2500, "small prop"),
+    ("basket_grain", 2500, "small prop"),
+    ("diya_lamp", 2500, "small prop"),
+    ("signpost", 2500, "small prop"),
+    ("small_boat", 2500, "small prop"),
+    ("fence", 2500, "small prop"),
+    ("pots", 2500, "small prop"),
+    ("haystack", 2500, "small prop"),
+    ("market_stall", 2500, "small prop"),
+    # --- people ---
+    ("hero", 12000, "character"),
+    ("farmer", 12000, "character"),
+    ("merchant", 12000, "character"),
+    ("old_woman", 12000, "character"),
+    ("minister", 12000, "character"),
+    ("clerk", 12000, "character"),
+    ("foreman", 12000, "character"),
+    ("builder", 12000, "character"),
+    ("old_man", 12000, "character"),
+    ("worker", 12000, "character"),
 ]
 
 MIN_BYTES = 5 * 1024
+MAX_BYTES = 3 * 1024 * 1024
 
 
 def read_glb_json(path):
@@ -90,9 +139,9 @@ def import_and_count(path):
 
 
 def main():
-    report = {"min_bytes": MIN_BYTES, "models": {}, "ok": True}
+    report = {"min_bytes": MIN_BYTES, "max_bytes": MAX_BYTES, "models": {}, "ok": True}
     print("=" * 100)
-    print("%-14s %9s %6s %6s %-6s %-28s %s" % ("model", "bytes", "tris", "limit", "check", "objects", "notes"))
+    print("%-18s %9s %6s %6s %-6s %-28s %s" % ("model", "bytes", "tris", "limit", "check", "objects", "notes"))
     print("-" * 100)
     for name, limit, kind in EXPECTED:
         path = os.path.join(C.MODELS_DIR, name + ".glb")
@@ -102,13 +151,16 @@ def main():
             entry["errors"].append("missing file")
             report["models"][name] = entry
             report["ok"] = False
-            print("%-14s MISSING" % name)
+            print("%-18s MISSING" % name)
             continue
         size = os.path.getsize(path)
         entry["bytes"] = size
         if size <= MIN_BYTES:
             entry["ok"] = False
             entry["errors"].append("file is %d bytes (<= 5 KB)" % size)
+        if size >= MAX_BYTES:
+            entry["ok"] = False
+            entry["errors"].append("file is %d bytes (>= 3 MB)" % size)
         # GLB JSON checks
         try:
             gltf = read_glb_json(path)
@@ -120,6 +172,15 @@ def main():
             if entry["gltf_images"] or entry["gltf_textures"]:
                 entry["ok"] = False
                 entry["errors"].append("contains image/texture data")
+            # Vertex colours (COLOR_0) must survive export on every primitive
+            prims = [pr for m in gltf.get("meshes", []) for pr in m.get("primitives", [])]
+            entry["gltf_primitives"] = len(prims)
+            entry["color0_primitives"] = sum(1 for pr in prims if "COLOR_0" in pr.get("attributes", {}))
+            entry["has_color0"] = bool(prims) and entry["color0_primitives"] == len(prims)
+            if not entry["has_color0"]:
+                entry["ok"] = False
+                entry["errors"].append("COLOR_0 missing on %d/%d primitives" % (
+                    len(prims) - entry["color0_primitives"], len(prims)))
             if name == "grain_store":
                 nodes = gltf.get("nodes", [])
                 by_name = {n.get("name"): i for i, n in enumerate(nodes)}
@@ -177,7 +238,7 @@ def main():
             report["ok"] = False
         report["models"][name] = entry
         objs_txt = ",".join(o["name"] for o in entry.get("objects", []))
-        print("%-14s %9d %6s %6d %-6s %-28s %s" % (
+        print("%-18s %9d %6s %6d %-6s %-28s %s" % (
             name, size, entry.get("tris", "?"), limit, "OK" if entry["ok"] else "FAIL",
             objs_txt, "; ".join(entry["errors"])))
     # Extra .glb files in game/models?

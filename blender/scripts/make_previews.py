@@ -15,11 +15,25 @@ BLENDER_DIR = os.path.dirname(SCRIPTS_DIR)
 PREVIEWS = os.path.join(BLENDER_DIR, "previews")
 
 ORDER = [
-    "house_tile_a", "house_tile_b", "grain_store",
-    "bridge_broken", "bridge_fixed", "cart_bullock",
-    "banyan", "stepwell", "porch_avva",
-    "palm", "banana", "hero",
-    "farmer", "merchant", "old_woman",
+    # Level 1: records office
+    "office", "map_table", "scroll_shelf", "old_map",
+    # Level 2: houses + hero granary
+    "house_tile_a", "house_tile_b", "porch_avva", "grain_store",
+    # Level 2: nature + cart
+    "banyan", "palm", "banana", "cart_bullock",
+    # Level 2: bridges + stepwell
+    "bridge_fixed", "bridge_broken", "stepwell",
+    # Level 3: canal gate
+    "canal_gate", "trench", "trench_props", "clay_gate", "clay_gate_broken",
+    "clay_bank", "water_pot", "writing_seat",
+    # small scenery + props
+    "grass_clump", "flower_bush", "rock_a", "rock_b", "reeds", "well_pulley",
+    "string_cot", "hen", "goat", "resting_bullock", "clothes_line", "firewood",
+    "basket_grain", "diya_lamp", "signpost", "small_boat",
+    "fence", "pots", "haystack", "market_stall",
+    # people
+    "hero", "farmer", "merchant", "old_woman", "minister",
+    "clerk", "foreman", "builder", "old_man", "worker",
 ]
 
 BG = (34, 26, 20)
@@ -66,7 +80,8 @@ def make_contact_sheet():
     with open(os.path.join(BLENDER_DIR, "verify_report.json"), "r", encoding="utf-8") as fh:
         report = json.load(fh)
     models = report["models"]
-    cols, rows = 3, 5
+    cols = 4
+    rows = (len(ORDER) + cols - 1) // cols
     cell_w, cell_h = 960, 270 + 38
     pad = 24
     title_h = 78
@@ -81,7 +96,7 @@ def make_contact_sheet():
     f_meta = load_font(15)
     f_tag = load_font(13, bold=True)
 
-    draw.text((pad, 16), "WHO BROKE YOU  /  Level 2 models", font=f_title, fill=CREAM)
+    draw.text((pad, 16), "WHO BROKE YOU  /  All %d models (high detail)" % len(ORDER), font=f_title, fill=CREAM)
     draw.text((pad, 52), "Game camera: orthographic, tilted 35 deg down, turned 45 deg  |  left: normal 960x540  |  right: 480x270 upscaled x2 nearest",
               font=f_sub, fill=MUTED)
     draw.line([(pad, title_h - 8), (sheet_w - pad, title_h - 8)], fill=TERRACOTTA, width=2)
@@ -112,7 +127,7 @@ def make_contact_sheet():
         draw.text((x0 + 494, y0 + 47), "480x270 x2", font=f_tag, fill=CREAM)
 
     draw.text((pad, sheet_h - footer_h + 6),
-              "15 models  |  flat shared palette, no image textures  |  grain_store has child node 'door'  |  all .glb verified by re-import in Blender",
+              "%d models  |  smooth shading, bevels, shared flat palette + vertex colours (COLOR_0), no image textures  |  grain_store has child node 'door'  |  all .glb verified by re-import in Blender" % len(ORDER),
               font=f_sub, fill=MUTED)
     out = os.path.join(PREVIEWS, "all.png")
     sheet.save(out)
