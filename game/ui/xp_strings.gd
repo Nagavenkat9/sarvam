@@ -80,6 +80,7 @@ const STR := {
 	"type_reply": ["Type your reply...", "మీ సమాధానం టైప్ చేయండి...", "अपना जवाब लिखें..."],
 	"send": ["Send", "పంపు", "भेजें"],
 	"hold_to_speak": ["Hold to speak (V)", "మాట్లాడటానికి పట్టుకోండి (V)", "बोलने के लिए दबाए रखें (V)"],
+	"hold_v_short": ["Hold V", "V పట్టుకోండి", "V दबाएँ"],
 	"hold_hint": ["Hold V or hold the button to speak. You can type instead.", "మాట్లాడటానికి V నొక్కి పట్టుకోండి లేదా బటన్ పట్టుకోండి. టైప్ కూడా చేయవచ్చు.", "बोलने के लिए V या बटन दबाए रखें। आप टाइप भी कर सकते हैं।"],
 	"status_online": ["Online", "ఆన్‌లైన్", "ऑनलाइन"],
 	"status_away": ["Away", "దూరంగా", "दूर"],

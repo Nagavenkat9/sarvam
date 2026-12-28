@@ -350,7 +350,7 @@ func _build() -> void:
 	speak_btn.button_down.connect(_on_speak_down)
 	speak_btn.button_up.connect(_on_speak_up)
 	mic_col.add_child(speak_btn)
-	var mic_lbl := Kit.label("Hold V", 11, Kit.C_DIM)
+	var mic_lbl := Kit.label(Kit.T("hold_v_short"), 11, Kit.C_DIM)
 	mic_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mic_col.add_child(mic_lbl)
 
@@ -444,10 +444,13 @@ func _update_status(mood: String) -> void:
 	mood_label.add_theme_color_override("font_color", col)
 	mood_dot.set_color(col)
 
-func _set_note(text: String) -> void:
+func _set_note(text: String, icon_kind := "warn") -> void:
 	note_label.text = text
 	note_label.visible = text != ""
 	note_row.visible = text != ""
+	if note_icon != null and note_icon.kind != icon_kind:
+		note_icon.kind = icon_kind
+		note_icon.queue_redraw()
 
 func _refresh() -> void:
 	var st: Dictionary = state[npc.npc_id]
@@ -473,7 +476,7 @@ func _refresh() -> void:
 		speak_btn.disabled = true
 		restart_btn.visible = false
 		continue_btn.visible = true
-		_set_note(Kit.T("agreed"))
+		_set_note(Kit.T("agreed"), "tick")
 	elif st.lost:
 		input.editable = false
 		send_btn.disabled = true

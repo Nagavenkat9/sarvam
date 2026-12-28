@@ -47,6 +47,7 @@ func _run() -> void:
 	await shot("desk_a")
 	menu.welcome_win.close()
 	await frames(3)
+	await shot("desk_clean")
 	menu._open_start()
 	await frames(4)
 	await shot("desk_b")

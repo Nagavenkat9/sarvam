@@ -1168,6 +1168,7 @@ class XpTaskbar extends Control:
 	signal start_pressed
 	signal volume_pressed
 	signal status_pressed
+	signal hint_pressed
 	signal task_pressed(id: String)
 	var bg: Control
 	var start_btn: XpStartButton
@@ -1176,6 +1177,7 @@ class XpTaskbar extends Control:
 	var tray_bg: Control
 	var status_dot: XpStatusLight
 	var status_label: Label
+	var hint_btn: XpIconButton
 	var volume_btn: XpIconButton
 	var clock_label: Label
 	var tasks := {}
@@ -1211,6 +1213,10 @@ class XpTaskbar extends Control:
 		status_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		status_label.gui_input.connect(_on_status_input)
 		tray.add_child(status_label)
+		hint_btn = XpIconButton.new("bulb", {"kind": "flat", "px": 16.0, "btn": 24.0})
+		hint_btn.visible = false
+		hint_btn.pressed.connect(func(): hint_pressed.emit())
+		tray.add_child(hint_btn)
 		volume_btn = XpIconButton.new("volume", {"kind": "flat", "px": 16.0, "btn": 24.0})
 		volume_btn.pressed.connect(func(): volume_pressed.emit())
 		tray.add_child(volume_btn)
@@ -1239,8 +1245,10 @@ class XpTaskbar extends Control:
 		status_dot.position = Vector2(8, 8)
 		status_dot.size = Vector2(14, 14)
 		status_label.position = Vector2(26, 0)
-		status_label.size = Vector2(tray_w - 26 - 24 - 62 - 8, 30)
-		volume_btn.position = Vector2(tray_w - 24 - 62 - 4, 3)
+		status_label.size = Vector2(tray_w - 26 - 118 - 2, 30)
+		hint_btn.position = Vector2(tray_w - 118, 3)
+		hint_btn.size = Vector2(24, 24)
+		volume_btn.position = Vector2(tray_w - 90, 3)
 		volume_btn.size = Vector2(24, 24)
 		clock_label.position = Vector2(tray_w - 62, 0)
 		clock_label.size = Vector2(58, 30)
@@ -1288,6 +1296,9 @@ class XpTaskbar extends Control:
 		status_dot.set_color(color)
 		_status_text = text
 		status_label.text = text
+
+	func enable_hint(on: bool) -> void:
+		hint_btn.visible = on
 
 	func _process(_delta: float) -> void:
 		_update_clock()
