@@ -4,7 +4,7 @@ extends Control
 const Models = preload("res://scripts/models.gd")
 const UiStyle = preload("res://scripts/ui_style.gd")
 
-const VIEW_SIZE := Vector2i(150, 170)
+const VIEW_SIZE := Vector2i(180, 210)
 const FALLBACK_COLORS := {
 	"merchant": Color(0.55, 0.2, 0.18),
 	"old_woman": Color(0.9, 0.88, 0.82),
@@ -116,8 +116,9 @@ func set_character(name: String, mood_name: String) -> void:
 		if top <= 0.1:
 			top = 1.7
 		base_y = model.position.y
-		cam.position = Vector3(0, top * 0.78, top * 1.5 + 0.65)
-		cam.look_at(Vector3(0, top * 0.58, 0), Vector3.UP)
+		cam.fov = 30.0
+		cam.position = Vector3(0, top * 0.84, top * 1.05 + 0.45)
+		cam.look_at(Vector3(0, top * 0.66, 0), Vector3.UP)
 	set_mood(mood_name)
 
 func _fallback(name: String) -> Node3D:
@@ -173,7 +174,8 @@ func _process(delta: float) -> void:
 			want_rot.x = 0.05
 			want_rot.z = 0.07 + sin(t * 2.0) * 0.02
 		_:
-			pass
+			want_rot.z = sin(t * 1.2) * 0.025
+			want_rot.x = 0.02 + sin(t * 1.2) * 0.015
 	model.position.y = lerpf(model.position.y, want_y, minf(1.0, delta * 10.0))
 	model.rotation = model.rotation.lerp(want_rot, minf(1.0, delta * 8.0))
 	model.scale = model.scale.lerp(want_scale, minf(1.0, delta * 8.0))

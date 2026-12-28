@@ -101,6 +101,7 @@ var won := {}
 var clues := {}
 var npcs := {}
 var stone = null
+var last_near: Node = null
 
 var prompt: Label
 var toast: Label
@@ -472,6 +473,7 @@ func _end_cutscene() -> void:
 		n.visible = true
 	for c in clues.values():
 		c.visible = true
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size = CAM_SIZE
 	cam.rotation_degrees = CAM_TILT
 	cam_pos = hero.global_position + cam_offset
@@ -542,6 +544,12 @@ func _on_pause_resumed() -> void:
 # --- Clues, puzzle and people ---
 
 func _on_near_changed(target: Node) -> void:
+	if target != last_near:
+		if last_near != null and is_instance_valid(last_near) and last_near.has_method("set_near"):
+			last_near.set_near(false)
+		last_near = target
+		if target != null and target.has_method("set_near"):
+			target.set_near(true)
 	if target == null:
 		prompt.visible = false
 	else:

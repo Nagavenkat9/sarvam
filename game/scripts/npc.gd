@@ -35,6 +35,7 @@ func _ready() -> void:
 	var tag := get_node_or_null("Name") as Label3D
 	if tag != null:
 		tag.text = display_name
+		tag.visible = false
 	body = get_node_or_null("Body") as Node3D
 	head = get_node_or_null("Head") as Node3D
 	if body != null:
@@ -82,6 +83,11 @@ func turn_to(pos: Vector3) -> void:
 
 func set_talking(on: bool) -> void:
 	talking = on
+
+func set_near(on: bool) -> void:
+	var tag := get_node_or_null("Name") as Label3D
+	if tag != null:
+		tag.visible = on
 
 func _process(delta: float) -> void:
 	t += delta

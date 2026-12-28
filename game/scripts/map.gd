@@ -1,5 +1,6 @@
 extends Control
-# Level map: 6 lit places and 42 faint spots under mist. Hover for details, click to play.
+# Level map: an old palm-leaf style map with drawn huts, river, hill fort, trees and mist
+# over locked places. Hover for details, click to play.
 
 const UiStyle = preload("res://scripts/ui_style.gd")
 
@@ -17,6 +18,10 @@ const MODE_COLORS := {
 	"Medium": Color(1.0, 0.8, 0.4),
 	"Hard": Color(0.75, 0.6, 0.95),
 }
+const INK := Color(0.24, 0.14, 0.07)
+const INK_SOFT := Color(0.4, 0.28, 0.16)
+const LEAF := Color(0.82, 0.7, 0.46)
+const LEAF_DARK := Color(0.72, 0.59, 0.36)
 
 var map_rect := Rect2(30, 96, 860, 580)
 var faint_spots: Array[Vector2] = []
@@ -93,8 +98,8 @@ func _build_ui() -> void:
 	back_btn.pressed.connect(_back)
 	add_child(back_btn)
 
-	# Right side: hover details.
-	var panel := UiStyle.panel(UiStyle.WOOD, UiStyle.BORDER, 20)
+	# Right side: palm-leaf info panel.
+	var panel := UiStyle.panel(Color(0.84, 0.73, 0.5, 0.97), Color(0.35, 0.24, 0.14), 20)
 	panel.anchor_left = 0.74
 	panel.anchor_right = 0.98
 	panel.anchor_top = 0.14
@@ -103,30 +108,30 @@ func _build_ui() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	panel.add_child(v)
-	info_title = UiStyle.label("", 24, UiStyle.AMBER)
+	info_title = UiStyle.label("", 24, INK)
 	info_title.add_theme_font_override("font", UiStyle.bold_font())
 	info_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(info_title)
-	info_place = UiStyle.label("", 18, UiStyle.TEXT)
+	info_place = UiStyle.label("", 18, INK_SOFT)
 	info_place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(info_place)
-	info_best = UiStyle.label("", 18, UiStyle.TEXT)
+	info_best = UiStyle.label("", 18, INK_SOFT)
 	v.add_child(info_best)
-	info_status = UiStyle.label("", 19, UiStyle.AMBER)
+	info_status = UiStyle.label("", 19, INK)
 	info_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(info_status)
-	info_hint = UiStyle.label("", 15, UiStyle.DIM)
+	info_hint = UiStyle.label("", 15, INK_SOFT)
 	info_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(info_hint)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(spacer)
 	v.add_child(HSeparator.new())
-	v.add_child(UiStyle.label("Modes", 15, UiStyle.DIM))
+	v.add_child(UiStyle.label("Modes", 15, INK_SOFT))
 	for mode_name in ["Easy", "Medium", "Hard"]:
-		var l := UiStyle.label(mode_name, 16, MODE_COLORS[mode_name])
+		var l := UiStyle.label(mode_name, 16, Color(0.2, 0.36, 0.16) if mode_name == "Easy" else (Color(0.55, 0.36, 0.08) if mode_name == "Medium" else Color(0.34, 0.2, 0.46)))
 		v.add_child(l)
-	v.add_child(UiStyle.label("42 places sleep under the mist.", 14, Color(0.55, 0.6, 0.68)))
+	v.add_child(UiStyle.label("42 places sleep under the mist.", 14, INK_SOFT))
 
 	toast = UiStyle.label("", 20, UiStyle.AMBER)
 	toast.add_theme_color_override("font_outline_color", Color(0, 0, 0))
@@ -145,7 +150,7 @@ func _show_info(id: int) -> void:
 		info_place.text = "6 places lit · 42 under mist"
 		info_best.text = ""
 		info_status.text = "Levels 1, 2 and 3 are ready."
-		info_status.add_theme_color_override("font_color", UiStyle.AMBER)
+		info_status.add_theme_color_override("font_color", Color(0.5, 0.3, 0.08))
 		info_hint.text = "Hover a place to see its rule, mode and best grade. Click to choose."
 		return
 	var p := _place(id)
@@ -153,7 +158,7 @@ func _show_info(id: int) -> void:
 		return
 	info_title.text = str(p.name)
 	info_place.text = str(p.place) + " — " + str(p.mode)
-	info_place.add_theme_color_override("font_color", MODE_COLORS.get(str(p.mode), UiStyle.TEXT))
+	info_place.add_theme_color_override("font_color", Color(0.2, 0.36, 0.16) if str(p.mode) == "Easy" else (Color(0.55, 0.36, 0.08) if str(p.mode) == "Medium" else Color(0.34, 0.2, 0.46)))
 	var g := str(Game.best.get(id, ""))
 	info_best.text = "Best grade: " + (g if g != "" else "—")
 	var exists := Game.level_exists(id)
@@ -162,80 +167,148 @@ func _show_info(id: int) -> void:
 		info_status.text = "Coming soon"
 		if not unlocked:
 			info_status.text += " — " + Game.unlock_text(id)
-		info_status.add_theme_color_override("font_color", Color(0.7, 0.75, 0.85))
+		info_status.add_theme_color_override("font_color", Color(0.32, 0.3, 0.4))
 	elif not unlocked:
 		info_status.text = "Locked — " + Game.unlock_text(id)
-		info_status.add_theme_color_override("font_color", Color(0.9, 0.5, 0.45))
+		info_status.add_theme_color_override("font_color", Color(0.55, 0.2, 0.12))
 	else:
 		info_status.text = "Play"
-		info_status.add_theme_color_override("font_color", Color(0.55, 0.9, 0.55))
+		info_status.add_theme_color_override("font_color", Color(0.16, 0.42, 0.18))
 	info_hint.text = "Click to play." if (exists and unlocked) else "Click to see more."
+
+# --- Palm-leaf drawing ---
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, size.x, size.y), UiStyle.WOOD_DARK)
-	draw_rect(map_rect, Color(0.3, 0.22, 0.13))
-	draw_rect(map_rect, UiStyle.BORDER, false, 3.0)
-
-	# Village, river and fort regions.
-	var village: Vector2 = map_rect.position + Vector2(0.26, 0.62) * map_rect.size
-	draw_circle(village, map_rect.size.x * 0.22, Color(0.3, 0.42, 0.2, 0.4))
-	var fort: Vector2 = map_rect.position + Vector2(0.82, 0.32) * map_rect.size
-	draw_circle(fort, map_rect.size.x * 0.2, Color(0.45, 0.28, 0.16, 0.45))
+	# Leaf board with a dark border and faint veins.
+	draw_rect(map_rect, LEAF)
+	draw_rect(map_rect, Color(0.35, 0.24, 0.14), false, 4.0)
+	draw_rect(map_rect.grow(-6.0), Color(0.45, 0.32, 0.18, 0.5), false, 1.0)
+	var y := map_rect.position.y + 18.0
+	while y < map_rect.end.y:
+		draw_line(Vector2(map_rect.position.x + 8, y), Vector2(map_rect.end.x - 8, y), Color(0.45, 0.32, 0.18, 0.08), 1.0)
+		y += 22.0
 
 	# River curve.
 	var river := PackedVector2Array()
-	for i in 24:
-		var t := float(i) / 23.0
-		var rp: Vector2 = map_rect.position + Vector2(0.44 + 0.22 * t + 0.04 * sin(t * 6.0), 0.02 + 0.96 * t) * map_rect.size
-		river.append(rp)
-	draw_polyline(river, Color(0.2, 0.36, 0.48), 22.0, true)
-	draw_polyline(river, Color(0.3, 0.5, 0.62), 10.0, true)
+	for i in 26:
+		var tt := float(i) / 25.0
+		river.append(map_rect.position + Vector2(0.44 + 0.22 * tt + 0.04 * sin(tt * 6.0), 0.02 + 0.96 * tt) * map_rect.size)
+	draw_polyline(river, Color(0.2, 0.36, 0.42), 26.0, true)
+	draw_polyline(river, Color(0.36, 0.6, 0.62), 18.0, true)
+	draw_polyline(river, Color(0.62, 0.8, 0.78), 6.0, true)
 
-	# Paths between places.
+	# Region washes: village green, fort hill brown.
+	var village: Vector2 = map_rect.position + Vector2(0.26, 0.62) * map_rect.size
+	draw_circle(village, map_rect.size.x * 0.2, Color(0.4, 0.52, 0.26, 0.22))
+	var fort: Vector2 = map_rect.position + Vector2(0.8, 0.32) * map_rect.size
+	draw_circle(fort, map_rect.size.x * 0.19, Color(0.55, 0.38, 0.2, 0.25))
+
+	# Dotted paths between places.
 	for i in PLACES.size() - 1:
-		draw_line(marker_pos(int(PLACES[i].id)), marker_pos(int(PLACES[i + 1].id)), Color(0.85, 0.72, 0.45, 0.4), 3.0, true)
+		_draw_dotted(marker_pos(int(PLACES[i].id)), marker_pos(int(PLACES[i + 1].id)), Color(0.35, 0.24, 0.14, 0.55))
 
 	# 42 faint spots under mist.
 	for s in faint_spots:
 		var fp: Vector2 = map_rect.position + s * map_rect.size
-		draw_circle(fp, 5.0, Color(0.75, 0.8, 0.85, 0.22))
-		draw_circle(fp, 2.0, Color(0.85, 0.88, 0.92, 0.3))
-	for m in [Vector2(0.14, 0.16), Vector2(0.5, 0.14), Vector2(0.86, 0.16), Vector2(0.14, 0.84), Vector2(0.5, 0.86), Vector2(0.86, 0.84), Vector2(0.3, 0.5), Vector2(0.7, 0.5)]:
-		var mp: Vector2 = map_rect.position + m * map_rect.size
-		draw_circle(mp, map_rect.size.x * 0.10, Color(0.85, 0.82, 0.75, 0.06))
+		draw_circle(fp, 3.5, Color(0.35, 0.26, 0.16, 0.35))
+	for mc in [Vector2(0.15, 0.17), Vector2(0.55, 0.14), Vector2(0.85, 0.17), Vector2(0.15, 0.83), Vector2(0.5, 0.86), Vector2(0.85, 0.83)]:
+		_draw_mist(map_rect.position + mc * map_rect.size, map_rect.size.x * 0.075, 0.2)
 
-	# 6 lit places.
+	# Drawn trees.
+	for tp in [Vector2(0.1, 0.48), Vector2(0.27, 0.14), Vector2(0.42, 0.84), Vector2(0.58, 0.2), Vector2(0.7, 0.86), Vector2(0.93, 0.34), Vector2(0.16, 0.74), Vector2(0.66, 0.5), Vector2(0.3, 0.44)]:
+		_draw_tree(map_rect.position + tp * map_rect.size, 0.8 + 0.25 * sin(tp.x * 20.0))
+
+	# Places.
 	var font := UiStyle.font()
 	for p in PLACES:
 		var id := int(p.id)
 		var pos := marker_pos(id)
-		var mode_col: Color = MODE_COLORS.get(str(p.mode), Color.WHITE)
 		var exists := Game.level_exists(id)
 		var unlocked := Game.is_unlocked(id)
 		var hover := id == hovered
-		draw_circle(pos, 30.0 if hover else 26.0, Color(mode_col.r, mode_col.g, mode_col.b, 0.18))
-		var fill := mode_col if (exists and unlocked) else Color(mode_col.r * 0.55, mode_col.g * 0.55, mode_col.b * 0.55)
-		draw_circle(pos, 17.0, fill)
-		draw_arc(pos, 17.0, 0.0, TAU, 32, Color(0.08, 0.08, 0.1), 3.0, true)
 		if hover:
-			draw_arc(pos, 23.0, 0.0, TAU, 32, Color(1, 1, 1, 0.9), 3.0, true)
-		elif exists and unlocked:
-			draw_arc(pos, 21.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.45, 0.8), 2.0, true)
-		var num := str(id)
-		var nw := font.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		draw_string(font, pos + Vector2(-nw / 2.0, 6.0), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.08, 0.08, 0.1))
+			draw_arc(pos, 34.0, 0.0, TAU, 32, Color(0.95, 0.72, 0.25, 0.95), 4.0, true)
+		_draw_place_icon(id, pos, exists and unlocked)
+		# Number badge.
+		draw_circle(pos + Vector2(22, -22), 11.0, Color(0.24, 0.14, 0.07))
+		draw_string(font, pos + Vector2(16, -17), str(id), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.96, 0.88, 0.68))
+		# Name and mode in ink.
 		var name_w := 230.0
-		var npos := pos + Vector2(-name_w / 2.0, 42.0)
-		draw_string_outline(font, npos, str(p.name), HORIZONTAL_ALIGNMENT_CENTER, name_w, 15, 6, Color(0.05, 0.05, 0.06))
-		draw_string(font, npos, str(p.name), HORIZONTAL_ALIGNMENT_CENTER, name_w, 15, Color(0.95, 0.93, 0.88))
-		var mpos := pos + Vector2(-name_w / 2.0, 60.0)
-		draw_string_outline(font, mpos, str(p.mode), HORIZONTAL_ALIGNMENT_CENTER, name_w, 13, 5, Color(0.05, 0.05, 0.06))
-		draw_string(font, mpos, str(p.mode), HORIZONTAL_ALIGNMENT_CENTER, name_w, 13, mode_col)
+		var npos := pos + Vector2(-name_w / 2.0, 50.0)
+		draw_string(font, npos, str(p.name), HORIZONTAL_ALIGNMENT_CENTER, name_w, 15, INK)
+		var mpos := pos + Vector2(-name_w / 2.0, 67.0)
+		var mcol := Color(0.2, 0.4, 0.16) if str(p.mode) == "Easy" else (Color(0.58, 0.36, 0.06) if str(p.mode) == "Medium" else Color(0.36, 0.2, 0.5))
+		draw_string(font, mpos, str(p.mode), HORIZONTAL_ALIGNMENT_CENTER, name_w, 13, mcol)
+		# Mist over locked or unbuilt places.
+		if not exists or not unlocked:
+			_draw_mist(pos + Vector2(0, -4), 34.0, 0.62 if not exists else 0.5)
+
+func _draw_dotted(a: Vector2, b: Vector2, color: Color) -> void:
+	var d := a.distance_to(b)
+	var n := int(d / 12.0)
+	for i in n:
+		if i % 2 == 0:
+			var p := a.lerp(b, float(i) / float(maxi(1, n)))
+			draw_circle(p, 2.0, color)
+
+func _draw_mist(pos: Vector2, radius: float, alpha: float) -> void:
+	var blobs := [Vector2(0, 0), Vector2(-0.55, 0.15), Vector2(0.55, 0.12), Vector2(-0.25, -0.3), Vector2(0.3, -0.28), Vector2(0.0, 0.32)]
+	for i in blobs.size():
+		var b: Vector2 = blobs[i]
+		draw_circle(pos + b * radius, radius * (0.62 + 0.1 * (i % 2)), Color(0.93, 0.94, 0.96, alpha * 0.55))
+
+func _draw_tree(pos: Vector2, s: float) -> void:
+	draw_line(pos, pos + Vector2(0, -12 * s), Color(0.32, 0.22, 0.12), 3.0)
+	draw_circle(pos + Vector2(0, -20 * s), 9.0 * s, Color(0.3, 0.46, 0.22, 0.9))
+	draw_circle(pos + Vector2(-6 * s, -16 * s), 6.0 * s, Color(0.36, 0.52, 0.26, 0.9))
+	draw_circle(pos + Vector2(6 * s, -16 * s), 6.0 * s, Color(0.34, 0.5, 0.24, 0.9))
+
+func _draw_place_icon(id: int, pos: Vector2, lit: bool) -> void:
+	var roof := Color(0.72, 0.32, 0.18) if lit else Color(0.55, 0.42, 0.3)
+	var wall := Color(0.94, 0.86, 0.68) if lit else Color(0.78, 0.7, 0.56)
+	var wood := Color(0.35, 0.22, 0.12)
+	match id:
+		1, 2, 6:
+			# Hut: body, roof, door, small window.
+			draw_rect(Rect2(pos.x - 16, pos.y - 6, 32, 18), wall)
+			draw_colored_polygon(PackedVector2Array([pos + Vector2(-22, -6), pos + Vector2(0, -24), pos + Vector2(22, -6)]), roof)
+			draw_rect(Rect2(pos.x - 5, pos.y + 1, 10, 11), wood)
+			draw_rect(Rect2(pos.x + 8, pos.y - 2, 5, 5), Color(0.4, 0.55, 0.7))
+			if id == 2:
+				draw_circle(pos + Vector2(-20, 8), 5.0, Color(0.9, 0.76, 0.4))
+				draw_circle(pos + Vector2(-12, 10), 4.0, Color(0.84, 0.7, 0.36))
+			if id == 6:
+				draw_circle(pos + Vector2(22, -10), 8.0, Color(0.34, 0.5, 0.24))
+				draw_line(pos + Vector2(22, -4), pos + Vector2(22, 8), wood, 3.0)
+		3:
+			# Canal gate: two pillars, beam and water.
+			draw_rect(Rect2(pos.x - 20, pos.y - 18, 8, 34), Color(0.62, 0.56, 0.46))
+			draw_rect(Rect2(pos.x + 12, pos.y - 18, 8, 34), Color(0.62, 0.56, 0.46))
+			draw_rect(Rect2(pos.x - 24, pos.y - 24, 48, 8), roof)
+			draw_rect(Rect2(pos.x - 11, pos.y - 14, 22, 24), Color(0.5, 0.34, 0.2))
+			draw_line(pos + Vector2(-26, 18), pos + Vector2(26, 18), Color(0.25, 0.5, 0.55), 4.0)
+		4:
+			# Ghat steps and a small boat.
+			for i in 3:
+				draw_rect(Rect2(pos.x - 22 + i * 5, pos.y + 4 + i * 5, 44 - i * 10, 4), Color(0.72, 0.62, 0.46))
+			draw_colored_polygon(PackedVector2Array([pos + Vector2(-18, -6), pos + Vector2(18, -6), pos + Vector2(12, 4), pos + Vector2(-12, 4)]), Color(0.5, 0.34, 0.2))
+			draw_line(pos + Vector2(0, -6), pos + Vector2(0, -24), wood, 2.0)
+			draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -24), pos + Vector2(14, -16), pos + Vector2(0, -12)]), Color(0.92, 0.86, 0.7))
+		5:
+			# Hill fort: mound, wall, battlements and flag.
+			draw_circle(pos + Vector2(0, 14), 30.0, Color(0.5, 0.42, 0.26, 0.75))
+			draw_rect(Rect2(pos.x - 18, pos.y - 12, 36, 16), Color(0.66, 0.58, 0.46))
+			for i in 4:
+				draw_rect(Rect2(pos.x - 18 + i * 10, pos.y - 18, 6, 7), Color(0.66, 0.58, 0.46))
+			draw_rect(Rect2(pos.x - 5, pos.y - 4, 10, 8), wood)
+			draw_line(pos + Vector2(0, -18), pos + Vector2(0, -34), wood, 2.0)
+			draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -34), pos + Vector2(14, -29), pos + Vector2(0, -24)]), Color(0.8, 0.3, 0.2))
 
 func _place_at(pos: Vector2) -> int:
 	for p in PLACES:
 		var id := int(p.id)
-		if pos.distance_to(marker_pos(id)) <= 30.0:
+		if pos.distance_to(marker_pos(id)) <= 34.0:
 			return id
 	return 0
 

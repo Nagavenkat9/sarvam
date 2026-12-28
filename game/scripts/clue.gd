@@ -1,6 +1,6 @@
 extends Node3D
-# A clue. Shows res://models/<model_name>.glb when it exists, else a warm clue box.
-# A soft pulsing glow helps new players notice it.
+# A clue: the real object (cart, broken plank, ledger, scroll, seal, clay, pot) with a
+# small golden sparkle. The floating name label only shows when the hero is near.
 
 signal used(clue)
 
@@ -13,8 +13,7 @@ var found := false
 var model_name := ""
 var model_dir := "res://models/"
 var model: Node3D = null
-var glow: MeshInstance3D = null
-var glow_mat: StandardMaterial3D = null
+var sparkle: CPUParticles3D = null
 var light: OmniLight3D = null
 var t := 0.0
 
@@ -22,21 +21,16 @@ func _ready() -> void:
 	var tag := get_node_or_null("Tag") as Label3D
 	if tag != null:
 		tag.text = title
+		tag.visible = false
 	_try_model()
-	_add_glow()
+	_add_sparkle()
 
 func _try_model() -> void:
-	if model_name == "":
-		_tint_fallback()
-		return
-	var m := Models.load_model(model_name, model_dir)
-	if m == null and model_name == "pot":
-		m = _pot_model()
-	elif m == null and model_name == "clay":
-		m = _clay_model()
+	var m: Node3D = null
+	if model_name != "":
+		m = Models.load_model(model_name, model_dir)
 	if m == null:
-		_tint_fallback()
-		return
+		m = _fallback_object(model_name)
 	model = m
 	add_child(m)
 	for part_name in ["Box", "Post"]:
@@ -46,106 +40,141 @@ func _try_model() -> void:
 	var tag := get_node_or_null("Tag") as Label3D
 	if tag != null:
 		var top := Models.top_of(m)
-		if top > 0.0:
-			tag.position.y = maxf(tag.position.y, top + 0.4)
+		tag.position.y = maxf(tag.position.y, top + 0.45)
 
-func _pot_model() -> Node3D:
-	var root := Node3D.new()
-	var body := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.26
-	cm.bottom_radius = 0.18
-	cm.height = 0.55
-	cm.radial_segments = 12
+func _mi(mesh: Mesh, color: Color, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.72, 0.38, 0.22)
+	mat.albedo_color = color
 	mat.roughness = 0.9
-	cm.material = mat
-	body.mesh = cm
-	body.position.y = 0.28
-	root.add_child(body)
-	var rim := MeshInstance3D.new()
-	var rm := CylinderMesh.new()
-	rm.top_radius = 0.31
-	rm.bottom_radius = 0.26
-	rm.height = 0.1
-	rm.radial_segments = 12
-	rm.material = mat
-	rim.mesh = rm
-	rim.position.y = 0.58
-	root.add_child(rim)
-	return root
+	mesh.material = mat
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = pos
+	mi.rotation = rot
+	return mi
 
-func _clay_model() -> Node3D:
-	var root := Node3D.new()
-	var lump := MeshInstance3D.new()
+func _box(size: Vector3, color: Color, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
+	var bm := BoxMesh.new()
+	bm.size = size
+	return _mi(bm, color, pos, rot)
+
+func _cyl(rt: float, rb: float, h: float, color: Color, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
+	var cm := CylinderMesh.new()
+	cm.top_radius = rt
+	cm.bottom_radius = rb
+	cm.height = h
+	cm.radial_segments = 10
+	return _mi(cm, color, pos, rot)
+
+func _sph(r: float, h: float, color: Color, pos: Vector3) -> MeshInstance3D:
 	var sm := SphereMesh.new()
-	sm.radius = 0.38
-	sm.height = 0.6
+	sm.radius = r
+	sm.height = h
 	sm.radial_segments = 10
 	sm.rings = 5
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.66, 0.42, 0.26)
-	mat.roughness = 1.0
-	sm.material = mat
-	lump.mesh = sm
-	lump.position.y = 0.26
-	root.add_child(lump)
+	return _mi(sm, color, pos)
+
+func _fallback_object(name: String) -> Node3D:
+	var root := Node3D.new()
+	root.name = "ClueObject"
+	var wood := Color(0.45, 0.3, 0.18)
+	var dark := Color(0.28, 0.19, 0.11)
+	var cream := Color(0.93, 0.86, 0.7)
+	var clay := Color(0.72, 0.4, 0.24)
+	match name:
+		"carts":
+			root.add_child(_box(Vector3(0.95, 0.34, 0.58), wood, Vector3(0, 0.5, 0)))
+			root.add_child(_box(Vector3(0.8, 0.1, 0.5), dark, Vector3(0, 0.36, 0)))
+			root.add_child(_cyl(0.24, 0.24, 0.1, dark, Vector3(-0.5, 0.26, 0), Vector3(0, 0, PI / 2.0)))
+			root.add_child(_cyl(0.24, 0.24, 0.1, dark, Vector3(0.5, 0.26, 0), Vector3(0, 0, PI / 2.0)))
+			root.add_child(_sph(0.22, 0.4, Color(0.82, 0.72, 0.5), Vector3(-0.2, 0.82, 0)))
+			root.add_child(_sph(0.22, 0.4, Color(0.78, 0.68, 0.46), Vector3(0.2, 0.82, 0.05)))
+			root.add_child(_box(Vector3(0.08, 0.08, 0.7), wood, Vector3(-0.25, 0.42, 0.6), Vector3(0.25, 0, 0)))
+			root.add_child(_box(Vector3(0.08, 0.08, 0.7), wood, Vector3(0.25, 0.42, 0.6), Vector3(0.25, 0, 0)))
+		"bridge":
+			root.add_child(_box(Vector3(1.1, 0.08, 0.24), wood, Vector3(-0.15, 0.08, 0.1), Vector3(0, 0.2, 0.12)))
+			root.add_child(_box(Vector3(0.9, 0.08, 0.22), Color(0.5, 0.34, 0.2), Vector3(0.25, 0.2, -0.2), Vector3(0.1, -0.3, -0.45)))
+			root.add_child(_box(Vector3(0.42, 0.08, 0.2), dark, Vector3(-0.55, 0.06, -0.25), Vector3(0, 0.6, 0.05)))
+			root.add_child(_box(Vector3(0.12, 0.1, 0.26), dark, Vector3(0.75, 0.06, 0.2), Vector3(0, 0.3, 0)))
+		"ledger":
+			root.add_child(_box(Vector3(0.6, 0.1, 0.44), Color(0.45, 0.16, 0.12), Vector3(0, 0.07, 0)))
+			root.add_child(_box(Vector3(0.54, 0.08, 0.38), cream, Vector3(0.02, 0.13, 0)))
+			root.add_child(_box(Vector3(0.06, 0.02, 0.5), Color(0.85, 0.7, 0.3), Vector3(0.1, 0.18, 0.02)))
+			root.add_child(_box(Vector3(0.5, 0.02, 0.06), Color(0.3, 0.2, 0.12), Vector3(0, 0.18, -0.1)))
+		"slope":
+			root.add_child(_box(Vector3(0.85, 0.03, 0.6), cream, Vector3(0, 0.06, 0), Vector3(0, 0.15, 0)))
+			root.add_child(_box(Vector3(0.7, 0.02, 0.07), Color(0.25, 0.5, 0.72), Vector3(0, 0.085, 0.08), Vector3(0, 0.15, 0.18)))
+			root.add_child(_box(Vector3(0.1, 0.03, 0.1), Color(0.8, 0.3, 0.2), Vector3(0.28, 0.1, -0.1), Vector3(0, 0.15, 0)))
+			root.add_child(_cyl(0.09, 0.09, 0.8, Color(0.86, 0.78, 0.6), Vector3(0, 0.12, -0.38), Vector3(0, 0.15, PI / 2.0)))
+		"seal":
+			root.add_child(_box(Vector3(0.55, 0.03, 0.42), cream, Vector3(0, 0.04, 0), Vector3(0, 0.2, 0)))
+			root.add_child(_cyl(0.13, 0.14, 0.06, Color(0.72, 0.14, 0.12), Vector3(0.05, 0.09, 0.02)))
+			root.add_child(_cyl(0.05, 0.06, 0.12, Color(0.6, 0.1, 0.1), Vector3(0.05, 0.17, 0.02)))
+			root.add_child(_box(Vector3(0.3, 0.02, 0.05), Color(0.72, 0.14, 0.12), Vector3(-0.2, 0.06, -0.12), Vector3(0, 0.5, 0)))
+		"crack":
+			root.add_child(_box(Vector3(0.85, 0.28, 0.55), Color(0.56, 0.54, 0.5), Vector3(0, 0.14, 0)))
+			root.add_child(_box(Vector3(0.07, 0.3, 0.56), Color(0.16, 0.22, 0.26), Vector3(0.05, 0.15, 0), Vector3(0, 0, 0.12)))
+			root.add_child(_cyl(0.22, 0.22, 0.02, Color(0.3, 0.5, 0.58), Vector3(0.1, 0.02, 0.42)))
+		"clay":
+			root.add_child(_sph(0.36, 0.55, clay, Vector3(0, 0.24, 0)))
+			root.add_child(_sph(0.24, 0.38, clay.lightened(0.08), Vector3(0.32, 0.16, 0.12)))
+			root.add_child(_sph(0.2, 0.32, clay.darkened(0.08), Vector3(-0.28, 0.14, -0.1)))
+		"pot":
+			root.add_child(_cyl(0.26, 0.18, 0.55, clay, Vector3(0, 0.28, 0)))
+			root.add_child(_cyl(0.31, 0.26, 0.1, clay.darkened(0.15), Vector3(0, 0.58, 0)))
+		_:
+			root.add_child(_box(Vector3(0.5, 0.4, 0.5), wood, Vector3(0, 0.2, 0)))
+			root.add_child(_box(Vector3(0.56, 0.06, 0.56), dark, Vector3(0, 0.42, 0)))
 	return root
 
-func _tint_fallback() -> void:
-	var post := get_node_or_null("Post") as MeshInstance3D
-	if post != null:
-		var wood := StandardMaterial3D.new()
-		wood.albedo_color = Color(0.42, 0.27, 0.15)
-		wood.roughness = 1.0
-		post.material_override = wood
-	var box := get_node_or_null("Box") as MeshInstance3D
-	if box != null:
-		var paper := StandardMaterial3D.new()
-		paper.albedo_color = Color(0.96, 0.82, 0.5)
-		paper.roughness = 0.9
-		paper.emission_enabled = true
-		paper.emission = Color(0.35, 0.24, 0.08)
-		paper.emission_energy_multiplier = 0.6
-		box.material_override = paper
-
-func _add_glow() -> void:
-	glow_mat = StandardMaterial3D.new()
-	glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glow_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	glow_mat.albedo_color = Color(1.0, 0.82, 0.4, 0.22)
-	glow_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.55
-	mesh.height = 1.1
-	mesh.radial_segments = 12
-	mesh.rings = 6
-	mesh.material = glow_mat
-	glow = MeshInstance3D.new()
-	glow.name = "Glow"
-	glow.mesh = mesh
-	glow.position = Vector3(0, 0.95, 0)
-	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(glow)
+func _add_sparkle() -> void:
+	sparkle = CPUParticles3D.new()
+	sparkle.name = "Sparkle"
+	sparkle.amount = 10
+	sparkle.lifetime = 1.8
+	sparkle.preprocess = 1.0
+	sparkle.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	sparkle.emission_sphere_radius = 0.32
+	sparkle.position = Vector3(0, 0.75, 0)
+	sparkle.direction = Vector3(0, 1, 0)
+	sparkle.spread = 35.0
+	sparkle.gravity = Vector3(0, 0.12, 0)
+	sparkle.initial_velocity_min = 0.04
+	sparkle.initial_velocity_max = 0.14
+	sparkle.scale_amount_min = 0.5
+	sparkle.scale_amount_max = 1.0
+	sparkle.color = Color(1.0, 0.86, 0.42, 0.95)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.075, 0.075)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_color = Color(1.0, 0.86, 0.42, 0.95)
+	quad.material = mat
+	sparkle.mesh = quad
+	add_child(sparkle)
 	light = OmniLight3D.new()
-	light.name = "GlowLight"
-	light.position = Vector3(0, 1.1, 0)
-	light.light_color = Color(1.0, 0.8, 0.45)
-	light.light_energy = 1.1
-	light.omni_range = 3.2
+	light.name = "SparkLight"
+	light.position = Vector3(0, 0.9, 0)
+	light.light_color = Color(1.0, 0.82, 0.45)
+	light.light_energy = 0.4
+	light.omni_range = 1.8
 	light.shadow_enabled = false
 	add_child(light)
 
 func _process(delta: float) -> void:
-	if found or glow == null:
+	if found or light == null:
 		return
 	t += delta
-	var pulse := 0.5 + 0.5 * sin(t * 3.0)
-	glow.scale = Vector3.ONE * (0.92 + 0.16 * pulse)
-	glow_mat.albedo_color.a = 0.16 + 0.12 * pulse
-	light.light_energy = 0.9 + 0.5 * pulse
+	light.light_energy = 0.32 + 0.12 * sin(t * 2.6)
+
+func set_near(on: bool) -> void:
+	var tag := get_node_or_null("Tag") as Label3D
+	if tag != null:
+		tag.visible = on and not found
 
 func can_use() -> bool:
 	return not found
@@ -158,17 +187,13 @@ func interact() -> void:
 
 func mark_found() -> void:
 	found = true
-	if glow != null:
-		glow.visible = false
+	if sparkle != null:
+		sparkle.emitting = false
 	if light != null:
 		light.visible = false
+	var tag := get_node_or_null("Tag") as Label3D
+	if tag != null:
+		tag.visible = false
 	if model != null:
 		for child in model.find_children("*", "MeshInstance3D", true, false):
-			(child as MeshInstance3D).transparency = 0.4
-		return
-	var box := get_node_or_null("Box") as MeshInstance3D
-	if box != null:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.42, 0.36, 0.28)
-		mat.roughness = 1.0
-		box.material_override = mat
+			(child as MeshInstance3D).transparency = 0.35

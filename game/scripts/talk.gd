@@ -11,6 +11,26 @@ const UiStyle = preload("res://scripts/ui_style.gd")
 const Mic = preload("res://scripts/mic.gd")
 const Portrait = preload("res://scripts/portrait.gd")
 const CONSENT_TEXT := "Your voice is sent to our server and to Sarvam to understand your words. We do not save it."
+const BLUR_SHADER := """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform float blur = 2.4;
+uniform vec3 tint : source_color = vec3(0.07, 0.05, 0.04);
+uniform float darkness = 0.4;
+void fragment() {
+	vec2 px = SCREEN_PIXEL_SIZE * blur;
+	vec3 c = texture(screen_tex, SCREEN_UV).rgb * 0.2;
+	c += texture(screen_tex, SCREEN_UV + vec2(px.x, 0.0)).rgb * 0.1;
+	c += texture(screen_tex, SCREEN_UV - vec2(px.x, 0.0)).rgb * 0.1;
+	c += texture(screen_tex, SCREEN_UV + vec2(0.0, px.y)).rgb * 0.1;
+	c += texture(screen_tex, SCREEN_UV - vec2(0.0, px.y)).rgb * 0.1;
+	c += texture(screen_tex, SCREEN_UV + px).rgb * 0.1;
+	c += texture(screen_tex, SCREEN_UV - px).rgb * 0.1;
+	c += texture(screen_tex, SCREEN_UV + vec2(px.x, -px.y)).rgb * 0.1;
+	c += texture(screen_tex, SCREEN_UV + vec2(-px.x, px.y)).rgb * 0.1;
+	COLOR = vec4(mix(c, tint, darkness), 1.0);
+}
+"""
 const MOOD_COLORS := {
 	"calm": Color(0.5, 0.5, 0.54),
 	"happy": Color(0.45, 0.6, 0.45),
@@ -71,6 +91,160 @@ func _ready() -> void:
 	_build_consent()
 
 func _build() -> void:
+	theme = UiStyle.make_theme()
+	# Softly blurred view of the real place behind the talk.
+	var copy := BackBufferCopy.new()
+	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	add_child(copy)
+	var blur := ColorRect.new()
+	blur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bm := ShaderMaterial.new()
+	var bsh := Shader.new()
+	bsh.code = BLUR_SHADER
+	bm.shader = bsh
+	blur.material = bm
+	add_child(blur)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 30)
+	margin.add_theme_constant_override("margin_right", 30)
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_bottom", 24)
+	add_child(margin)
+	var main := VBoxContainer.new()
+	main.add_theme_constant_override("separation", 14)
+	margin.add_child(main)
+	var top_row := HBoxContainer.new()
+	top_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	top_row.add_theme_constant_override("separation", 26)
+	main.add_child(top_row)
+
+	# Left: big half-body portrait, name and mood.
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(380, 0)
+	left.add_theme_constant_override("separation", 8)
+	top_row.add_child(left)
+	portrait = Portrait.new()
+	portrait.custom_minimum_size = Vector2(380, 420)
+	left.add_child(portrait)
+	name_label = _label("", 32, UiStyle.TEXT)
+	left.add_child(name_label)
+	mood_label = _label("Mood: calm", 20, UiStyle.DIM)
+	left.add_child(mood_label)
+
+	# Right: patience, hint and history.
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 10)
+	top_row.add_child(right)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	right.add_child(top)
+	top.add_child(_label("Patience", 20, UiStyle.TEXT))
+	lamps = preload("res://scripts/lamps.gd").new()
+	lamps.custom_minimum_size = Vector2(250, 48)
+	top.add_child(lamps)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(spacer)
+	top.add_child(_label("Esc — leave", 16, UiStyle.DIM))
+	hint_label = _label("", 19, UiStyle.AMBER)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.visible = false
+	right.add_child(hint_label)
+	scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(scroll)
+	history_box = VBoxContainer.new()
+	history_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	history_box.add_theme_constant_override("separation", 8)
+	scroll.add_child(history_box)
+
+	# Elegant bottom panel: reply, heard, input and buttons.
+	var reply_panel := PanelContainer.new()
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color(0.13, 0.085, 0.055, 0.95)
+	psb.border_color = Color(0.78, 0.58, 0.3)
+	psb.set_border_width_all(2)
+	psb.set_corner_radius_all(14)
+	psb.set_content_margin_all(18)
+	psb.shadow_color = Color(0, 0, 0, 0.45)
+	psb.shadow_size = 10
+	reply_panel.add_theme_stylebox_override("panel", psb)
+	main.add_child(reply_panel)
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 8)
+	reply_panel.add_child(rv)
+	reply_name = _label("", 22, UiStyle.AMBER)
+	rv.add_child(reply_name)
+	reply_label = _label("", 24, UiStyle.TEXT)
+	reply_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	reply_label.custom_minimum_size = Vector2(0, 56)
+	rv.add_child(reply_label)
+	heard_label = _label("", 16, UiStyle.DIM)
+	heard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rv.add_child(heard_label)
+	note_label = _label("", 18, UiStyle.AMBER)
+	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_label.visible = false
+	rv.add_child(note_label)
+	rec_box = HBoxContainer.new()
+	rec_box.add_theme_constant_override("separation", 8)
+	rec_box.visible = false
+	rv.add_child(rec_box)
+	rec_dot = Panel.new()
+	rec_dot.custom_minimum_size = Vector2(16, 16)
+	rec_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var dot_style := StyleBoxFlat.new()
+	dot_style.bg_color = Color(1.0, 0.18, 0.18)
+	dot_style.set_corner_radius_all(8)
+	rec_dot.add_theme_stylebox_override("panel", dot_style)
+	rec_box.add_child(rec_dot)
+	rec_label = _label("Recording…", 19, Color(1.0, 0.4, 0.4))
+	rec_box.add_child(rec_label)
+	var input_row := HBoxContainer.new()
+	input_row.add_theme_constant_override("separation", 10)
+	rv.add_child(input_row)
+	input = LineEdit.new()
+	input.placeholder_text = "Type your reply..."
+	input.max_length = 300
+	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	input.custom_minimum_size = Vector2(0, 44)
+	input.text_submitted.connect(_on_submit)
+	input_row.add_child(input)
+	send_btn = Button.new()
+	send_btn.text = "Send"
+	send_btn.custom_minimum_size = Vector2(90, 44)
+	send_btn.pressed.connect(_on_send)
+	input_row.add_child(send_btn)
+	speak_btn = Button.new()
+	speak_btn.text = "Hold to speak (V)"
+	speak_btn.custom_minimum_size = Vector2(190, 44)
+	speak_btn.focus_mode = Control.FOCUS_NONE
+	speak_btn.button_down.connect(_on_speak_down)
+	speak_btn.button_up.connect(_on_speak_up)
+	input_row.add_child(speak_btn)
+	var bottom := HBoxContainer.new()
+	rv.add_child(bottom)
+	bottom.add_child(_label("Hold V or hold the button to speak. You can type instead.", 15, UiStyle.DIM))
+	var sp2 := Control.new()
+	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom.add_child(sp2)
+	restart_btn = Button.new()
+	restart_btn.text = "Restart conversation"
+	restart_btn.visible = false
+	restart_btn.pressed.connect(_on_restart)
+	bottom.add_child(restart_btn)
+	continue_btn = Button.new()
+	continue_btn.text = "Continue"
+	continue_btn.visible = false
+	continue_btn.pressed.connect(_on_continue)
+	bottom.add_child(continue_btn)
+
+func _build_old() -> void:
 	theme = UiStyle.make_theme()
 
 	var dim := ColorRect.new()

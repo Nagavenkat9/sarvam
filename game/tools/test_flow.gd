@@ -122,9 +122,11 @@ func _run() -> void:
 	check(level.cutscene.sub_label.text == "Seth, remember who carried your father's bier!", "First subtitle comes from the JSON file")
 	check(level.cutscene.figures.has("farmer"), "Missing figure becomes a grey capsule")
 	check(level.hero.frozen, "Hero is frozen during the cutscene")
-	var size0: float = level.cam.size
+	check(level.cam.projection == Camera3D.PROJECTION_PERSPECTIVE, "Cutscene uses a perspective camera")
+	var d0: float = level.cam.global_position.distance_to(level.cutscene.figures["farmer"].global_position)
 	await wait_frames(30)
-	check(level.cam.size < size0, "Cutscene camera slowly pushes in")
+	var d1: float = level.cam.global_position.distance_to(level.cutscene.figures["farmer"].global_position)
+	check(d1 < d0, "Cutscene camera slowly pushes in")
 	check(level.cutscene.top_bar.visible and level.cutscene.bottom_bar.visible, "Black bars are shown")
 
 	# Esc skips the cutscene.
@@ -135,7 +137,7 @@ func _run() -> void:
 	check(started, "Esc skips the cutscene and the level connects to the server")
 	check(not level.cutscene.visible, "Cutscene hides after skipping")
 	check(not level.hero.frozen and level.hero.visible, "Hero is free after the cutscene")
-	check(level.cam.size == level.CAM_SIZE, "Camera size is restored after the cutscene")
+	check(level.cam.size == level.CAM_SIZE and level.cam.projection == Camera3D.PROJECTION_ORTHOGONAL, "Camera size and orthographic view are restored after the cutscene")
 
 	# --- Camera snapping ---
 	check(_cam_snapped(), "Camera is snapped to whole pixels")
@@ -614,7 +616,7 @@ func _run_step8() -> void:
 	grey_clue.model_name = "carts"
 	grey_clue.model_dir = no_dir
 	add_child(grey_clue)
-	check(grey_clue.model == null and grey_clue.get_node("Box").visible and grey_clue.get_node("Post").visible, "Clue without a model keeps the grey box")
+	check(grey_clue.model != null and not grey_clue.get_node("Box").visible and not grey_clue.get_node("Post").visible, "Clue without a model shows its real object fallback")
 	grey_clue.queue_free()
 	await wait_frames(2)
 
