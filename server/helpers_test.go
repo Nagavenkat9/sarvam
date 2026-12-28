@@ -61,9 +61,9 @@ func newTestServerBrain(t *testing.T, fake bool, sv *Sarvam, lim Limits, lvl *Le
 
 func newTestServerLevels(t *testing.T, fake bool, sv *Sarvam, lim Limits, levels map[int]*Level) *Server {
 	t.Helper()
-	credits, err := loadCredits(filepath.Join(t.TempDir(), "credits.json"))
+	credits, err := openCredits(fake, filepath.Join(t.TempDir(), "credits.json"), 0)
 	if err != nil {
-		t.Fatalf("load credits: %v", err)
+		t.Fatalf("open credits: %v", err)
 	}
 	s := newServer(Config{Fake: fake, Levels: levels, Credits: credits, Limits: lim, Sarvam: sv})
 	s.voiceWait = 2 * time.Second
@@ -77,12 +77,20 @@ func post(t *testing.T, h http.Handler, path string, body any) (int, map[string]
 
 func postFrom(t *testing.T, h http.Handler, path string, body any, remote string) (int, map[string]any) {
 	t.Helper()
+	return postFromXFF(t, h, path, body, remote, "")
+}
+
+func postFromXFF(t *testing.T, h http.Handler, path string, body any, remote, xff string) (int, map[string]any) {
+	t.Helper()
 	raw, err := json.Marshal(body)
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
 	req := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(raw))
 	req.RemoteAddr = remote
+	if xff != "" {
+		req.Header.Set("X-Forwarded-For", xff)
+	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	return rec.Code, decodeMap(t, rec)

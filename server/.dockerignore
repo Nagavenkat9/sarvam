@@ -1,0 +1,7 @@
+.env
+.env.*
+credits.json
+credits.json.tmp
+*.exe
+server
+*_test.go

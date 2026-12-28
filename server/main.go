@@ -22,27 +22,29 @@ const (
 
 // Config holds what the server needs to start.
 type Config struct {
-	Fake    bool
-	Levels  map[int]*Level
-	Credits *Credits
-	Limits  Limits
-	Sarvam  *Sarvam
+	Fake       bool
+	TrustProxy bool
+	Levels     map[int]*Level
+	Credits    *Credits
+	Limits     Limits
+	Sarvam     *Sarvam
 }
 
 // Server keeps every game in memory and answers the HTTP routes.
 type Server struct {
-	fake      bool
-	levels    map[int]*Level
-	sarvam    *Sarvam
-	limits    Limits
-	credits   *Credits
-	voices    *Voices
-	runs      map[string]*Run
-	mu        sync.Mutex
-	ips       map[string][]time.Time
-	ipMu      sync.Mutex
-	now       func() time.Time
-	voiceWait time.Duration
+	fake       bool
+	trustProxy bool
+	levels     map[int]*Level
+	sarvam     *Sarvam
+	limits     Limits
+	credits    *Credits
+	voices     *Voices
+	runs       map[string]*Run
+	mu         sync.Mutex
+	ips        map[string][]time.Time
+	ipMu       sync.Mutex
+	now        func() time.Time
+	voiceWait  time.Duration
 }
 
 func newServer(cfg Config) *Server {
@@ -52,16 +54,17 @@ func newServer(cfg Config) *Server {
 		lim = defaultLimits()
 	}
 	return &Server{
-		fake:      cfg.Fake,
-		levels:    cfg.Levels,
-		sarvam:    cfg.Sarvam,
-		limits:    lim,
-		credits:   cfg.Credits,
-		voices:    newVoices(now),
-		runs:      map[string]*Run{},
-		ips:       map[string][]time.Time{},
-		now:       now,
-		voiceWait: 8 * time.Second,
+		fake:       cfg.Fake,
+		trustProxy: cfg.TrustProxy,
+		levels:     cfg.Levels,
+		sarvam:     cfg.Sarvam,
+		limits:     lim,
+		credits:    cfg.Credits,
+		voices:     newVoices(now),
+		runs:       map[string]*Run{},
+		ips:        map[string][]time.Time{},
+		now:        now,
+		voiceWait:  8 * time.Second,
 	}
 }
 
@@ -292,7 +295,7 @@ func main() {
 	dir := findServerDir()
 	loadEnvFile(filepath.Join(dir, ".env"))
 
-	fake := strings.TrimSpace(os.Getenv("FAKE")) == "1"
+	fake := envOn("FAKE")
 	key := strings.TrimSpace(os.Getenv("SARVAM_API_KEY"))
 	if err := configError(fake, key); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -303,12 +306,17 @@ func main() {
 	if err != nil {
 		log.Fatalf("could not load brain levels: %v", err)
 	}
-	credits, err := loadCredits(filepath.Join(dir, "credits.json"))
+	lim, startPaise, err := limitsFromEnv()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	credits, err := openCredits(fake, filepath.Join(dir, "credits.json"), startPaise)
 	if err != nil {
 		log.Fatalf("could not load credits.json: %v", err)
 	}
 
-	cfg := Config{Fake: fake, Levels: levels, Credits: credits, Limits: defaultLimits()}
+	cfg := Config{Fake: fake, TrustProxy: envOn("TRUST_PROXY"), Levels: levels, Credits: credits, Limits: lim}
 	if !fake {
 		base := strings.TrimSpace(os.Getenv("SARVAM_BASE_URL"))
 		if base == "" {
@@ -329,6 +337,11 @@ func main() {
 	}
 	log.Printf("WHO BROKE YOU server on http://localhost%s (%s mode)", addr, mode)
 	log.Fatal(http.Serve(ln, srv.routes()))
+}
+
+// envOn is true only when the named setting is exactly "1".
+func envOn(name string) bool {
+	return strings.TrimSpace(os.Getenv(name)) == "1"
 }
 
 // listenAddr uses PORT when it is set, otherwise :8080.

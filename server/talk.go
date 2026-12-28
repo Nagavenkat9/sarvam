@@ -133,7 +133,7 @@ func (s *Server) handleTalk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Unlock()
-	if !s.allowIP(clientIP(r)) {
+	if !s.allowIP(clientIP(r, s.trustProxy)) {
 		writeErr(w, http.StatusTooManyRequests, "limit", limitSay)
 		return
 	}
@@ -147,17 +147,22 @@ func (s *Server) handleTalk(w http.ResponseWriter, r *http.Request) {
 
 	// 3. Hear with Saaras, if the player sent audio.
 	heard := text
+	hearMs := int64(0)
 	if hasWav {
+		start := time.Now()
 		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 		transcript, _, err := s.sarvam.hear(ctx, wav, lvl.Keyterms)
 		cancel()
+		hearMs = time.Since(start).Milliseconds()
 		if err != nil {
 			log.Printf("hear failed: %v", err)
+			s.logTalk(req.NPCID, hearMs, 0, "could_not_hear")
 			writeErr(w, http.StatusBadRequest, "could_not_hear", couldNotHearSay)
 			return
 		}
 		heard = strings.TrimSpace(transcript)
 		if heard == "" {
+			s.logTalk(req.NPCID, hearMs, 0, "could_not_hear")
 			writeErr(w, http.StatusBadRequest, "could_not_hear", couldNotHearSay)
 			return
 		}
@@ -165,6 +170,7 @@ func (s *Server) handleTalk(w http.ResponseWriter, r *http.Request) {
 
 	// 4 and 5. Think: fake classifier, or Sarvam 105B with the character prompt.
 	var turn Turn
+	thinkMs := int64(0)
 	if s.fake {
 		turn = fakeTurn(npc, heard, lvl)
 	} else {
@@ -172,12 +178,15 @@ func (s *Server) handleTalk(w http.ResponseWriter, r *http.Request) {
 		hist := append([]Msg{}, state.History...)
 		s.mu.Unlock()
 		sys, user := buildPrompt(npc, lvl, lang, heard)
+		start := time.Now()
 		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 		t, err := s.sarvam.think(ctx, sys, hist, user, lvl)
 		cancel()
+		thinkMs = time.Since(start).Milliseconds()
 		if err != nil {
 			// A failed call is not a try and costs no patience.
 			log.Printf("think failed: %v", err)
+			s.logTalk(req.NPCID, hearMs, thinkMs, "other")
 			s.mu.Lock()
 			patience := state.Patience
 			s.mu.Unlock()
@@ -217,6 +226,10 @@ func (s *Server) handleTalk(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Unlock()
 
+	// One short line per real-mode message: character, timings and move label.
+	// The player's words, the audio and the key are never logged.
+	s.logTalk(req.NPCID, hearMs, thinkMs, out.Move)
+
 	// 9. Make the voice in the background and return the text straight away.
 	// The voice follows the language of the text actually sent.
 	if resp.Reply != "" {
@@ -225,7 +238,29 @@ func (s *Server) handleTalk(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, resp)
 }
 
-func clientIP(r *http.Request) string {
+func (s *Server) logTalk(npcID string, hearMs, thinkMs int64, move string) {
+	if s.fake {
+		return
+	}
+	log.Printf("talk npc=%s hear_ms=%d think_ms=%d move=%s", npcID, hearMs, thinkMs, move)
+}
+
+// clientIP returns the address used for the per-address limit.
+// Behind a host's proxy, TRUST_PROXY=1 makes it use the last X-Forwarded-For
+// entry. Otherwise, or when the header is missing, it uses RemoteAddr.
+func clientIP(r *http.Request, trustProxy bool) string {
+	if trustProxy {
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			parts := strings.Split(xff, ",")
+			last := strings.TrimSpace(parts[len(parts)-1])
+			if last != "" {
+				if host, _, err := net.SplitHostPort(last); err == nil {
+					return host
+				}
+				return last
+			}
+		}
+	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr
