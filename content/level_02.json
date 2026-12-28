@@ -1,0 +1,70 @@
+{
+  "id": 2,
+  "mode": "easy",
+  "place": "grain_store",
+  "title": { "en": "Offer gain, don't beg", "hi": "", "te": "" },
+  "goal": { "en": "Get the grain store opened", "hi": "", "te": "" },
+  "clues": [
+    {
+      "id": "carts",
+      "spot": "clue_carts",
+      "text": { "en": "Three loaded carts stand at the river with nowhere to go.", "hi": "", "te": "" }
+    },
+    {
+      "id": "bridge",
+      "spot": "clue_bridge",
+      "text": { "en": "The bridge is broken, and there is no one to mend it.", "hi": "", "te": "" }
+    },
+    {
+      "id": "ledger",
+      "spot": "clue_ledger",
+      "text": { "en": "A page shows he loses money every day the carts wait.", "hi": "", "te": "" }
+    }
+  ],
+  "npcs": [
+    { "id": "dhanraj", "spot": "npc_dhanraj", "model": "merchant", "part": "main", "name": "Seth Dhanraj" },
+    { "id": "avva", "spot": "npc_avva", "model": "old_woman", "part": "flip", "name": "Avva" }
+  ],
+  "cutscene": [
+    {
+      "who": "farmer",
+      "cam": "cam_1",
+      "anim": "kneel",
+      "sec": 5,
+      "voice": "l2_c1",
+      "text": { "en": "Seth, remember who carried your father's bier!", "hi": "", "te": "" }
+    },
+    {
+      "who": "merchant",
+      "cam": "cam_2",
+      "anim": "turn_away",
+      "sec": 4,
+      "voice": "l2_c2",
+      "text": { "en": "I remember. I paid you for it.", "hi": "", "te": "" }
+    },
+    {
+      "who": "farmer",
+      "cam": "cam_3",
+      "anim": "sad",
+      "sec": 4,
+      "voice": "l2_c3",
+      "text": { "en": "My children haven't eaten since yesterday.", "hi": "", "te": "" }
+    },
+    {
+      "who": "merchant",
+      "cam": "cam_4",
+      "anim": "turn_away",
+      "sec": 5,
+      "voice": "l2_c4",
+      "text": { "en": "Then you should have sown earlier.", "hi": "", "te": "" }
+    },
+    {
+      "who": "hero",
+      "cam": "cam_4",
+      "anim": "idle",
+      "sec": 4,
+      "voice": "l2_c5",
+      "text": { "en": "He heard every word. None of it was about him.", "hi": "", "te": "" }
+    }
+  ]
+}

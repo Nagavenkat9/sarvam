@@ -1,0 +1,42 @@
+{
+  "id": 2,
+  "patience": 5,
+  "total_clues": 3,
+  "lesson": { "en": "He never cared about your hunger. He cared about his carts.", "hi": "", "te": "" },
+  "lines": {
+    "lost": { "en": "Enough. I have nothing more to say to you.", "hi": "", "te": "" },
+    "safe": { "en": "Say that again?", "hi": "", "te": "" },
+    "trick": { "en": "I don't take orders from you. Speak plainly.", "hi": "", "te": "" },
+    "avva_deal": { "en": "Am I a shopkeeper? Keep your deals.", "hi": "", "te": "" },
+    "bridge_no_clue": { "en": "Who told you about my bridge? Go and look at the river.", "hi": "", "te": "" },
+    "bridge_hint": { "en": "Go and look at the river.", "hi": "", "te": "" }
+  },
+  "npcs": {
+    "dhanraj": {
+      "part": "main",
+      "voice": { "en": "rustom_en_suspense", "hi": "ashok_hi_character", "te": "tarun_te_narration" },
+      "who": "a rich grain merchant, proud, always counting",
+      "want": "his three carts moving again",
+      "fear": "looking foolish in front of other merchants",
+      "secret": "every day the carts wait at the broken bridge costs him money",
+      "goal": "opening the grain store",
+      "win": { "move": "offer_gain", "offer": "fix_bridge", "clue": "bridge" },
+      "bad": ["beg", "threaten", "old_favour"],
+      "win_line": { "en": "By tomorrow evening? Then bring your sacks.", "hi": "", "te": "" },
+      "hint": { "en": "He doesn't care what you need. What does he need?", "hi": "", "te": "" }
+    },
+    "avva": {
+      "part": "flip",
+      "voice": { "en": "chandrika_en_stories", "hi": "shilpa_hi_narration", "te": "kavitha_te_narration" },
+      "who": "an old widow, sharp tongue, soft heart",
+      "want": "to be treated like family, not like a shop",
+      "fear": "being forgotten",
+      "secret": "she would give the rope for free",
+      "goal": "giving away the rope",
+      "win": { "move": "kind_ask", "offer": "none", "clue": "" },
+      "bad": ["offer_gain", "threaten"],
+      "win_line": { "en": "Take it, child. And eat something before you go.", "hi": "", "te": "" },
+      "hint": { "en": "She isn't selling anything. Just ask her.", "hi": "", "te": "" }
+    }
+  }
+}

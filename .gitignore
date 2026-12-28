@@ -9,6 +9,10 @@ game/build/
 .env.*
 !.env.example
 
+# server runtime data (credit totals)
+server/credits.json
+server/credits.json.tmp
+
 # logs and OS files
 *.log
 .DS_Store
