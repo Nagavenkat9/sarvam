@@ -5,11 +5,11 @@ extends Node3D
 const Models = preload("res://scripts/models.gd")
 const Decor = preload("res://scripts/decor.gd")
 
-const EARTH := Color(0.7, 0.58, 0.4)
-const EARTH_DARK := Color(0.6, 0.48, 0.32)
-const EARTH_LIGHT := Color(0.78, 0.68, 0.5)
-const EARTH_RED := Color(0.64, 0.47, 0.32)
-const PATH := Color(0.82, 0.74, 0.56)
+const EARTH := Color(0.56, 0.44, 0.3)
+const EARTH_DARK := Color(0.48, 0.37, 0.25)
+const EARTH_LIGHT := Color(0.62, 0.5, 0.35)
+const EARTH_RED := Color(0.52, 0.4, 0.27)
+const PATH := Color(0.72, 0.62, 0.46)
 const WOOD := Color(0.45, 0.3, 0.18)
 const WOOD_DARK := Color(0.3, 0.2, 0.12)
 const WALL := Color(0.82, 0.62, 0.42)
@@ -31,6 +31,8 @@ func _ready() -> void:
 	decor.name = "Decor"
 	add_child(decor)
 	decor.setup(Rect2(-21.5, -19.5, 43, 41), _blocked_rects(), _clear_points(), model_dir)
+	decor.foreground = [Rect2(-22, 3.5, 44, 18)]
+	decor.make_green_mask(_green_zones(), _bare_zones(), 5)
 	_build_ground()
 	_build_office()
 	_build_yard()
@@ -149,19 +151,33 @@ func _clear_points() -> Array:
 			pts.append(m.position)
 	return pts
 
+func _green_zones() -> Array:
+	return [
+		[Vector2(-14, 0), 5.0, 1.0], [Vector2(14, 0), 5.0, 1.0], [Vector2(-14, -10), 5.0, 0.9],
+		[Vector2(14, -10), 5.0, 0.9], [Vector2(0, -14), 5.0, 0.9], [Vector2(-8, 8), 5.0, 0.8],
+		[Vector2(8, 8), 5.0, 0.8], [Vector2(0, 10), 5.0, 0.7], [Vector2(-18, 6), 4.0, 0.8],
+		[Vector2(18, 6), 4.0, 0.8], [Vector2(-16, -4), 4.0, 0.7], [Vector2(16, -4), 4.0, 0.7],
+	]
+
+func _bare_zones() -> Array:
+	return [
+		[Rect2(-11.2, 1.8, 16.4, 2.4), 1.5], [Rect2(-11.2, 3.0, 2.4, 4.2), 1.2],
+		[Rect2(1.3, -2.2, 2.4, 5.4), 1.2], [Rect2(3.4, 1.9, 6.2, 2.2), 1.2],
+		[Rect2(-11.0, -5.5, 10.0, 3.5), 1.4], [Rect2(-4.0, -4.5, 8.0, 3.5), 1.3],
+		[Rect2(3.5, 2.5, 6.0, 3.5), 1.2],
+	]
+
 # --- Ground ---
 
 func _build_ground() -> void:
 	var ground := _box(self, "Ground", Vector3(0, -0.25, 0), Vector3(80, 0.5, 64), EARTH)
-	ground.material_override = Decor.earth_material(EARTH, EARTH_DARK, EARTH_LIGHT, EARTH_RED)
-	_box(self, "PathA", Vector3(-3, 0.02, 3.0), Vector3(16, 0.02, 2.2), PATH, false)
-	_box(self, "PathB", Vector3(-10, 0.02, 5.0), Vector3(2.2, 0.02, 4.0), PATH, false)
-	_box(self, "PathC", Vector3(2.5, 0.02, 0.5), Vector3(2.2, 0.02, 5.0), PATH, false)
-	_box(self, "PathD", Vector3(6.5, 0.02, 3.0), Vector3(6.0, 0.02, 2.0), PATH, false)
-	# Cart tracks on the main path.
-	var track := EARTH_DARK.darkened(0.22)
-	for z in [2.55, 3.45]:
-		_box(self, "TrackA", Vector3(-3, 0.036, z), Vector3(16, 0.012, 0.12), track, false)
+	var earth: ShaderMaterial = decor.earth_material(EARTH, EARTH_DARK, EARTH_LIGHT, EARTH_RED, Color(0.32, 0.44, 0.22))
+	ground.material_override = earth
+	decor.add_path([Vector2(-8.5, 1.2), Vector2(-6, 2.6), Vector2(-3, 3.0), Vector2(0, 2.8), Vector2(3, 3.0), Vector2(6.5, 3.4)], 2.2, PATH, 11)
+	decor.add_path([Vector2(-2.5, 3.0), Vector2(-2.6, 1.0), Vector2(-2.5, -1.2)], 1.8, PATH, 12)
+	decor.add_path([Vector2(2.5, 3.0), Vector2(2.6, 1.0), Vector2(2.5, -1.2)], 1.8, PATH, 13)
+	decor.add_path([Vector2(-8.5, 1.2), Vector2(-9.5, -0.5), Vector2(-9.8, -2.2)], 1.6, PATH, 14)
+	decor.add_path([Vector2(6.5, 3.4), Vector2(6.5, 2.2)], 1.8, PATH, 15)
 
 # --- Office and yard ---
 
@@ -178,6 +194,9 @@ func _build_office() -> void:
 	parts.append(_box(self, "OfficeStep", Vector3(-6, 0.12, -4.4), Vector3(3.2, 0.24, 1.0), STONE, false))
 	if m != null:
 		_hide(parts)
+		decor.add_occluder(m, 5.0)
+	else:
+		decor.add_occluder(parts[0], 4.5)
 	var sign := Label3D.new()
 	sign.name = "OfficeSign"
 	sign.text = "RECORDS OFFICE"
@@ -315,18 +334,17 @@ func _build_decor() -> void:
 	_story("hen", Vector3(-12.8, 0, 2.0), 0.6, 0.9, 0.4)
 	_story("goat", Vector3(13.0, 0, 2.0), -1.0, 1.0, 0.9)
 	_story("resting_bullock", Vector3(12.5, 0, 8.5), 0.4, 1.0, 1.4)
-	decor.build_grass(720, Color(0.5, 0.64, 0.34))
-	decor.scatter_nature({"flower_bush": 20, "rock_a": 14, "rock_b": 14, "palm": 6, "banana": 6})
+	decor.build_grass(260, Color(1, 1, 1))
+	decor.scatter_nature({"flower_bush": 22, "rock_a": 12, "rock_b": 12, "palm": 4, "banana": 4})
 	var field_rects := [
 		Rect2(-39, -30, 14, 18), Rect2(25, -30, 14, 18), Rect2(-39, 14, 14, 16),
 		Rect2(25, 14, 14, 16), Rect2(-12, -31, 24, 7), Rect2(-12, 26, 24, 6),
 	]
 	decor.build_fields(field_rects, [Color(0.42, 0.62, 0.3), Color(0.82, 0.68, 0.32), Color(0.5, 0.68, 0.34)])
-	decor.build_edge_trees(field_rects, 26)
-	decor.add_fence(Vector3(-22, 0, -20), Vector3(22, 0, -20), WOOD)
-	decor.add_fence(Vector3(-22, 0, 22), Vector3(22, 0, 22), WOOD)
-	decor.add_fence(Vector3(-22, 0, -20), Vector3(-22, 0, 22), WOOD)
-	decor.add_fence(Vector3(22, 0, -20), Vector3(22, 0, 22), WOOD)
+	decor.build_edge_trees(field_rects, 24)
+	decor.build_hills([Vector3(-34, 0, -26), Vector3(-20, 0, -30), Vector3(0, 0, -32), Vector3(20, 0, -30),
+			Vector3(34, 0, -26), Vector3(-36, 0, 0), Vector3(36, 0, 0), Vector3(-34, 0, 26),
+			Vector3(34, 0, 26), Vector3(0, 0, 31), Vector3(-18, 0, 30), Vector3(18, 0, 30)])
 	decor.add_dust(Vector3(0, 2.6, 0), Vector3(20, 2.5, 16), 70)
 	decor.add_dust(Vector3(-3, 0.7, 3.0), Vector3(8, 0.5, 2.0), 26, Color(1.0, 0.9, 0.7, 0.35))
 	decor.add_smoke(Vector3(-8.5, 5.9, -8.5), 14)

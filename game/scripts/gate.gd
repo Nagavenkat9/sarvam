@@ -5,12 +5,17 @@ extends Node3D
 const Models = preload("res://scripts/models.gd")
 const Decor = preload("res://scripts/decor.gd")
 
-const EARTH := Color(0.7, 0.57, 0.38)
-const EARTH_DARK := Color(0.6, 0.47, 0.3)
-const EARTH_LIGHT := Color(0.78, 0.66, 0.44)
-const EARTH_RED := Color(0.64, 0.46, 0.3)
-const PATH := Color(0.82, 0.72, 0.5)
-const MUD := Color(0.42, 0.32, 0.2)
+const EARTH := Color(0.56, 0.44, 0.3)
+const EARTH_DARK := Color(0.48, 0.37, 0.25)
+const EARTH_LIGHT := Color(0.62, 0.5, 0.35)
+const EARTH_RED := Color(0.52, 0.4, 0.27)
+const PATH := Color(0.72, 0.62, 0.46)
+const MUD := Color(0.3, 0.23, 0.16)
+const CANAL_C := -6.5
+const CANAL_AMP := 0.5
+const CANAL_FREQ := 0.22
+const CANAL_HW := 1.4
+const CANAL_BANK := 1.2
 const WOOD := Color(0.45, 0.3, 0.18)
 const WOOD_DARK := Color(0.3, 0.2, 0.12)
 const STONE := Color(0.6, 0.57, 0.5)
@@ -30,6 +35,8 @@ func _ready() -> void:
 	decor.name = "Decor"
 	add_child(decor)
 	decor.setup(Rect2(-21.5, -19.5, 43, 41), _blocked_rects(), _clear_points(), model_dir)
+	decor.foreground = [Rect2(-22, 3.5, 44, 18)]
+	decor.make_green_mask(_green_zones(), _bare_zones(), 7)
 	_build_ground()
 	_build_canal()
 	_build_gate()
@@ -147,7 +154,7 @@ func _patch(pos: Vector3, radius: float, color: Color) -> void:
 
 func _blocked_rects() -> Array:
 	return [
-		Rect2(-30.0, -8.4, 60.0, 3.8),     # canal
+		Rect2(-30.0, -10.0, 60.0, 8.0),    # canal
 		Rect2(-3.2, -7.6, 6.4, 2.2),       # gate
 		Rect2(-7.9, -3.1, 2.2, 1.8),       # clay bank
 		Rect2(7.2, 0.0, 2.8, 2.2),         # record keeper seat
@@ -167,33 +174,42 @@ func _clear_points() -> Array:
 			pts.append(m.position)
 	return pts
 
+func _green_zones() -> Array:
+	return [
+		[Vector2(-12, -3.2), 5.0, 1.0], [Vector2(0, -3.2), 5.0, 1.0], [Vector2(12, -3.2), 5.0, 1.0],
+		[Vector2(-12, -9.8), 5.0, 0.8], [Vector2(0, -9.8), 5.0, 0.8], [Vector2(12, -9.8), 5.0, 0.8],
+		[Vector2(-14, 2), 5.0, 0.9], [Vector2(14, 2), 5.0, 0.9], [Vector2(-14, 12), 5.0, 0.8],
+		[Vector2(14, 12), 5.0, 0.8], [Vector2(0, 12), 5.0, 0.8], [Vector2(-16, -14), 5.0, 0.8],
+		[Vector2(16, -14), 5.0, 0.8], [Vector2(0, -16), 5.0, 0.8], [Vector2(-8, 6), 4.0, 0.7],
+		[Vector2(8, 6), 4.0, 0.7],
+	]
+
+func _bare_zones() -> Array:
+	return [
+		[Rect2(-1.4, -2.7, 2.8, 11.4), 1.5], [Rect2(-8.2, 0.3, 16.4, 2.4), 1.4],
+		[Rect2(-6.2, -1.6, 4.4, 2.0), 1.2], [Rect2(2.2, -1.6, 4.0, 2.0), 1.2],
+		[Rect2(-4.0, -4.2, 8.0, 2.4), 1.3], [Rect2(-8.0, -3.2, 3.0, 2.2), 1.2],
+		[Rect2(7.0, 0.0, 3.0, 2.5), 1.2],
+	]
+
 # --- Ground and canal ---
 
 func _build_ground() -> void:
-	var earth := Decor.earth_material(EARTH, EARTH_DARK, EARTH_LIGHT, EARTH_RED)
-	var north := _box(self, "NorthBank", Vector3(0, -0.25, -20), Vector3(80, 0.5, 24), EARTH)
+	var earth: ShaderMaterial = decor.earth_material(EARTH, EARTH_DARK, EARTH_LIGHT, EARTH_RED, Color(0.32, 0.44, 0.22))
+	var north := _box(self, "NorthBank", Vector3(0, -0.25, -20.7), Vector3(80, 0.5, 22.6), EARTH)
 	north.material_override = earth
-	var south := _box(self, "SouthBank", Vector3(0, -0.25, 13.5), Vector3(80, 0.5, 37), EARTH)
+	var south := _box(self, "SouthBank", Vector3(0, -0.25, 14.2), Vector3(80, 0.5, 35.6), EARTH)
 	south.material_override = earth
-	_box(self, "PathA", Vector3(0, 0.02, 3.0), Vector3(2.4, 0.02, 11.0), PATH, false)
-	_box(self, "PathB", Vector3(0, 0.02, 1.5), Vector3(16, 0.02, 2.0), PATH, false)
-	_box(self, "PathC", Vector3(-4.0, 0.02, -0.6), Vector3(4.0, 0.02, 1.6), PATH, false)
-	_box(self, "PathD", Vector3(4.2, 0.02, -0.6), Vector3(3.6, 0.02, 1.6), PATH, false)
-	var track := EARTH_DARK.darkened(0.22)
-	for x in [-0.45, 0.45]:
-		_box(self, "TrackA", Vector3(x, 0.036, 3.0), Vector3(0.12, 0.012, 11.0), track, false)
-	# Muddy canal edges.
-	_box(self, "MudN", Vector3(0, 0.014, -4.85), Vector3(80, 0.02, 0.55), MUD, false)
-	_box(self, "MudS", Vector3(0, 0.014, -8.15), Vector3(80, 0.02, 0.55), MUD, false)
-	for p in [Vector3(-16, 0, -4.95), Vector3(-7, 0, -4.9), Vector3(7, 0, -4.95), Vector3(15, 0, -4.9),
-			Vector3(-12, 0, -8.05), Vector3(-4, 0, -8.1), Vector3(8, 0, -8.05), Vector3(17, 0, -8.1)]:
-		_patch(p, 0.9, MUD.lightened(0.08))
+	decor.add_path([Vector2(0, 1.0), Vector2(0.2, -0.5), Vector2(0, -2.2)], 2.2, PATH, 21)
+	decor.add_path([Vector2(-8, 1.5), Vector2(-4, 1.4), Vector2(0, 1.6), Vector2(4, 1.4), Vector2(8, 1.5)], 2.0, PATH, 22)
+	decor.add_path([Vector2(-4, 1.4), Vector2(-4.6, 0.2), Vector2(-4.9, -1.0)], 1.6, PATH, 23)
+	decor.add_path([Vector2(4, 1.4), Vector2(4.8, 0.2), Vector2(5.4, -1.2)], 1.6, PATH, 24)
+	decor.add_path([Vector2(8, 1.5), Vector2(8.4, 2.2), Vector2(8.5, 2.6)], 1.4, PATH, 25)
 
 func _build_canal() -> void:
-	var water := _box(self, "Canal", Vector3(0, -0.55, -6.5), Vector3(80, 0.3, 3.0), Color(0.2, 0.42, 0.5), false)
-	water.material_override = Decor.water_material(Color(0.16, 0.36, 0.44), Color(0.34, 0.56, 0.58), Color(1.0, 0.95, 0.75))
-	_blocker("CanalEdgeN", Vector3(0, 1, -4.9), Vector3(44, 2, 0.3))
-	_blocker("CanalEdgeS", Vector3(0, 1, -8.1), Vector3(44, 2, 0.3))
+	decor.add_river(CANAL_C, CANAL_AMP, CANAL_FREQ, CANAL_HW, Color(0.05, 0.26, 0.3), Color(0.25, 0.5, 0.48), Color(0.9, 0.98, 0.9), CANAL_BANK)
+	_blocker("CanalEdgeN", Vector3(0, 1, -3.5), Vector3(44, 2, 0.3))
+	_blocker("CanalEdgeS", Vector3(0, 1, -9.5), Vector3(44, 2, 0.3))
 
 func _build_gate() -> void:
 	var m := _add_model("canal_gate", Vector3(0, 0, -6.5))
@@ -212,6 +228,9 @@ func _build_gate() -> void:
 	parts.append(_box(self, "GateRoof", Vector3(0, 5.1, -6.5), Vector3(6.4, 0.3, 1.5), Color(0.7, 0.34, 0.2), false))
 	if m != null:
 		_hide(parts)
+		decor.add_occluder(m, 3.5)
+	else:
+		decor.add_occluder(parts[0], 3.0)
 	_solid("GateBlock", Vector3(0, 1.5, -6.5), Vector3(3.4, 3.0, 0.4))
 	var sign := Label3D.new()
 	sign.name = "GateSign"
@@ -308,29 +327,38 @@ func _build_decor() -> void:
 	_story("hen", Vector3(-9.8, 0, 5.0), 0.6, 0.9, 0.4)
 	_story("goat", Vector3(12.5, 0, 3.5), -1.0, 1.0, 0.9)
 	_story("resting_bullock", Vector3(-10.0, 0, -3.0), 0.4, 1.0, 1.4)
-	_story("small_boat", Vector3(-9.0, -0.32, -6.5), 0.2, 1.0, 0.0)
-	_story("small_boat", Vector3(10.0, -0.32, -6.2), -0.3, 1.0, 0.0)
-	for rp in [Vector3(-18, 0, -4.8), Vector3(-14, 0, -8.2), Vector3(-10, 0, -4.8), Vector3(-6, 0, -8.2),
-			Vector3(-3.5, 0, -4.8), Vector3(3.5, 0, -8.2), Vector3(6, 0, -4.8), Vector3(10, 0, -8.2),
-			Vector3(14, 0, -4.8), Vector3(18, 0, -8.2)]:
-		decor.place_item("reeds", rp, rp.x * 0.7, 1.0)
-	decor.build_grass(720, Color(0.52, 0.62, 0.32))
-	decor.scatter_nature({"flower_bush": 20, "rock_a": 14, "rock_b": 14, "palm": 6, "banana": 6})
+	_story("small_boat", Vector3(-9.0, -0.2, _canal_z(-9.0)), 0.2, 1.0, 0.0)
+	_story("small_boat", Vector3(10.0, -0.2, _canal_z(10.0)), -0.3, 1.0, 0.0)
+	for rx in [-18.0, -14.0, -10.0, -6.0, -3.5, 3.5, 6.0, 10.0, 14.0, 18.0]:
+		var zc := _canal_z(rx)
+		var hw := CANAL_HW + 0.25 * sin(rx * 0.27 + 0.5)
+		decor.place_item("reeds", Vector3(rx, -0.12, zc - hw - 0.25), rx * 0.7, 1.0)
+		decor.place_item("reeds", Vector3(rx + 1.5, -0.12, zc + hw + 0.25), rx * 0.5, 0.95)
+	for sx in [-16.0, -11.0, -5.0, 5.0, 11.0, 16.0]:
+		var zc2 := _canal_z(sx)
+		var hw2 := CANAL_HW + 0.25 * sin(sx * 0.27 + 0.5)
+		decor.place_item("rock_a" if int(absf(sx)) % 2 == 0 else "rock_b", Vector3(sx, -0.04, zc2 - hw2 - 0.45), sx, 0.7)
+		decor.place_item("rock_b" if int(absf(sx)) % 2 == 0 else "rock_a", Vector3(sx + 1.2, -0.04, zc2 + hw2 + 0.45), sx, 0.65)
+	for lx in [-13.0, -8.0, -4.0, 4.5, 9.0, 13.5]:
+		decor.add_lotus(Vector3(lx, 0, _canal_z(lx) + 0.4 * sin(lx * 1.3)), 0.26 + 0.1 * absf(sin(lx)))
+	decor.build_grass(260, Color(1, 1, 1))
+	decor.scatter_nature({"flower_bush": 22, "rock_a": 12, "rock_b": 12, "palm": 4, "banana": 4})
 	var field_rects := [
 		Rect2(-39, -30, 14, 18), Rect2(25, -30, 14, 18), Rect2(-39, 14, 14, 16),
 		Rect2(25, 14, 14, 16), Rect2(-12, -31, 24, 7), Rect2(-12, 26, 24, 6),
 	]
 	decor.build_fields(field_rects, [Color(0.82, 0.68, 0.32), Color(0.42, 0.62, 0.3), Color(0.5, 0.68, 0.34)])
-	decor.build_edge_trees(field_rects, 26)
-	decor.add_fence(Vector3(-22, 0, -20), Vector3(22, 0, -20), WOOD)
-	decor.add_fence(Vector3(-22, 0, 22), Vector3(22, 0, 22), WOOD)
-	decor.add_fence(Vector3(-22, 0, -20), Vector3(-22, 0, -8.4), WOOD)
-	decor.add_fence(Vector3(-22, 0, -4.6), Vector3(-22, 0, 22), WOOD)
-	decor.add_fence(Vector3(22, 0, -20), Vector3(22, 0, -8.4), WOOD)
-	decor.add_fence(Vector3(22, 0, -4.6), Vector3(22, 0, 22), WOOD)
+	decor.build_edge_trees(field_rects, 24)
+	decor.build_hills([Vector3(-34, 0, -26), Vector3(-20, 0, -30), Vector3(0, 0, -32), Vector3(20, 0, -30),
+			Vector3(34, 0, -26), Vector3(-36, 0, 0), Vector3(36, 0, 0), Vector3(-34, 0, 26),
+			Vector3(34, 0, 26), Vector3(0, 0, 31), Vector3(-18, 0, 30), Vector3(18, 0, 30)])
 	decor.add_dust(Vector3(0, 2.6, 0), Vector3(20, 2.5, 16), 70)
 	decor.add_dust(Vector3(0, 0.7, 3.0), Vector3(8, 0.5, 2.0), 26, Color(1.0, 0.9, 0.7, 0.35))
 	decor.add_smoke(Vector3(-9.0, 0.9, 3.0), 14)
 	decor.add_birds(5, Rect2(-22, -20, 44, 40), 10.5)
-	decor.add_ripples([Vector3(-12, -0.38, -6.5), Vector3(-6, -0.38, -6.2), Vector3(6, -0.38, -6.7),
-			Vector3(12, -0.38, -6.4), Vector3(-16, -0.38, -6.6), Vector3(16, -0.38, -6.3)])
+	decor.add_ripples([Vector3(-12, -0.16, _canal_z(-12)), Vector3(-6, -0.16, _canal_z(-6) + 0.3),
+			Vector3(6, -0.16, _canal_z(6) - 0.3), Vector3(12, -0.16, _canal_z(12)),
+			Vector3(-16, -0.16, _canal_z(-16)), Vector3(16, -0.16, _canal_z(16))])
+
+func _canal_z(x: float) -> float:
+	return Decor.river_z(x, CANAL_C, CANAL_AMP, CANAL_FREQ)

@@ -7,13 +7,18 @@ const Models = preload("res://scripts/models.gd")
 
 const EARTH_SHADER := """
 shader_type spatial;
-uniform vec3 c1 : source_color = vec3(0.76, 0.62, 0.42);
-uniform vec3 c2 : source_color = vec3(0.68, 0.53, 0.35);
-uniform vec3 c3 : source_color = vec3(0.84, 0.72, 0.5);
-uniform vec3 c4 : source_color = vec3(0.72, 0.5, 0.34);
-varying vec3 wpos;
+uniform vec3 c1 : source_color = vec3(0.56, 0.44, 0.3);
+uniform vec3 c2 : source_color = vec3(0.48, 0.37, 0.25);
+uniform vec3 c3 : source_color = vec3(0.62, 0.5, 0.35);
+uniform vec3 c4 : source_color = vec3(0.52, 0.4, 0.27);
+uniform vec3 green_col : source_color = vec3(0.32, 0.44, 0.22);
+uniform vec3 green_col2 : source_color = vec3(0.4, 0.52, 0.26);
+uniform sampler2D green_mask : filter_linear, repeat_disable;
+uniform vec2 area_pos = vec2(-22.0, -20.0);
+uniform vec2 area_size = vec2(44.0, 42.0);
+varying vec2 lpos;
 void vertex() {
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	lpos = VERTEX.xz;
 }
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -25,12 +30,64 @@ float noise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 void fragment() {
-	float n1 = noise(wpos.xz * 0.18);
-	float n2 = noise(wpos.xz * 0.45 + 7.0);
-	float n3 = noise(wpos.xz * 0.3 + 3.0);
+	float n1 = noise(lpos * 0.18);
+	float n2 = noise(lpos * 0.45 + 7.0);
+	float n3 = noise(lpos * 0.3 + 3.0);
 	vec3 col = mix(c1, c2, smoothstep(0.3, 0.7, n1));
-	col = mix(col, c3, smoothstep(0.45, 0.8, n2) * 0.6);
-	col = mix(col, c4, smoothstep(0.55, 0.9, n3) * 0.5);
+	col = mix(col, c3, smoothstep(0.45, 0.8, n2) * 0.55);
+	col = mix(col, c4, smoothstep(0.55, 0.9, n3) * 0.45);
+	vec2 uv = (lpos - area_pos) / area_size;
+	float g = texture(green_mask, uv).r;
+	vec3 grass = mix(green_col, green_col2, noise(lpos * 0.7 + 2.0));
+	col = mix(col, grass, smoothstep(0.3, 0.72, g));
+	ALBEDO = col;
+	ROUGHNESS = 1.0;
+}
+"""
+
+const PATH_SHADER := """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_disabled;
+uniform vec3 path_color : source_color = vec3(0.74, 0.65, 0.5);
+uniform vec3 edge_color : source_color = vec3(0.6, 0.5, 0.36);
+varying vec2 uv;
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void vertex() {
+	uv = UV;
+}
+void fragment() {
+	float edge = 1.0 - abs(uv.x * 2.0 - 1.0);
+	float wob = noise(vec2(uv.y * 5.0, 3.0)) * 0.35;
+	float a = smoothstep(0.0, 0.42, edge + wob - 0.16);
+	vec3 col = mix(edge_color, path_color, smoothstep(0.08, 0.62, edge));
+	col *= 0.9 + 0.18 * noise(uv * vec2(4.0, 22.0));
+	ALBEDO = col;
+	ALPHA = a;
+	ROUGHNESS = 1.0;
+}
+"""
+
+const BANK_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform vec3 mud : source_color = vec3(0.34, 0.26, 0.18);
+uniform vec3 earth : source_color = vec3(0.64, 0.53, 0.39);
+varying vec2 uv;
+void vertex() {
+	uv = UV;
+}
+void fragment() {
+	float t = clamp(uv.x, 0.0, 1.0);
+	vec3 col = mix(mud, earth, smoothstep(0.0, 0.75, t));
+	col *= 0.92 + 0.12 * sin(uv.y * 40.0);
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
 }
@@ -38,21 +95,25 @@ void fragment() {
 
 const WATER_SHADER := """
 shader_type spatial;
-render_mode unshaded;
-uniform vec3 deep : source_color = vec3(0.16, 0.38, 0.5);
-uniform vec3 light : source_color = vec3(0.3, 0.58, 0.68);
-uniform vec3 shine : source_color = vec3(0.95, 0.98, 0.85);
+render_mode unshaded, cull_disabled;
+uniform vec3 deep : source_color = vec3(0.05, 0.26, 0.3);
+uniform vec3 pale : source_color = vec3(0.25, 0.5, 0.48);
+uniform vec3 shine : source_color = vec3(0.9, 0.98, 0.9);
+varying vec2 uv;
 varying vec3 wpos;
 void vertex() {
+	uv = UV;
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
-	float a = sin(wpos.x * 1.6 + TIME * 1.4 + sin(wpos.z * 2.0) * 1.2);
-	float b = sin(wpos.x * 3.1 - TIME * 0.9 + wpos.z * 2.5);
+	float d = 1.0 - abs(uv.x * 2.0 - 1.0);
+	vec3 col = mix(pale, deep, smoothstep(0.0, 0.75, d));
+	float a = sin(wpos.x * 1.7 + TIME * 1.3 + sin(wpos.z * 2.1) * 1.2);
+	float b = sin(wpos.x * 3.3 - TIME * 0.9 + wpos.z * 2.6);
 	float wave = a * 0.5 + b * 0.5;
-	float spark = smoothstep(0.72, 0.98, wave);
-	vec3 col = mix(deep, light, 0.35 + 0.25 * wave);
-	col = mix(col, shine, spark * 0.75);
+	float spark = smoothstep(0.7, 0.98, wave) * (0.35 + 0.65 * d);
+	col = mix(col, pale * 1.15, 0.18 + 0.12 * wave);
+	col = mix(col, shine, spark * 0.8);
 	ALBEDO = col;
 }
 """
@@ -60,17 +121,19 @@ void fragment() {
 const GRASS_SHADER := """
 shader_type spatial;
 render_mode cull_disabled;
-uniform vec3 tint : source_color = vec3(0.45, 0.58, 0.3);
-uniform float sway = 0.09;
-uniform float mesh_height = 0.45;
+uniform vec3 tint : source_color = vec3(1.0, 1.0, 1.0);
+uniform float sway = 0.1;
+uniform float mesh_height = 0.5;
+varying vec3 vcol;
 void vertex() {
+	vcol = COLOR.rgb;
 	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float h = clamp(VERTEX.y / mesh_height, 0.0, 1.0);
-	VERTEX.x += sin(TIME * 2.2 + origin.x * 1.3 + origin.z * 1.7) * sway * h;
-	VERTEX.z += cos(TIME * 1.8 + origin.x * 0.9 + origin.z * 0.7) * sway * 0.5 * h;
+	VERTEX.x += sin(TIME * 2.0 + origin.x * 1.1 + origin.z * 1.5) * sway * h;
+	VERTEX.z += cos(TIME * 1.7 + origin.x * 0.8 + origin.z * 0.6) * sway * 0.6 * h;
 }
 void fragment() {
-	ALBEDO = tint;
+	ALBEDO = vcol * tint;
 	ROUGHNESS = 1.0;
 }
 """
@@ -80,6 +143,7 @@ var area := Rect2(-20, -18, 40, 38)
 var blocked: Array = []
 var clear: Array = []
 var clear_radius := 1.9
+var foreground: Array = []
 var rng := RandomNumberGenerator.new()
 var sway_nodes: Array = []
 var hens: Array = []
@@ -87,6 +151,11 @@ var birds: Array = []
 var ripples: Array = []
 var boats: Array = []
 var lamps: Array = []
+var occluders: Array = []
+var green_mask: ImageTexture = null
+var mask_img: Image = null
+var green_ratio := 0.0
+var water_y := -0.18
 var t := 0.0
 
 func setup(area_rect: Rect2, blocked_rects: Array, clear_points: Array, dir := "res://models/") -> void:
@@ -96,9 +165,71 @@ func setup(area_rect: Rect2, blocked_rects: Array, clear_points: Array, dir := "
 	model_dir = dir
 	rng.seed = 7
 
-# --- Materials ---
+# --- Materials and masks ---
 
-static func earth_material(c1: Color, c2: Color, c3: Color, c4: Color) -> ShaderMaterial:
+static func _hash1(v: float) -> float:
+	return fposmod(sin(v * 127.1) * 43758.5453, 1.0)
+
+static func _noise2(x: float, y: float) -> float:
+	var ix := floorf(x)
+	var iy := floorf(y)
+	var fx := x - ix
+	var fy := y - iy
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	var a := _hash1(ix * 57.0 + iy * 131.0)
+	var b := _hash1((ix + 1.0) * 57.0 + iy * 131.0)
+	var c := _hash1(ix * 57.0 + (iy + 1.0) * 131.0)
+	var d := _hash1((ix + 1.0) * 57.0 + (iy + 1.0) * 131.0)
+	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy)
+
+func make_green_mask(green_zones: Array, bare_zones: Array, seed := 3) -> void:
+	# green_zones: [[Vector2 pos, radius, weight], ...]; bare_zones: [[Rect2, strength], ...]
+	var n := 96
+	mask_img = Image.create(n, n, false, Image.FORMAT_L8)
+	var raw := PackedFloat32Array()
+	raw.resize(n * n)
+	for iy in n:
+		for ix in n:
+			var p := area.position + Vector2((float(ix) + 0.5) / n * area.size.x, (float(iy) + 0.5) / n * area.size.y)
+			var s := 0.0
+			for g in green_zones:
+				var gp: Vector2 = g[0]
+				var rad: float = g[1]
+				var d := p.distance_to(gp)
+				if d < rad * 2.2:
+					s += float(g[2]) * exp(-(d * d) / (rad * rad * 0.9))
+			s += (_noise2(p.x * 0.22 + seed, p.y * 0.22 + seed * 2.0) - 0.5) * 0.7
+			for b in bare_zones:
+				var r: Rect2 = b[0]
+				if r.has_point(p):
+					s -= float(b[1])
+				elif r.grow(1.2).has_point(p):
+					s -= float(b[1]) * 0.35
+			raw[iy * n + ix] = s
+	var sorted := raw.duplicate()
+	sorted.sort()
+	var thr: float = sorted[int(sorted.size() * 0.55)]
+	var count := 0
+	for iy in n:
+		for ix in n:
+			var v := smoothstep(thr - 0.18, thr + 0.18, raw[iy * n + ix])
+			mask_img.set_pixel(ix, iy, Color(v, v, v, 1.0))
+			if v > 0.5:
+				count += 1
+	green_ratio = float(count) / float(n * n)
+	green_mask = ImageTexture.create_from_image(mask_img)
+
+func _mask_at(x: float, z: float) -> float:
+	if mask_img == null:
+		return 0.0
+	var u := (x - area.position.x) / area.size.x
+	var v := (z - area.position.y) / area.size.y
+	if u < 0.0 or u >= 1.0 or v < 0.0 or v >= 1.0:
+		return 0.0
+	return mask_img.get_pixel(int(u * mask_img.get_width()), int(v * mask_img.get_height())).r
+
+func earth_material(c1: Color, c2: Color, c3: Color, c4: Color, green_col := Color(0.32, 0.44, 0.22)) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = EARTH_SHADER
@@ -107,17 +238,226 @@ static func earth_material(c1: Color, c2: Color, c3: Color, c4: Color) -> Shader
 	m.set_shader_parameter("c2", c2)
 	m.set_shader_parameter("c3", c3)
 	m.set_shader_parameter("c4", c4)
+	m.set_shader_parameter("green_col", green_col)
+	m.set_shader_parameter("green_col2", green_col.lightened(0.12))
+	m.set_shader_parameter("green_mask", green_mask)
+	m.set_shader_parameter("area_pos", area.position)
+	m.set_shader_parameter("area_size", area.size)
 	return m
 
-static func water_material(deep: Color, light: Color, shine: Color) -> ShaderMaterial:
+static func water_material(deep: Color, pale: Color, shine: Color) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = WATER_SHADER
 	m.shader = sh
 	m.set_shader_parameter("deep", deep)
-	m.set_shader_parameter("light", light)
+	m.set_shader_parameter("pale", pale)
 	m.set_shader_parameter("shine", shine)
 	return m
+
+static func path_material(color: Color, edge: Color) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = PATH_SHADER
+	m.shader = sh
+	m.set_shader_parameter("path_color", color)
+	m.set_shader_parameter("edge_color", edge)
+	return m
+
+static func river_z(x: float, center: float, amp: float, freq: float) -> float:
+	return center + amp * sin(x * freq) + amp * 0.45 * sin(x * freq * 2.3 + 1.0)
+
+func add_occluder(node: Node3D, radius: float) -> void:
+	if node != null:
+		occluders.append({"node": node, "radius": radius, "alpha": 0.0})
+
+func add_path(points: Array, width: float, color: Color, seed := 1, footprints := true) -> void:
+	var rngp := RandomNumberGenerator.new()
+	rngp.seed = seed
+	var pts: Array = []
+	for i in points.size() - 1:
+		var p0: Vector2 = points[maxi(0, i - 1)]
+		var p1: Vector2 = points[i]
+		var p2: Vector2 = points[i + 1]
+		var p3: Vector2 = points[mini(points.size() - 1, i + 2)]
+		for k in 8:
+			var tt := float(k) / 8.0
+			var q := 0.5 * ((2.0 * p1) + (-p0 + p2) * tt + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * tt * tt + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * tt * tt * tt)
+			pts.append(q)
+	pts.append(points[points.size() - 1])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var dist := 0.0
+	var centers: Array = []
+	var dirs: Array = []
+	for i in pts.size():
+		var p: Vector2 = pts[i]
+		var prev: Vector2 = pts[maxi(0, i - 1)]
+		var next: Vector2 = pts[mini(pts.size() - 1, i + 1)]
+		var tan := next - prev
+		if tan.length() < 0.001:
+			tan = Vector2(0, 1)
+		tan = tan.normalized()
+		var nrm := Vector2(-tan.y, tan.x)
+		if i > 0:
+			dist += p.distance_to(pts[i - 1])
+		var w := width * (0.86 + 0.28 * _hash1(dist * 0.35 + float(seed)))
+		var l := p + nrm * w * 0.5
+		var r := p - nrm * w * 0.5
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(0.0, dist * 0.5))
+		st.add_vertex(Vector3(l.x, 0.03, l.y))
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(1.0, dist * 0.5))
+		st.add_vertex(Vector3(r.x, 0.03, r.y))
+		centers.append(p)
+		dirs.append(tan)
+	for i in pts.size() - 1:
+		var a := i * 2
+		for idx in [a, a + 1, a + 2, a + 1, a + 3, a + 2]:
+			st.add_index(idx)
+	var mi := MeshInstance3D.new()
+	mi.name = "Path"
+	mi.mesh = st.commit()
+	mi.material_override = path_material(color, color.darkened(0.22))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	if footprints:
+		var next_d := 0.4
+		var d := 0.0
+		var side := 1.0
+		var fmat := StandardMaterial3D.new()
+		fmat.albedo_color = Color(0.3, 0.22, 0.15, 0.5)
+		fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fmat.roughness = 1.0
+		for i in range(1, centers.size()):
+			d += centers[i].distance_to(centers[i - 1])
+			if d >= next_d:
+				next_d += 0.85
+				var p: Vector2 = centers[i]
+				var tan: Vector2 = dirs[i]
+				var nrm := Vector2(-tan.y, tan.x)
+				var fp := p + nrm * side * 0.2
+				side = -side
+				var foot := MeshInstance3D.new()
+				var fm := BoxMesh.new()
+				fm.size = Vector3(0.11, 0.01, 0.26)
+				fm.material = fmat
+				foot.mesh = fm
+				foot.position = Vector3(fp.x, 0.045, fp.y)
+				foot.rotation.y = atan2(tan.x, tan.y)
+				foot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(foot)
+	var next_e := 0.8
+	var ed := 0.0
+	for i in range(1, centers.size()):
+		ed += centers[i].distance_to(centers[i - 1])
+		if ed >= next_e:
+			next_e += 1.7
+			var p: Vector2 = centers[i]
+			var tan: Vector2 = dirs[i]
+			var nrm := Vector2(-tan.y, tan.x)
+			var sgn := 1.0 if rngp.randf() < 0.5 else -1.0
+			var sp := p + nrm * sgn * (width * 0.5 + rngp.randf_range(0.05, 0.25))
+			var rock := make_item("rock_b" if rngp.randf() < 0.5 else "rock_a")
+			if rock != null:
+				rock.name = "PathStone"
+				add_child(rock)
+				rock.position = Vector3(sp.x, 0.0, sp.y)
+				rock.rotation.y = rngp.randf_range(0.0, TAU)
+				rock.scale = Vector3.ONE * rngp.randf_range(0.35, 0.6)
+
+func add_river(center: float, amp: float, freq: float, half_w: float, deep: Color, pale: Color, shine: Color, bank_outer := 0.9) -> MeshInstance3D:
+	var x0 := -40.0
+	var x1 := 40.0
+	var steps := 80
+	var wst := SurfaceTool.new()
+	wst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bst := SurfaceTool.new()
+	bst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var z_out_n := center - half_w - bank_outer - 0.3
+	var z_out_s := center + half_w + bank_outer + 0.3
+	var prev := {}
+	for i in steps + 1:
+		var x := lerpf(x0, x1, float(i) / float(steps))
+		var zc := river_z(x, center, amp, freq)
+		var hw := half_w + 0.25 * sin(x * 0.27 + 0.5)
+		if i > 0:
+			var u0 := float(i - 1) / float(steps)
+			var u1 := float(i) / float(steps)
+			var wv := [
+				[Vector3(prev.x, water_y, prev.zc - prev.hw), Vector2(0, u0)],
+				[Vector3(prev.x, water_y, prev.zc + prev.hw), Vector2(1, u0)],
+				[Vector3(x, water_y, zc - hw), Vector2(0, u1)],
+				[Vector3(x, water_y, zc + hw), Vector2(1, u1)],
+			]
+			for idx in [0, 1, 2, 1, 3, 2]:
+				wst.set_normal(Vector3.UP)
+				wst.set_uv(wv[idx][1])
+				wst.add_vertex(wv[idx][0])
+			var n_out_prev := Vector3(prev.x, 0.006, z_out_n)
+			var n_in_prev := Vector3(prev.x, water_y, prev.zc - prev.hw)
+			var n_out := Vector3(x, 0.006, z_out_n)
+			var n_in := Vector3(x, water_y, zc - hw)
+			var nq := [[n_out_prev, Vector2(1, u0)], [n_in_prev, Vector2(0, u0)], [n_out, Vector2(1, u1)], [n_in_prev, Vector2(0, u0)], [n_in, Vector2(0, u1)], [n_out, Vector2(1, u1)]]
+			for q in nq:
+				bst.set_normal(Vector3.UP)
+				bst.set_uv(q[1])
+				bst.add_vertex(q[0])
+			var s_in_prev := Vector3(prev.x, water_y, prev.zc + prev.hw)
+			var s_out_prev := Vector3(prev.x, 0.006, z_out_s)
+			var s_in := Vector3(x, water_y, zc + hw)
+			var s_out := Vector3(x, 0.006, z_out_s)
+			var sq := [[s_in_prev, Vector2(0, u0)], [s_out_prev, Vector2(1, u0)], [s_in, Vector2(0, u1)], [s_out_prev, Vector2(1, u0)], [s_out, Vector2(1, u1)], [s_in, Vector2(0, u1)]]
+			for q in sq:
+				bst.set_normal(Vector3.UP)
+				bst.set_uv(q[1])
+				bst.add_vertex(q[0])
+		prev = {"x": x, "zc": zc, "hw": hw}
+	var water := MeshInstance3D.new()
+	water.name = "River"
+	water.mesh = wst.commit()
+	water.material_override = water_material(deep, pale, shine)
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(water)
+	var banks := MeshInstance3D.new()
+	banks.name = "RiverBanks"
+	banks.mesh = bst.commit()
+	var bmat := ShaderMaterial.new()
+	var bsh := Shader.new()
+	bsh.code = BANK_SHADER
+	bmat.shader = bsh
+	banks.material_override = bmat
+	add_child(banks)
+	return water
+
+func add_lotus(pos: Vector3, radius := 0.32) -> void:
+	var leaf := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius
+	cm.bottom_radius = radius
+	cm.height = 0.02
+	cm.radial_segments = 10
+	cm.material = mat(Color(0.24, 0.46, 0.28))
+	leaf.mesh = cm
+	leaf.position = Vector3(pos.x, water_y + 0.02, pos.z)
+	leaf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(leaf)
+	if _hash1(pos.x * 3.1 + pos.z) > 0.55:
+		var fl := sph_mesh(0.07, 0.12, Color(0.95, 0.62, 0.68))
+		fl.position = Vector3(pos.x + 0.05, water_y + 0.08, pos.z + 0.04)
+		add_child(fl)
+
+func build_hills(positions: Array, color := Color(0.36, 0.46, 0.3)) -> void:
+	for i in positions.size():
+		var p: Vector3 = positions[i]
+		var r := 5.0 + _hash1(float(i) * 3.7) * 4.0
+		var h := 2.2 + _hash1(float(i) * 5.1) * 2.2
+		var hill := sph_mesh(r, h * 2.0, color.lerp(Color(0.5, 0.42, 0.3), _hash1(float(i) * 7.3) * 0.5))
+		hill.name = "Hill"
+		hill.position = Vector3(p.x, -h * 0.25, p.z)
+		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(hill)
 
 static func mat(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -168,55 +508,62 @@ func is_free(x: float, z: float, radius := 0.0) -> bool:
 			return false
 	return true
 
-# --- Grass MultiMesh ---
+func is_free_tall(x: float, z: float, radius := 0.0) -> bool:
+	if not is_free(x, z, radius):
+		return false
+	for r in foreground:
+		if (r as Rect2).grow(radius).has_point(Vector2(x, z)):
+			return false
+	return true
+
+# --- Grass MultiMesh: dense clusters of thin blades ---
 
 func _grass_mesh() -> Array:
-	# Returns [mesh, height, tint].
-	var m := Models.load_model("grass_clump", model_dir)
-	if m != null:
-		var mi := m.find_child("*", true, false) as MeshInstance3D
-		if mi == null and m is MeshInstance3D:
-			mi = m as MeshInstance3D
-		if mi != null and mi.mesh != null:
-			var h := mi.get_aabb().size.y
-			var mesh := mi.mesh
-			m.free()
-			return [mesh, maxf(h, 0.1), Color(0.5, 0.64, 0.32)]
-		m.free()
-	# Fallback: three crossed blades.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in 3:
-		var ang := float(k) * PI / 3.0
-		var right := Vector3(cos(ang), 0, sin(ang)) * 0.11
-		var pts := [Vector3(-right.x, 0, -right.z), Vector3(right.x, 0, right.z), Vector3(right.x * 0.6, 0.45, right.z * 0.6), Vector3(-right.x * 0.6, 0.45, -right.z * 0.6)]
-		var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-		for i in [0, 1, 2, 0, 2, 3]:
-			st.set_normal(Vector3(0, 1, 0))
-			st.set_uv(uvs[i])
-			st.add_vertex(pts[i])
-	var mesh := st.commit()
-	return [mesh, 0.45, Color(0.45, 0.58, 0.3)]
+	var rngg := RandomNumberGenerator.new()
+	rngg.seed = 21
+	for b in 48:
+		var ang := rngg.randf_range(0.0, TAU)
+		var rad := sqrt(rngg.randf()) * 0.36
+		var base := Vector3(cos(ang) * rad, 0.0, sin(ang) * rad)
+		var face := rngg.randf_range(0.0, PI)
+		var right := Vector3(cos(face), 0, sin(face)) * rngg.randf_range(0.018, 0.032)
+		var h := rngg.randf_range(0.26, 0.62)
+		var lean := Vector3(rngg.randf_range(-0.12, 0.12), 0, rngg.randf_range(-0.12, 0.12))
+		var c0 := Color(0.3, 0.42, 0.2).lerp(Color(0.42, 0.54, 0.26), rngg.randf())
+		var c1 := c0.lightened(0.22)
+		var p0 := base - right
+		var p1 := base + right
+		var p2 := base + right * 0.75 + Vector3(0, h * 0.55, 0) + lean * 0.5
+		var p3 := base - right * 0.75 + Vector3(0, h * 0.55, 0) + lean * 0.5
+		var p4 := base + right * 0.35 + Vector3(0, h, 0) + lean
+		var p5 := base - right * 0.35 + Vector3(0, h, 0) + lean
+		for tri in [[p0, p1, p2, c0, c0, c1], [p0, p2, p3, c0, c1, c1], [p3, p2, p4, c1, c1, c1], [p3, p4, p5, c1, c1, c1]]:
+			for k in 3:
+				st.set_normal(Vector3(0, 1, 0))
+				st.set_color(tri[3 + k])
+				st.add_vertex(tri[k])
+	return [st.commit(), 0.62, Color(1, 1, 1)]
 
-func build_grass(count := 520, tint := Color(0.45, 0.58, 0.3)) -> void:
+func build_grass(count := 260, tint := Color(1, 1, 1)) -> void:
 	var gm := _grass_mesh()
 	var mesh: Mesh = gm[0]
 	var height: float = gm[1]
-	var base_tint: Color = gm[2]
-	var spacing := sqrt(maxf(1.0, area.get_area() / float(count)))
 	var xforms: Array = []
-	var x := area.position.x + spacing * 0.5
-	while x < area.end.x:
-		var z := area.position.y + spacing * 0.5
-		while z < area.end.y:
-			var px := x + rng.randf_range(-0.45, 0.45) * spacing
-			var pz := z + rng.randf_range(-0.45, 0.45) * spacing
-			if is_free(px, pz, 0.05) and rng.randf() < 0.88:
-				var s := rng.randf_range(0.85, 1.45)
-				var b := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s))
-				xforms.append(Transform3D(b, Vector3(px, 0.0, pz)))
-			z += spacing
-		x += spacing
+	var guard := 0
+	while xforms.size() < count and guard < count * 30:
+		guard += 1
+		var x := rng.randf_range(area.position.x, area.end.x)
+		var z := rng.randf_range(area.position.y, area.end.y)
+		if not is_free(x, z, 0.15):
+			continue
+		var m := _mask_at(x, z)
+		if m < 0.32 and rng.randf() > 0.12:
+			continue
+		var s := rng.randf_range(0.8, 1.35)
+		var b := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s))
+		xforms.append(Transform3D(b, Vector3(x, 0.0, z)))
 	if xforms.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -232,7 +579,7 @@ func build_grass(count := 520, tint := Color(0.45, 0.58, 0.3)) -> void:
 	var sh := Shader.new()
 	sh.code = GRASS_SHADER
 	sm.shader = sh
-	sm.set_shader_parameter("tint", tint if tint != Color(0.45, 0.58, 0.3) else base_tint)
+	sm.set_shader_parameter("tint", tint)
 	sm.set_shader_parameter("mesh_height", height)
 	mmi.material_override = sm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -259,6 +606,8 @@ func place_item(item_name: String, pos: Vector3, rot_y := 0.0, scale := 1.0) -> 
 	if item_name in ["palm", "banana", "flower_bush", "tree"]:
 		var amp := 0.012 if item_name in ["palm", "banana"] else 0.025
 		sway_nodes.append({"node": node, "amp": amp, "speed": rng.randf_range(0.9, 1.6), "phase": rng.randf_range(0.0, TAU), "base": node.rotation})
+		if item_name in ["palm", "banana", "tree"]:
+			add_occluder(node, 1.6)
 	elif item_name == "hen":
 		hens.append({"node": node, "head": node.get_node_or_null("Head"), "phase": rng.randf_range(0.0, TAU), "base_y": pos.y})
 	elif item_name == "small_boat":
@@ -514,14 +863,20 @@ func scatter_nature(counts := {}) -> void:
 		plan[k] = counts[k]
 	for item_name in plan:
 		var want: int = int(plan[item_name])
-		var radius := 0.5 if item_name in ["flower_bush", "rock_a", "rock_b"] else 1.3
+		var tall: bool = item_name in ["palm", "banana"]
+		var radius := 0.5 if not tall else 1.3
 		var placed := 0
 		var guard := 0
-		while placed < want and guard < want * 40:
+		while placed < want and guard < want * 60:
 			guard += 1
 			var x := rng.randf_range(area.position.x, area.end.x)
 			var z := rng.randf_range(area.position.y, area.end.y)
-			if not is_free(x, z, radius):
+			if tall:
+				if not is_free_tall(x, z, radius):
+					continue
+			elif not is_free(x, z, radius):
+				continue
+			if item_name == "flower_bush" and _mask_at(x, z) < 0.3:
 				continue
 			place_item(item_name, Vector3(x, 0.0, z), rng.randf_range(0.0, TAU), rng.randf_range(0.85, 1.2))
 			placed += 1
@@ -739,3 +1094,19 @@ func _process(delta: float) -> void:
 		var s := 0.5 + f * 2.2
 		rn.scale = Vector3(s, 1.0, s)
 		(rp.mat as StandardMaterial3D).albedo_color.a = (1.0 - f) * 0.45
+	# Fade trees and roofs that cover the hero.
+	var hero := get_tree().get_first_node_in_group("hero") as Node3D
+	var hpos := Vector3.ZERO
+	var hvis := hero != null and hero.visible
+	if hvis:
+		hpos = to_local(hero.global_position)
+	for oc in occluders:
+		var on: Node3D = oc.node
+		if on == null:
+			continue
+		var p := to_local(on.global_position)
+		var cover := hvis and p.z > hpos.z + 0.4 and p.z - hpos.z < 7.5 and absf(p.x - hpos.x) < float(oc.radius)
+		var want := 0.35 if cover else 0.0
+		oc.alpha = lerpf(float(oc.alpha), want, minf(1.0, delta * 7.0))
+		for child in on.find_children("*", "MeshInstance3D", true, false):
+			(child as MeshInstance3D).transparency = oc.alpha
