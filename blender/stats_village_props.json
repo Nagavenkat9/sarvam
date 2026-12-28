@@ -1,0 +1,83 @@
+{
+  "bridge_fixed": {
+    "tris": 5672,
+    "limit": 15000,
+    "blender_min": [
+      -1.22,
+      -1.503,
+      -0.55
+    ],
+    "blender_max": [
+      1.22,
+      1.503,
+      1.172
+    ],
+    "godot_min": [
+      -1.22,
+      -0.55,
+      -1.503
+    ],
+    "godot_max": [
+      1.22,
+      1.172,
+      1.503
+    ],
+    "objects": [
+      "bridge_fixed"
+    ]
+  },
+  "bridge_broken": {
+    "tris": 5154,
+    "limit": 15000,
+    "blender_min": [
+      -1.22,
+      -1.503,
+      -0.771
+    ],
+    "blender_max": [
+      1.258,
+      1.503,
+      1.172
+    ],
+    "godot_min": [
+      -1.22,
+      -0.771,
+      -1.503
+    ],
+    "godot_max": [
+      1.258,
+      1.172,
+      1.503
+    ],
+    "objects": [
+      "bridge_broken"
+    ]
+  },
+  "stepwell": {
+    "tris": 6174,
+    "limit": 15000,
+    "blender_min": [
+      -2.205,
+      -2.039,
+      0.0
+    ],
+    "blender_max": [
+      2.205,
+      2.005,
+      0.9
+    ],
+    "godot_min": [
+      -2.205,
+      0.0,
+      -2.005
+    ],
+    "godot_max": [
+      2.205,
+      0.9,
+      2.039
+    ],
+    "objects": [
+      "stepwell"
+    ]
+  }
+}
