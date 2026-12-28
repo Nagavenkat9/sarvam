@@ -367,9 +367,12 @@ func TestFakeErrorsAndLimits(t *testing.T) {
 		checkErr(t, code, out, 404, "no_run")
 	}
 
-	// Only Level 2 is ready.
-	code, out = post(t, h, "/start", map[string]any{"level": 3, "lang": "en"})
+	// A level that does not exist gets a clear error.
+	code, out = post(t, h, "/start", map[string]any{"level": 9, "lang": "en"})
 	checkErr(t, code, out, 400, "bad_request")
+	if !strings.Contains(str(t, out, "say"), "Level 9") {
+		t.Fatalf("unknown level say = %q, want it to name Level 9", out["say"])
+	}
 
 	runID := startRun(t, h, "en")
 

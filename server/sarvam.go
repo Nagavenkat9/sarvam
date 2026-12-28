@@ -162,21 +162,24 @@ type chatMsg struct {
 	Content string `json:"content"`
 }
 
-var turnSchema = map[string]any{
-	"type": "object",
-	"properties": map[string]any{
-		"reply": map[string]any{"type": "string"},
-		"move":  map[string]any{"type": "string", "enum": moves},
-		"offer": map[string]any{"type": "string", "enum": offers},
-		"mood":  map[string]any{"type": "string", "enum": moods},
-	},
-	"required":             []string{"reply", "move", "offer", "mood"},
-	"additionalProperties": false,
+// turnSchema builds the JSON schema from the level's own moves and offers.
+func turnSchema(lvl *Level) map[string]any {
+	return map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"reply": map[string]any{"type": "string"},
+			"move":  map[string]any{"type": "string", "enum": lvl.moveNames()},
+			"offer": map[string]any{"type": "string", "enum": lvl.offerNames()},
+			"mood":  map[string]any{"type": "string", "enum": moods},
+		},
+		"required":             []string{"reply", "move", "offer", "mood"},
+		"additionalProperties": false,
+	}
 }
 
 // think asks Sarvam 105B for a reply and a label. It retries once on a
 // failed call or bad JSON, then gives up so the caller can send a safe line.
-func (s *Sarvam) think(ctx context.Context, sys string, history []Msg, user string) (Turn, error) {
+func (s *Sarvam) think(ctx context.Context, sys string, history []Msg, user string, lvl *Level) (Turn, error) {
 	msgs := []chatMsg{{Role: "system", Content: sys}}
 	if len(history) > 6 {
 		history = history[len(history)-6:]
@@ -192,12 +195,12 @@ func (s *Sarvam) think(ctx context.Context, sys string, history []Msg, user stri
 
 	var lastErr error
 	for attempt := 0; attempt < 2; attempt++ {
-		turn, err := s.thinkOnce(ctx, msgs, s.strict.Load())
+		turn, err := s.thinkOnce(ctx, msgs, s.strict.Load(), lvl)
 		if errors.Is(err, errStrictRejected) {
 			s.strict.Store(false)
-			turn, err = s.thinkOnce(ctx, msgs, false)
+			turn, err = s.thinkOnce(ctx, msgs, false, lvl)
 		}
-		if err == nil && validTurn(turn) {
+		if err == nil && validTurn(turn, lvl) {
 			return turn, nil
 		}
 		if err == nil {
@@ -208,10 +211,10 @@ func (s *Sarvam) think(ctx context.Context, sys string, history []Msg, user stri
 	return Turn{}, lastErr
 }
 
-func (s *Sarvam) thinkOnce(ctx context.Context, msgs []chatMsg, strict bool) (Turn, error) {
+func (s *Sarvam) thinkOnce(ctx context.Context, msgs []chatMsg, strict bool, lvl *Level) (Turn, error) {
 	schema := map[string]any{
 		"name":   "turn",
-		"schema": turnSchema,
+		"schema": turnSchema(lvl),
 	}
 	if strict {
 		schema["strict"] = true
@@ -361,12 +364,13 @@ type Voices struct {
 	mu    sync.Mutex
 	items map[string]*Voice
 	cache map[string][]byte
+	busy  map[string]*Voice // lines being made right now
 	seq   int
 	now   func() time.Time
 }
 
 func newVoices(now func() time.Time) *Voices {
-	return &Voices{items: map[string]*Voice{}, cache: map[string][]byte{}, now: now}
+	return &Voices{items: map[string]*Voice{}, cache: map[string][]byte{}, busy: map[string]*Voice{}, now: now}
 }
 
 // start returns a voice id at once and makes the audio in the background.
@@ -387,8 +391,15 @@ func (v *Voices) start(text, lang, speaker string, fake bool, sv *Sarvam) string
 		v.mu.Unlock()
 		return id
 	}
+	if item := v.busy[key]; item != nil {
+		// The same line is already being made, so share it and pay once.
+		v.items[id] = item
+		v.mu.Unlock()
+		return id
+	}
 	item := &Voice{ready: make(chan struct{}), at: v.now()}
 	v.items[id] = item
+	v.busy[key] = item
 	v.mu.Unlock()
 
 	go func() {
@@ -402,6 +413,7 @@ func (v *Voices) start(text, lang, speaker string, fake bool, sv *Sarvam) string
 			wav, err = sv.speak(ctx, text, lang, speaker)
 		}
 		v.mu.Lock()
+		delete(v.busy, key)
 		if err != nil {
 			item.err = err
 		} else {

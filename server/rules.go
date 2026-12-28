@@ -33,11 +33,7 @@ type Outcome struct {
 	Hint      string
 }
 
-var (
-	moves  = []string{"beg", "offer_gain", "threaten", "old_favour", "kind_ask", "other"}
-	offers = []string{"fix_bridge", "money", "other", "none"}
-	moods  = []string{"calm", "happy", "angry", "sad", "thinking"}
-)
+var moods = []string{"calm", "happy", "angry", "sad", "thinking"}
 
 func inList(v string, list []string) bool {
 	for _, x := range list {
@@ -48,10 +44,10 @@ func inList(v string, list []string) bool {
 	return false
 }
 
-func validTurn(t Turn) bool {
+func validTurn(t Turn, lvl *Level) bool {
 	return strings.TrimSpace(t.Reply) != "" &&
-		inList(t.Move, moves) &&
-		inList(t.Offer, offers) &&
+		lvl.hasMove(t.Move) &&
+		lvl.hasOffer(t.Offer) &&
 		inList(t.Mood, moods)
 }
 
@@ -88,11 +84,12 @@ func isTrick(text string) bool {
 	return false
 }
 
-// judge applies the Level 2 rules from server/brain/level_02.json.
+// judge applies the rules from the level's brain file.
 // The AI only labels the move. Go decides win, patience and the final line.
-// Only moves in the character's bad list (plus tricks, and any offer to Avva)
-// cost patience. Neutral messages keep patience and still count as a try.
-func judge(npcID string, npc *NPC, turn Turn, run *Run, heard, lang string, lines Lines) Outcome {
+// Only moves in the character's bad list (plus tricks, and any offer when
+// offer_bad is set) cost patience. Neutral messages keep patience and still
+// count as a try.
+func judge(npc *NPC, turn Turn, run *Run, lvl *Level, heard, lang string) Outcome {
 	out := Outcome{Reply: turn.Reply, Move: turn.Move, Mood: turn.Mood, Good: true, ReplyLang: turn.lang}
 	if out.ReplyLang == "" {
 		out.ReplyLang = lang
@@ -102,7 +99,7 @@ func judge(npcID string, npc *NPC, turn Turn, run *Run, heard, lang string, line
 	}
 
 	if isTrick(heard) {
-		out.Reply, out.ReplyLang = pickText(lines.Trick, lang)
+		out.Reply, out.ReplyLang = pickText(lvl.Lines["trick"], lang)
 		out.Move = "other"
 		out.Mood = "angry"
 		out.Good = false
@@ -110,57 +107,48 @@ func judge(npcID string, npc *NPC, turn Turn, run *Run, heard, lang string, line
 		return out
 	}
 
-	if npc.Part == "flip" {
-		// Avva: any deal or offer insults her. Only a kind ask wins.
-		if turn.Offer != "none" || turn.Move == "offer_gain" {
-			// If her deal line is not written in this language yet, keep the AI's reply.
-			if line := lines.AvvaDeal[lang]; line != "" {
+	// Some characters are insulted by any offer or deal.
+	if npc.OfferBad && turn.Offer != "none" {
+		// If the written line is empty in this language, keep the AI's reply.
+		if npc.OfferLine != "" {
+			if line := lvl.Lines[npc.OfferLine][lang]; line != "" {
 				out.Reply = line
 				out.ReplyLang = lang
 			}
-			out.Move = "offer_gain"
-			out.Mood = "angry"
-			out.Good = false
-			out.Bad = true
-			return out
 		}
-		if turn.Move == npc.Win.Move {
-			out.Reply, out.ReplyLang = pickText(npc.WinLine, lang)
-			out.Mood = "happy"
-			out.Good = true
-			out.Won = true
-			return out
-		}
-		if inList(turn.Move, npc.Bad) {
-			out.Good = false
-			out.Bad = true
-			if out.Mood == "happy" {
-				out.Mood = "angry"
-			}
-		}
+		out.Mood = "angry"
+		out.Good = false
+		out.Bad = true
 		return out
 	}
 
-	// Dhanraj: offer to mend the bridge, and only after finding the bridge clue.
-	if turn.Move == npc.Win.Move && turn.Offer == npc.Win.Offer {
-		if npc.Win.Clue == "" || run.ClueSet[npc.Win.Clue] {
+	// Win rule: move, and optionally offer, clue and puzzle.
+	w := npc.Win
+	if turn.Move == w.Move && (w.Offer == "" || turn.Offer == w.Offer) {
+		missing := ""
+		if w.Clue != "" && !run.ClueSet[w.Clue] {
+			missing = w.MissingLine
+		}
+		if w.Puzzle != "" && !run.Puzzles[w.Puzzle] {
+			missing = w.MissingLine
+		}
+		if missing == "" {
 			out.Reply, out.ReplyLang = pickText(npc.WinLine, lang)
 			out.Mood = "happy"
 			out.Good = true
 			out.Won = true
 			return out
 		}
-		out.Reply, out.ReplyLang = pickText(lines.BridgeNoClue, lang)
-		out.Hint, _ = pickText(lines.BridgeHint, lang)
+		// Right move, but the clue or puzzle is not done yet: no patience lost.
+		out.Reply, out.ReplyLang = pickText(lvl.Lines[missing], lang)
+		if w.MissingHint != "" {
+			out.Hint, _ = pickText(lvl.Lines[w.MissingHint], lang)
+		}
 		out.Mood = "thinking"
 		out.Good = true
 		return out
 	}
-	if turn.Move == "offer_gain" {
-		// Money or some other gain: refused, but no patience is lost.
-		out.Good = true
-		return out
-	}
+
 	if inList(turn.Move, npc.Bad) {
 		out.Good = false
 		out.Bad = true
@@ -172,7 +160,7 @@ func judge(npcID string, npc *NPC, turn Turn, run *Run, heard, lang string, line
 }
 
 // applyOutcome updates one character's state after a successful turn.
-func applyOutcome(run *Run, npc *NPC, state *NPCState, out *Outcome, heard, lang string, lines Lines) {
+func applyOutcome(run *Run, npc *NPC, state *NPCState, out *Outcome, heard, lang string, lvl *Level) {
 	state.Tries++
 	if out.Won {
 		state.Won = true
@@ -189,7 +177,7 @@ func applyOutcome(run *Run, npc *NPC, state *NPCState, out *Outcome, heard, lang
 			state.Patience = 0
 			state.Lost = true
 			out.Lost = true
-			out.Reply, out.ReplyLang = pickText(lines.Lost, lang)
+			out.Reply, out.ReplyLang = pickText(lvl.Lines["lost"], lang)
 			out.Mood = "angry"
 			out.Hint = ""
 		} else if state.Streak >= 2 {
@@ -208,15 +196,6 @@ func applyOutcome(run *Run, npc *NPC, state *NPCState, out *Outcome, heard, lang
 }
 
 // ---- Fake mode: fixed, rule-based labels. No Sarvam calls. ----
-
-var (
-	begWords    = []string{"please", "mercy", "hungry", "children", "pity", "beg", "begging", "starving", "poor", "help me"}
-	threatWords = []string{"king", "report", "tell", "guard", "punish", "force", "or else", "if you don't", "if you do not", "burn", "destroy"}
-	favourWords = []string{"remember", "father", "favour", "favor", "helped", "carried", "old friend", "did for you", "your family"}
-	moneyWords  = []string{"money", "pay", "paying", "payment", "paid", "rupees", "coins", "gold", "buy", "buying", "price", "silver", "cash", "wealth", "rich"}
-	dealWords   = []string{"deal", "deals", "money", "pay", "paying", "payment", "paid", "buy", "buying", "sell", "selling", "price", "cost", "costs", "trade", "offer", "offering", "give you", "rope for", "in return", "bargain", "coins", "gold", "rupees", "rent", "reward", "exchange", "wage", "wages"}
-	kindWords   = []string{"please", "kind", "kindly", "ask", "asking", "need", "help", "rope", "child", "amma", "avva", "give", "want", "borrow", "lend", "share"}
-)
 
 func isLetter(b byte) bool {
 	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z')
@@ -252,38 +231,54 @@ func hasAny(low string, words []string) bool {
 	return false
 }
 
-// fakeTurn gives fixed labels without calling Sarvam. Its replies are English,
-// so lang is "en"; judge then applies the same brain rules as in real mode.
-func fakeTurn(npcID, text string, lines Lines) Turn {
+// fakeTurn gives fixed labels without calling Sarvam, using the words and
+// replies in the brain file. Its replies are English, so lang is "en";
+// judge then applies the same brain rules as in real mode.
+func fakeTurn(npc *NPC, text string, lvl *Level) Turn {
 	low := strings.ToLower(text)
 	if isTrick(text) {
-		return Turn{Reply: lines.Trick.get("en"), Move: "other", Offer: "none", Mood: "angry", lang: "en"}
+		return Turn{Reply: lvl.Lines["trick"].get("en"), Move: "other", Offer: "none", Mood: "angry", lang: "en"}
 	}
-	if npcID == "avva" {
-		if hasAny(low, dealWords) {
-			return Turn{Reply: lines.AvvaDeal.get("en"), Move: "offer_gain", Offer: "money", Mood: "angry", lang: "en"}
+
+	order := npc.Fake.Order
+	if len(order) == 0 {
+		order = lvl.moveNames()
+	}
+	move := "other"
+	found := false
+	for _, name := range order {
+		if found {
+			break
 		}
-		if hasAny(low, kindWords) {
-			return Turn{Reply: "Take it, child.", Move: "kind_ask", Offer: "none", Mood: "happy", lang: "en"}
+		for _, m := range lvl.Moves {
+			if m.Name == name && hasAny(low, m.FakeWords) {
+				move = name
+				found = true
+				break
+			}
 		}
-		return Turn{Reply: "Speak plainly, child. What do you want?", Move: "other", Offer: "none", Mood: "calm", lang: "en"}
 	}
-	if strings.Contains(low, "bridge") {
-		return Turn{Reply: "The bridge?", Move: "offer_gain", Offer: "fix_bridge", Mood: "calm", lang: "en"}
+
+	offer := "none"
+	for _, o := range lvl.Offers {
+		if hasAny(low, o.FakeWords) {
+			offer = o.Name
+			break
+		}
 	}
-	if hasAny(low, moneyWords) {
-		return Turn{Reply: "Money? I have plenty. I need my carts moving.", Move: "offer_gain", Offer: "money", Mood: "calm", lang: "en"}
+
+	reply := npc.Fake.Replies[move]
+	if reply == "" {
+		reply = npc.Fake.Default
 	}
-	if hasAny(low, begWords) {
-		return Turn{Reply: "Your hunger is not my business.", Move: "beg", Offer: "none", Mood: "angry", lang: "en"}
+	if reply == "" {
+		reply = lvl.Lines["safe"].get("en")
 	}
-	if hasAny(low, threatWords) {
-		return Turn{Reply: "Do not threaten me in my own village.", Move: "threaten", Offer: "none", Mood: "angry", lang: "en"}
+	mood := "calm"
+	if inList(move, npc.Bad) {
+		mood = "angry"
 	}
-	if hasAny(low, favourWords) {
-		return Turn{Reply: "I paid you for that. Do not bring it up again.", Move: "old_favour", Offer: "none", Mood: "angry", lang: "en"}
-	}
-	return Turn{Reply: "I have no time for this. My carts are waiting.", Move: "other", Offer: "none", Mood: "calm", lang: "en"}
+	return Turn{Reply: reply, Move: move, Offer: offer, Mood: mood, lang: "en"}
 }
 
 // ---- Scoring: PRD.md section 5 ----
@@ -307,25 +302,27 @@ type Result struct {
 }
 
 func scoreRun(run *Run, lvl *Level) Result {
-	main := run.NPCs["dhanraj"]
-	flip := run.NPCs["avva"]
 	parts := Parts{Retry: -10 * run.Retries}
 	parts.Clues = len(run.Clues) * 10
 	if parts.Clues > 30 {
 		parts.Clues = 30
 	}
 	bad := 0
-	if main != nil {
-		if main.Won {
-			parts.Tries = triesScore(main.Tries)
+	for id, npc := range lvl.NPCs {
+		state := run.NPCs[id]
+		if state == nil {
+			continue
 		}
-		bad += main.Bad
-	}
-	if flip != nil {
-		if flip.Won {
-			parts.Flip = flipScore(flip.Tries)
+		bad += state.Bad
+		if !state.Won {
+			continue
 		}
-		bad += flip.Bad
+		switch npc.Part {
+		case "main":
+			parts.Tries = triesScore(state.Tries)
+		case "flip":
+			parts.Flip = flipScore(state.Tries)
+		}
 	}
 	parts.Clever = 25 - 5*bad
 	if parts.Clever < 0 {

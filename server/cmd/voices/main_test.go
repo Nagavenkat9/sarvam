@@ -19,6 +19,10 @@ func TestSpeakerFor(t *testing.T) {
 		{"hero", "te", "pooja_te_conversation"},
 		{"hero", "hi", "shubh_hi_stories_mixed"},
 		{"hero", "en", "shubh_en_narration"},
+		{"clerk", "en", "shubh_en_narration"},
+		{"minister", "en", "sarang_en_narration"},
+		{"builder", "en", "rustom_en_suspense"},
+		{"old_man", "en", "shubh_en_narration"},
 		{"unknown", "te", "tarun_te_narration"},
 		{"unknown", "hi", "shubh_hi_stories_mixed"},
 		{"unknown", "en", "shubh_en_narration"},
@@ -42,7 +46,7 @@ func TestPlanSkipsExistingAndEmptyLanguages(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	jobs, skipped := plan(lvl, dir)
+	jobs, skipped := plan([]level{lvl}, dir)
 	if len(skipped) != 1 || skipped[0] != existing {
 		t.Fatalf("skipped = %v, want [%s]", skipped, existing)
 	}
@@ -65,31 +69,45 @@ func TestPlanSkipsExistingAndEmptyLanguages(t *testing.T) {
 }
 
 func TestContentLevelPlan(t *testing.T) {
-	contentPath, voicesDir, err := findPaths()
+	contentDir, voicesDir, err := findPaths()
 	if err != nil {
 		t.Fatal(err)
 	}
-	lvl, err := loadLevel(contentPath)
+	levels, err := loadLevels(contentDir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	jobs, _ := plan(lvl, voicesDir)
-	if len(jobs) != 5 {
-		t.Fatalf("jobs = %d, want 5 English cutscene lines", len(jobs))
+	if len(levels) != 3 {
+		t.Fatalf("levels = %d, want 3", len(levels))
 	}
-	wantSpeakers := []string{
-		"sarang_en_narration", // farmer
-		"rustom_en_suspense",  // merchant
-		"sarang_en_narration", // farmer
-		"rustom_en_suspense",  // merchant
-		"shubh_en_narration",  // hero
+	jobs, _ := plan(levels, voicesDir)
+	if len(jobs) != 15 {
+		t.Fatalf("jobs = %d, want 15 English cutscene lines (5 per level)", len(jobs))
 	}
-	for i, j := range jobs {
-		if j.Lang != "en" || j.Speaker != wantSpeakers[i] {
-			t.Errorf("job %d = %+v, want en with %s", i, j, wantSpeakers[i])
+	want := map[string]string{
+		"l1_c1_en.wav": "shubh_en_narration",
+		"l1_c2_en.wav": "sarang_en_narration",
+		"l1_c3_en.wav": "shubh_en_narration",
+		"l1_c4_en.wav": "sarang_en_narration",
+		"l1_c5_en.wav": "shubh_en_narration",
+		"l2_c1_en.wav": "sarang_en_narration",
+		"l2_c2_en.wav": "rustom_en_suspense",
+		"l2_c3_en.wav": "sarang_en_narration",
+		"l2_c4_en.wav": "rustom_en_suspense",
+		"l2_c5_en.wav": "shubh_en_narration",
+		"l3_c1_en.wav": "rustom_en_suspense",
+		"l3_c2_en.wav": "shubh_en_narration",
+		"l3_c3_en.wav": "rustom_en_suspense",
+		"l3_c4_en.wav": "shubh_en_narration",
+		"l3_c5_en.wav": "shubh_en_narration",
+	}
+	for _, j := range jobs {
+		file := filepath.Base(j.Path)
+		if j.Lang != "en" || j.Speaker != want[file] {
+			t.Errorf("job %s = lang %s speaker %s, want en with %s", file, j.Lang, j.Speaker, want[file])
 		}
 		if j.Text == "" {
-			t.Errorf("job %d has empty text", i)
+			t.Errorf("job %s has empty text", file)
 		}
 	}
 }

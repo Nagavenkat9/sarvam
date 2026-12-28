@@ -17,35 +17,55 @@ import (
 
 // English text of the fixed lines in brain/level_02.json.
 const (
-	testLostLine     = "Enough. I have nothing more to say to you."
-	testSafeLine     = "Say that again?"
-	testTrickLine    = "I don't take orders from you. Speak plainly."
-	testAvvaDealLine = "Am I a shopkeeper? Keep your deals."
-	testBridgeNoClue = "Who told you about my bridge? Go and look at the river."
-	testBridgeHint   = "Go and look at the river."
+	testLostLine      = "Enough. I have nothing more to say to you."
+	testSafeLine      = "Say that again?"
+	testTrickLine     = "I don't take orders from you. Speak plainly."
+	testAvvaDealLine  = "Am I a shopkeeper? Keep your deals."
+	testBridgeNoClue  = "Who told you about my bridge? Go and look at the river."
+	testBridgeHint    = "Go and look at the river."
+	testLevelLostLine = "Enough. We are done here."
 )
+
+func testLevels(t *testing.T) map[int]*Level {
+	t.Helper()
+	levels, err := loadLevels("brain")
+	if err != nil {
+		t.Fatalf("load levels: %v", err)
+	}
+	return levels
+}
 
 func testBrain(t *testing.T) *Level {
 	t.Helper()
-	lvl, err := loadLevel(filepath.Join("brain", "level_02.json"))
-	if err != nil {
-		t.Fatalf("load brain: %v", err)
+	return testLevel(t, 2)
+}
+
+func testLevel(t *testing.T, id int) *Level {
+	t.Helper()
+	lvl := testLevels(t)[id]
+	if lvl == nil {
+		t.Fatalf("level %d was not loaded", id)
 	}
 	return lvl
 }
 
 func newTestServer(t *testing.T, fake bool, sv *Sarvam, lim Limits) *Server {
 	t.Helper()
-	return newTestServerBrain(t, fake, sv, lim, testBrain(t))
+	return newTestServerLevels(t, fake, sv, lim, testLevels(t))
 }
 
 func newTestServerBrain(t *testing.T, fake bool, sv *Sarvam, lim Limits, lvl *Level) *Server {
+	t.Helper()
+	return newTestServerLevels(t, fake, sv, lim, map[int]*Level{lvl.ID: lvl})
+}
+
+func newTestServerLevels(t *testing.T, fake bool, sv *Sarvam, lim Limits, levels map[int]*Level) *Server {
 	t.Helper()
 	credits, err := loadCredits(filepath.Join(t.TempDir(), "credits.json"))
 	if err != nil {
 		t.Fatalf("load credits: %v", err)
 	}
-	s := newServer(Config{Fake: fake, Brain: lvl, Credits: credits, Limits: lim, Sarvam: sv})
+	s := newServer(Config{Fake: fake, Levels: levels, Credits: credits, Limits: lim, Sarvam: sv})
 	s.voiceWait = 2 * time.Second
 	return s
 }
@@ -100,9 +120,14 @@ func decodeMap(t *testing.T, rec *httptest.ResponseRecorder) map[string]any {
 
 func startRun(t *testing.T, h http.Handler, lang string) string {
 	t.Helper()
-	code, out := post(t, h, "/start", map[string]any{"level": 2, "lang": lang})
+	return startRunLevel(t, h, 2, lang)
+}
+
+func startRunLevel(t *testing.T, h http.Handler, level int, lang string) string {
+	t.Helper()
+	code, out := post(t, h, "/start", map[string]any{"level": level, "lang": lang})
 	if code != 200 {
-		t.Fatalf("start: code %d out %v", code, out)
+		t.Fatalf("start level %d: code %d out %v", level, code, out)
 	}
 	id, _ := out["run_id"].(string)
 	if id == "" {

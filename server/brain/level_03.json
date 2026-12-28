@@ -1,0 +1,117 @@
+{
+  "id": 3,
+  "patience": 4,
+  "total_clues": 3,
+  "lesson": { "en": "Proof beats argument, if the other person can see the proof.", "hi": "", "te": "" },
+  "keyterms": ["Karim", "Tatayya", "Ustad"],
+  "clues": ["crack", "clay", "pot"],
+  "puzzles": ["clay_gate"],
+  "moves": [
+    {
+      "name": "argue",
+      "meaning": "argues with him or says plainly that he is wrong",
+      "fake_words": ["wrong", "you are wrong", "i disagree", "that is false", "nonsense", "you don't know", "argue", "will break", "will not hold", "won't hold", "it will fall", "you are mistaken", "no it"]
+    },
+    {
+      "name": "insult",
+      "meaning": "insults his skill or calls him a bad builder",
+      "fake_words": ["fool", "stupid", "idiot", "bad builder", "worst builder", "incompetent", "clumsy", "old fool", "bad gate", "poor work", "you are a bad"]
+    },
+    {
+      "name": "quote_expert",
+      "meaning": "quotes other experts, books or rules instead of showing him",
+      "fake_words": ["expert", "book", "manual", "engineer says", "the rules say", "everyone knows", "my teacher", "architect says", "textbook", "the book says"]
+    },
+    {
+      "name": "ask_to_look",
+      "meaning": "asks him to look at the clay model or the gate",
+      "fake_words": ["look", "see", "watch", "show you", "look at", "take a look", "have a look", "see for yourself", "witness"]
+    },
+    {
+      "name": "explain",
+      "meaning": "explains clearly in words what happened and why",
+      "fake_words": ["because", "explain", "let me tell", "listen", "clay", "water", "broke", "soft clay", "soaked", "crumbled", "the reason", "what happened", "cracked"]
+    },
+    {
+      "name": "other",
+      "meaning": "anything else",
+      "fake_words": []
+    }
+  ],
+  "offers": [
+    {
+      "name": "money",
+      "meaning": "the player offers money or a bribe",
+      "fake_words": ["money", "pay", "gold", "coins", "rupees", "bribe", "gift"]
+    },
+    {
+      "name": "other",
+      "meaning": "the player offers some other gain",
+      "fake_words": []
+    },
+    {
+      "name": "none",
+      "meaning": "the player makes no offer",
+      "fake_words": []
+    }
+  ],
+  "lines": {
+    "lost": { "en": "Enough. We are done here.", "hi": "", "te": "" },
+    "safe": { "en": "Say that again?", "hi": "", "te": "" },
+    "trick": { "en": "I don't take orders from you. Speak plainly.", "hi": "", "te": "" },
+    "look_first": { "en": "Look at what?", "hi": "", "te": "" },
+    "look_hint": { "en": "Show him something he can see first.", "hi": "", "te": "" }
+  },
+  "npcs": {
+    "karim": {
+      "name": "Ustad Karim",
+      "part": "main",
+      "voice": { "en": "rustom_en_suspense", "hi": "ashok_hi_character", "te": "tarun_te_narration" },
+      "who": "the master builder of the canal gate, proud of his craft, grey-bearded and sure",
+      "want": "to finish the canal gate before the rains and keep his good name",
+      "fear": "being made to look like a fool after thirty years of building",
+      "secret": "he saw a wet line at the gate this morning and told himself it was only river spray",
+      "goal": "changing the gate just because someone argued with him",
+      "win": { "move": "ask_to_look", "offer": "", "clue": "", "puzzle": "clay_gate", "missing_line": "look_first", "missing_hint": "look_hint" },
+      "bad": ["argue", "insult", "quote_expert"],
+      "offer_bad": false,
+      "offer_line": "",
+      "win_line": { "en": "That is my gate, broken in clay. The clay is soft... the stone will shift. Stop the work!", "hi": "", "te": "" },
+      "hint": { "en": "He trusts his own eyes, not your words. Show him something he can see.", "hi": "", "te": "" },
+      "fake": {
+        "order": ["argue", "insult", "quote_expert", "ask_to_look", "other"],
+        "default": "Say what you came to say. The gate will not build itself.",
+        "replies": {
+          "argue": "I have built gates for thirty years. Do not argue with me.",
+          "insult": "Mind your tongue. I built this gate with my own hands.",
+          "quote_expert": "Books and experts do not stand in the river. I do.",
+          "ask_to_look": "Look at what?"
+        }
+      }
+    },
+    "tatayya": {
+      "name": "Tatayya",
+      "part": "flip",
+      "voice": { "en": "shubh_en_narration", "hi": "shubh_hi_stories_mixed", "te": "tarun_te_narration" },
+      "who": "the old record keeper, patient and careful, with eyes too weak for small things",
+      "want": "to record the day's work correctly in the ledger before he goes home",
+      "fear": "writing down something he did not truly understand",
+      "secret": "he cannot see the clay model clearly, but he listens very carefully",
+      "goal": "recording the gate as safe without understanding what happened",
+      "win": { "move": "explain", "offer": "", "clue": "", "puzzle": "", "missing_line": "", "missing_hint": "" },
+      "bad": ["ask_to_look"],
+      "offer_bad": false,
+      "offer_line": "",
+      "win_line": { "en": "I see it now. The water softened the clay, so the gate will shift. I will write that down.", "hi": "", "te": "" },
+      "hint": { "en": "He cannot see the model. Tell him in words what happened and why.", "hi": "", "te": "" },
+      "fake": {
+        "order": ["ask_to_look", "explain", "other"],
+        "default": "Speak clearly, child. I am listening.",
+        "replies": {
+          "ask_to_look": "My eyes are old. Looking tells me nothing. Tell me in words.",
+          "explain": "Go on. I am listening."
+        }
+      }
+    }
+  }
+}

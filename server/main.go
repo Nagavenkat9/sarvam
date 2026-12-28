@@ -15,15 +15,15 @@ import (
 )
 
 const (
-	addr       = ":8080"
-	maxBody    = 6 << 20 // 6 MB, as asked in Person 2.md
-	defaultURL = "https://api.sarvam.ai"
+	defaultAddr = ":8080"
+	maxBody     = 6 << 20 // 6 MB, as asked in Person 2.md
+	defaultURL  = "https://api.sarvam.ai"
 )
 
 // Config holds what the server needs to start.
 type Config struct {
 	Fake    bool
-	Brain   *Level
+	Levels  map[int]*Level
 	Credits *Credits
 	Limits  Limits
 	Sarvam  *Sarvam
@@ -32,7 +32,7 @@ type Config struct {
 // Server keeps every game in memory and answers the HTTP routes.
 type Server struct {
 	fake      bool
-	brain     *Level
+	levels    map[int]*Level
 	sarvam    *Sarvam
 	limits    Limits
 	credits   *Credits
@@ -53,7 +53,7 @@ func newServer(cfg Config) *Server {
 	}
 	return &Server{
 		fake:      cfg.Fake,
-		brain:     cfg.Brain,
+		levels:    cfg.Levels,
 		sarvam:    cfg.Sarvam,
 		limits:    lim,
 		credits:   cfg.Credits,
@@ -132,15 +132,16 @@ func (s *Server) handleStart(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &req) {
 		return
 	}
-	if req.Level != s.brain.ID {
-		writeErr(w, http.StatusBadRequest, "bad_request", "Only Level 2 is ready.")
+	lvl := s.levels[req.Level]
+	if lvl == nil {
+		writeErr(w, http.StatusBadRequest, "bad_request", fmt.Sprintf("Level %d does not exist.", req.Level))
 		return
 	}
 	lang := req.Lang
 	if lang != "te" && lang != "hi" && lang != "en" {
 		lang = "en"
 	}
-	run := newRun(s.brain, lang, s.now())
+	run := newRun(lvl, lang, s.now())
 	s.mu.Lock()
 	s.cleanRunsLocked()
 	for s.runs[run.ID] != nil {
@@ -152,7 +153,7 @@ func (s *Server) handleStart(w http.ResponseWriter, r *http.Request) {
 		RunID    string `json:"run_id"`
 		Level    int    `json:"level"`
 		Patience int    `json:"patience"`
-	}{run.ID, run.Level, s.brain.Patience})
+	}{run.ID, run.Level, lvl.Patience})
 }
 
 func (s *Server) handleClue(w http.ResponseWriter, r *http.Request) {
@@ -173,14 +174,15 @@ func (s *Server) handleClue(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "no_run", noRunSay)
 		return
 	}
+	lvl := s.levels[run.Level]
 	run.Seen = s.now()
-	run.addClue(req.ClueID)
+	run.addClue(lvl, req.ClueID)
 	clues := append([]string{}, run.Clues...)
 	s.mu.Unlock()
 	writeJSON(w, http.StatusOK, struct {
 		Clues []string `json:"clues"`
 		Total int      `json:"total"`
-	}{clues, s.brain.TotalClues})
+	}{clues, lvl.TotalClues})
 }
 
 func (s *Server) handlePuzzle(w http.ResponseWriter, r *http.Request) {
@@ -225,14 +227,15 @@ func (s *Server) handleRetry(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "no_run", noRunSay)
 		return
 	}
+	lvl := s.levels[run.Level]
 	state := run.NPCs[req.NPCID]
-	if s.brain.NPCs[req.NPCID] == nil || state == nil {
+	if lvl.NPCs[req.NPCID] == nil || state == nil {
 		s.mu.Unlock()
 		writeErr(w, http.StatusBadRequest, "bad_request", "Unknown character.")
 		return
 	}
 	run.Seen = s.now()
-	state.Patience = s.brain.Patience
+	state.Patience = lvl.Patience
 	state.Streak = 0
 	state.Lost = false
 	state.History = nil
@@ -260,7 +263,7 @@ func (s *Server) handleFinish(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	run.Seen = s.now()
-	res := scoreRun(run, s.brain)
+	res := scoreRun(run, s.levels[run.Level])
 	s.mu.Unlock()
 	writeJSON(w, http.StatusOK, res)
 }
@@ -296,16 +299,16 @@ func main() {
 		os.Exit(1)
 	}
 
-	brain, err := loadLevel(filepath.Join(dir, "brain", "level_02.json"))
+	levels, err := loadLevels(filepath.Join(dir, "brain"))
 	if err != nil {
-		log.Fatalf("could not load brain/level_02.json: %v", err)
+		log.Fatalf("could not load brain levels: %v", err)
 	}
 	credits, err := loadCredits(filepath.Join(dir, "credits.json"))
 	if err != nil {
 		log.Fatalf("could not load credits.json: %v", err)
 	}
 
-	cfg := Config{Fake: fake, Brain: brain, Credits: credits, Limits: defaultLimits()}
+	cfg := Config{Fake: fake, Levels: levels, Credits: credits, Limits: defaultLimits()}
 	if !fake {
 		base := strings.TrimSpace(os.Getenv("SARVAM_BASE_URL"))
 		if base == "" {
@@ -315,6 +318,7 @@ func main() {
 	}
 	srv := newServer(cfg)
 
+	addr := listenAddr()
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		log.Fatalf("could not listen on %s: %v", addr, err)
@@ -325,6 +329,14 @@ func main() {
 	}
 	log.Printf("WHO BROKE YOU server on http://localhost%s (%s mode)", addr, mode)
 	log.Fatal(http.Serve(ln, srv.routes()))
+}
+
+// listenAddr uses PORT when it is set, otherwise :8080.
+func listenAddr() string {
+	if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {
+		return ":" + port
+	}
+	return defaultAddr
 }
 
 func configError(fake bool, key string) error {

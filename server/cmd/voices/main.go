@@ -1,4 +1,4 @@
-// Command voices makes the cutscene WAV files from content/level_02.json.
+// Command voices makes the cutscene WAV files from content/level_*.json.
 //
 // Without -go it only prints what it would make and the number of characters.
 // With -go it calls Bulbul and spends credits. Existing files are skipped.
@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -35,6 +36,10 @@ var speakers = map[string]map[string]string{
 	"farmer":   {"te": "tarun_te_narration", "hi": "mukul_hi_suspense", "en": "sarang_en_narration"},
 	"merchant": {"te": "tarun_te_narration", "hi": "ashok_hi_character", "en": "rustom_en_suspense"},
 	"hero":     {"te": "pooja_te_conversation", "hi": "shubh_hi_stories_mixed", "en": "shubh_en_narration"},
+	"clerk":    {"te": "tarun_te_narration", "hi": "shubh_hi_stories_mixed", "en": "shubh_en_narration"},
+	"minister": {"te": "tarun_te_narration", "hi": "ashok_hi_character", "en": "sarang_en_narration"},
+	"builder":  {"te": "tarun_te_narration", "hi": "ashok_hi_character", "en": "rustom_en_suspense"},
+	"old_man":  {"te": "tarun_te_narration", "hi": "shubh_hi_stories_mixed", "en": "shubh_en_narration"},
 }
 
 var defaultSpeakers = map[string]string{
@@ -44,6 +49,7 @@ var defaultSpeakers = map[string]string{
 }
 
 type level struct {
+	ID       int            `json:"id"`
 	Cutscene []cutsceneLine `json:"cutscene"`
 }
 
@@ -73,26 +79,28 @@ func speakerFor(who, lang string) string {
 }
 
 // plan lists the files to make and the files that already exist.
-func plan(lvl level, voicesDir string) (jobs []job, skipped []string) {
-	for _, line := range lvl.Cutscene {
-		for _, lang := range langs {
-			text := strings.TrimSpace(line.Text[lang])
-			if text == "" {
-				continue
+func plan(levels []level, voicesDir string) (jobs []job, skipped []string) {
+	for _, lvl := range levels {
+		for _, line := range lvl.Cutscene {
+			for _, lang := range langs {
+				text := strings.TrimSpace(line.Text[lang])
+				if text == "" {
+					continue
+				}
+				j := job{
+					Who:     line.Who,
+					Lang:    lang,
+					Voice:   line.Voice,
+					Text:    text,
+					Speaker: speakerFor(line.Who, lang),
+					Path:    filepath.Join(voicesDir, line.Voice+"_"+lang+".wav"),
+				}
+				if _, err := os.Stat(j.Path); err == nil {
+					skipped = append(skipped, j.Path)
+					continue
+				}
+				jobs = append(jobs, j)
 			}
-			j := job{
-				Who:     line.Who,
-				Lang:    lang,
-				Voice:   line.Voice,
-				Text:    text,
-				Speaker: speakerFor(line.Who, lang),
-				Path:    filepath.Join(voicesDir, line.Voice+"_"+lang+".wav"),
-			}
-			if _, err := os.Stat(j.Path); err == nil {
-				skipped = append(skipped, j.Path)
-				continue
-			}
-			jobs = append(jobs, j)
 		}
 	}
 	return jobs, skipped
@@ -113,12 +121,33 @@ func loadLevel(path string) (level, error) {
 	return lvl, nil
 }
 
+// loadLevels reads every content/level_*.json in dir.
+func loadLevels(dir string) ([]level, error) {
+	paths, err := filepath.Glob(filepath.Join(dir, "level_*.json"))
+	if err != nil {
+		return nil, err
+	}
+	sort.Strings(paths)
+	if len(paths) == 0 {
+		return nil, fmt.Errorf("no level_*.json files in %s", dir)
+	}
+	var levels []level
+	for _, p := range paths {
+		lvl, err := loadLevel(p)
+		if err != nil {
+			return nil, err
+		}
+		levels = append(levels, lvl)
+	}
+	return levels, nil
+}
+
 // findPaths works from the repo root, from server/, or from server/cmd/voices/.
-func findPaths() (contentPath, voicesDir string, err error) {
+func findPaths() (contentDir, voicesDir string, err error) {
 	for _, root := range []string{".", "..", "../..", "../../.."} {
-		p := filepath.Join(root, "content", "level_02.json")
-		if _, statErr := os.Stat(p); statErr == nil {
-			return p, filepath.Join(root, "voices"), nil
+		dir := filepath.Join(root, "content")
+		if _, statErr := os.Stat(filepath.Join(dir, "level_02.json")); statErr == nil {
+			return dir, filepath.Join(root, "voices"), nil
 		}
 	}
 	return "", "", errors.New("could not find content/level_02.json")
@@ -128,19 +157,19 @@ func main() {
 	spend := flag.Bool("go", false, "actually call Sarvam and spend credits")
 	flag.Parse()
 
-	contentPath, voicesDir, err := findPaths()
+	contentDir, voicesDir, err := findPaths()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	root := filepath.Dir(filepath.Dir(contentPath))
+	root := filepath.Dir(contentDir)
 
-	lvl, err := loadLevel(contentPath)
+	levels, err := loadLevels(contentDir)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	jobs, skipped := plan(lvl, voicesDir)
+	jobs, skipped := plan(levels, voicesDir)
 	for _, p := range skipped {
 		fmt.Printf("skip  %s (already exists)\n", p)
 	}

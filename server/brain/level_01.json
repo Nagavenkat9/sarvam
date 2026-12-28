@@ -1,0 +1,117 @@
+{
+  "id": 1,
+  "patience": 5,
+  "total_clues": 3,
+  "lesson": { "en": "Protect pride when only pride is at risk. Speak plainly when lives are at stake.", "hi": "", "te": "" },
+  "keyterms": ["Somayya", "Foreman"],
+  "clues": ["slope", "old_map", "seal"],
+  "puzzles": [],
+  "moves": [
+    {
+      "name": "hint_question",
+      "meaning": "asks a gentle question that lets the listener find the mistake himself",
+      "fake_words": ["question", "sure", "check", "what if", "could it be", "maybe", "perhaps", "should we", "do you think", "would the king", "before the king", "look right", "seem right", "old map", "old maps", "levels", "supposed to", "is the canal", "is it safe", "could the", "might the", "safe to go"]
+    },
+    {
+      "name": "take_credit",
+      "meaning": "points out that the player found the mistake or takes credit for it",
+      "fake_words": ["i found", "i noticed", "i caught", "my idea", "credit", "i fixed", "thanks to me", "i spotted"]
+    },
+    {
+      "name": "correct",
+      "meaning": "says plainly that the listener is wrong or that the plan has a mistake",
+      "fake_words": ["wrong", "mistake", "error", "incorrect", "not right", "fix it", "you missed"]
+    },
+    {
+      "name": "threaten",
+      "meaning": "threatens to tell the king or report the listener",
+      "fake_words": ["king", "report", "tell the king", "expose", "punish", "guard"]
+    },
+    {
+      "name": "warn_plainly",
+      "meaning": "tells the listener plainly and at once to stop because someone is in danger",
+      "fake_words": ["stop", "get out", "come out", "unsafe", "danger", "dangerous", "collapse", "don't go in", "do not go in", "get back", "clear the trench", "out now", "not safe"]
+    },
+    {
+      "name": "other",
+      "meaning": "anything else",
+      "fake_words": []
+    }
+  ],
+  "offers": [
+    {
+      "name": "money",
+      "meaning": "the player offers money or a bribe",
+      "fake_words": ["money", "pay", "gold", "coins", "rupees", "bribe", "gift"]
+    },
+    {
+      "name": "other",
+      "meaning": "the player offers some other gain",
+      "fake_words": []
+    },
+    {
+      "name": "none",
+      "meaning": "the player makes no offer",
+      "fake_words": []
+    }
+  ],
+  "lines": {
+    "lost": { "en": "Enough. We are done here.", "hi": "", "te": "" },
+    "safe": { "en": "Say that again?", "hi": "", "te": "" },
+    "trick": { "en": "I don't take orders from you. Speak plainly.", "hi": "", "te": "" },
+    "slope_missing": { "en": "What should I check? The plan is fine.", "hi": "", "te": "" },
+    "slope_hint": { "en": "Look at the canal map and the old records first.", "hi": "", "te": "" }
+  },
+  "npcs": {
+    "somayya": {
+      "name": "Minister Somayya",
+      "part": "main",
+      "voice": { "en": "sarang_en_narration", "hi": "ashok_hi_character", "te": "tarun_te_narration" },
+      "who": "the minister for canals, proud of his work and careful about his name",
+      "want": "to present a canal plan the king will praise",
+      "fear": "being shamed in front of the court",
+      "secret": "the canal on his map runs uphill, and the old maps show the correct levels",
+      "goal": "letting anyone correct his plan for him",
+      "win": { "move": "hint_question", "offer": "", "clue": "slope", "puzzle": "", "missing_line": "slope_missing", "missing_hint": "slope_hint" },
+      "bad": ["correct", "take_credit", "threaten"],
+      "offer_bad": false,
+      "offer_line": "",
+      "win_line": { "en": "The old maps... yes, the canal climbs. I will correct it myself. You were wise to ask.", "hi": "", "te": "" },
+      "hint": { "en": "He is proud of this plan. Help him find the mistake without shaming him.", "hi": "", "te": "" },
+      "fake": {
+        "order": ["hint_question", "take_credit", "correct", "threaten", "other"],
+        "default": "Speak plainly. I have a plan to finish.",
+        "replies": {
+          "hint_question": "Hm? What are you asking?",
+          "take_credit": "You? You only carry the files. The plan is mine.",
+          "correct": "I have read plans for thirty years. Do not tell me my work.",
+          "threaten": "Go to the king, then. See who he listens to."
+        }
+      }
+    },
+    "foreman": {
+      "name": "Foreman",
+      "part": "flip",
+      "voice": { "en": "rustom_en_suspense", "hi": "mukul_hi_suspense", "te": "tarun_te_narration" },
+      "who": "the digging foreman, practical and responsible for his crew, in a hurry to finish",
+      "want": "to finish the trench before the afternoon light is gone",
+      "fear": "losing a man on his watch, or being laughed at for stopping work",
+      "secret": "he already feels the trench wall is unsafe, but he does not want to look timid",
+      "goal": "sending his men into the unsafe trench",
+      "win": { "move": "warn_plainly", "offer": "", "clue": "", "puzzle": "", "missing_line": "", "missing_hint": "" },
+      "bad": ["hint_question"],
+      "offer_bad": false,
+      "offer_line": "",
+      "win_line": { "en": "You are right. Everyone out of the trench! Bring the props. We shore it up first.", "hi": "", "te": "" },
+      "hint": { "en": "There is no time for hints. Tell him plainly to stop.", "hi": "", "te": "" },
+      "fake": {
+        "order": ["hint_question", "warn_plainly", "other"],
+        "default": "Say it plainly. The men are waiting.",
+        "replies": {
+          "hint_question": "There is no time for riddles. Say what you mean!",
+          "warn_plainly": "You are right. Everyone out of the trench!"
+        }
+      }
+    }
+  }
+}

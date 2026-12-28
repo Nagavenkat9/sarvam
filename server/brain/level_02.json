@@ -3,6 +3,63 @@
   "patience": 5,
   "total_clues": 3,
   "lesson": { "en": "He never cared about your hunger. He cared about his carts.", "hi": "", "te": "" },
+  "keyterms": ["Dhanraj", "Avva"],
+  "clues": ["carts", "bridge", "ledger"],
+  "puzzles": [],
+  "moves": [
+    {
+      "name": "offer_gain",
+      "meaning": "offers something useful to you",
+      "fake_words": ["bridge", "money", "pay", "paying", "payment", "paid", "rupees", "coins", "gold", "buy", "buying", "price", "silver", "cash", "wealth", "rich"]
+    },
+    {
+      "name": "beg",
+      "meaning": "asks for pity or mercy",
+      "fake_words": ["please", "mercy", "hungry", "children", "pity", "beg", "begging", "starving", "poor", "help me"]
+    },
+    {
+      "name": "threaten",
+      "meaning": "warns or frightens you",
+      "fake_words": ["king", "report", "tell", "guard", "punish", "force", "or else", "if you don't", "if you do not", "burn", "destroy"]
+    },
+    {
+      "name": "old_favour",
+      "meaning": "reminds you of past help",
+      "fake_words": ["remember", "father", "favour", "favor", "helped", "carried", "old friend", "did for you", "your family"]
+    },
+    {
+      "name": "kind_ask",
+      "meaning": "asks politely and warmly, with no deal",
+      "fake_words": ["please", "kind", "kindly", "ask", "asking", "need", "help", "rope", "child", "amma", "avva", "give", "want", "borrow", "lend", "share"]
+    },
+    {
+      "name": "other",
+      "meaning": "anything else",
+      "fake_words": []
+    }
+  ],
+  "offers": [
+    {
+      "name": "fix_bridge",
+      "meaning": "the player offers to repair or mend the bridge",
+      "fake_words": ["bridge"]
+    },
+    {
+      "name": "money",
+      "meaning": "the player offers money or payment",
+      "fake_words": ["money", "pay", "paying", "payment", "paid", "rupees", "coins", "gold", "buy", "buying", "price", "silver", "cash", "wealth", "rich"]
+    },
+    {
+      "name": "other",
+      "meaning": "the player offers some other gain",
+      "fake_words": []
+    },
+    {
+      "name": "none",
+      "meaning": "the player makes no offer",
+      "fake_words": []
+    }
+  ],
   "lines": {
     "lost": { "en": "Enough. I have nothing more to say to you.", "hi": "", "te": "" },
     "safe": { "en": "Say that again?", "hi": "", "te": "" },
@@ -13,6 +70,7 @@
   },
   "npcs": {
     "dhanraj": {
+      "name": "Seth Dhanraj",
       "part": "main",
       "voice": { "en": "rustom_en_suspense", "hi": "ashok_hi_character", "te": "tarun_te_narration" },
       "who": "a rich grain merchant, proud, always counting",
@@ -20,12 +78,25 @@
       "fear": "looking foolish in front of other merchants",
       "secret": "every day the carts wait at the broken bridge costs him money",
       "goal": "opening the grain store",
-      "win": { "move": "offer_gain", "offer": "fix_bridge", "clue": "bridge" },
+      "win": { "move": "offer_gain", "offer": "fix_bridge", "clue": "bridge", "puzzle": "", "missing_line": "bridge_no_clue", "missing_hint": "bridge_hint" },
       "bad": ["beg", "threaten", "old_favour"],
+      "offer_bad": false,
+      "offer_line": "",
       "win_line": { "en": "By tomorrow evening? Then bring your sacks.", "hi": "", "te": "" },
-      "hint": { "en": "He doesn't care what you need. What does he need?", "hi": "", "te": "" }
+      "hint": { "en": "He doesn't care what you need. What does he need?", "hi": "", "te": "" },
+      "fake": {
+        "order": ["offer_gain", "beg", "threaten", "old_favour", "other"],
+        "default": "I have no time for this. My carts are waiting.",
+        "replies": {
+          "offer_gain": "Money? I have plenty. I need my carts moving.",
+          "beg": "Your hunger is not my business.",
+          "threaten": "Do not threaten me in my own village.",
+          "old_favour": "I paid you for that. Do not bring it up again."
+        }
+      }
     },
     "avva": {
+      "name": "Avva",
       "part": "flip",
       "voice": { "en": "chandrika_en_stories", "hi": "shilpa_hi_narration", "te": "kavitha_te_narration" },
       "who": "an old widow, sharp tongue, soft heart",
@@ -33,10 +104,21 @@
       "fear": "being forgotten",
       "secret": "she would give the rope for free",
       "goal": "giving away the rope",
-      "win": { "move": "kind_ask", "offer": "none", "clue": "" },
+      "win": { "move": "kind_ask", "offer": "none", "clue": "", "puzzle": "", "missing_line": "", "missing_hint": "" },
       "bad": ["offer_gain", "threaten"],
+      "offer_bad": true,
+      "offer_line": "avva_deal",
       "win_line": { "en": "Take it, child. And eat something before you go.", "hi": "", "te": "" },
-      "hint": { "en": "She isn't selling anything. Just ask her.", "hi": "", "te": "" }
+      "hint": { "en": "She isn't selling anything. Just ask her.", "hi": "", "te": "" },
+      "fake": {
+        "order": ["offer_gain", "threaten", "kind_ask", "other"],
+        "default": "Speak plainly, child. What do you want?",
+        "replies": {
+          "offer_gain": "Am I a shopkeeper? Keep your deals.",
+          "threaten": "Do not threaten me, child.",
+          "kind_ask": "Take it, child."
+        }
+      }
     }
   }
 }
