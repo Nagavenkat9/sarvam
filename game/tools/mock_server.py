@@ -4,7 +4,7 @@ Use this only to test the game before the real server is ready.
 It is NOT part of the game and is never shipped.
 
 Run:   python game/tools/mock_server.py
-Then:  run the game. It talks to http://localhost:8080.
+Then:  run the game. It talks to http://localhost:8081.
 
 Fake rules:
   Dhanraj: say something with "bridge" in it, after finding the bridge clue -> wins.
@@ -38,7 +38,7 @@ class DualStackServer(ThreadingHTTPServer):
         self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
         super().server_bind()
 
-PORT = int(os.environ.get("MOCK_PORT", "8080"))
+PORT = int(os.environ.get("MOCK_PORT", "8081"))
 PATIENCE = 5
 TOTAL_CLUES = 3
 RUNS = {}

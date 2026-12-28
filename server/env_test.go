@@ -82,8 +82,8 @@ func TestConfigError(t *testing.T) {
 
 func TestListenAddr(t *testing.T) {
 	t.Setenv("PORT", "")
-	if got := listenAddr(); got != ":8080" {
-		t.Fatalf("default listenAddr = %q, want :8080", got)
+	if got := listenAddr(); got != ":5600" {
+		t.Fatalf("default listenAddr = %q, want :5600", got)
 	}
 	t.Setenv("PORT", "9090")
 	if got := listenAddr(); got != ":9090" {

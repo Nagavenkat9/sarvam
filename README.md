@@ -20,7 +20,7 @@ The game is built in Godot 4.4. The Go server in `server/` holds the rules, talk
 
 1. Download the `.exe` from the Release above.
 2. Double-click it. Windows may show a blue box saying **"Windows protected your PC"** (SmartScreen). This appears because the build is not code-signed. Click **More info**, then **Run anyway**.
-3. The game opens on the main menu. It needs the Go server (see [Run the server](#run-the-server)). The default server address is `http://localhost:8080`. To use another address, open **Settings** in the game and change the server address.
+3. The game opens on the main menu. It needs the Go server (see [Run the server](#run-the-server)). The default server address is `http://localhost:5600`. To use another address, open **Settings** in the game and change the server address.
 4. If you do not have the `.exe`, you can run the project from source with Godot 4.4 or newer: open `game/project.godot` and press F5, or run `godot --path game`.
 
 The game reads its level files from `game/content/`. Before a build, `game/tools/sync.bat` copies `content/` into `game/content/` and `voices/` into `game/audio/voices/` if present.
@@ -101,7 +101,7 @@ The server uses only the Go standard library. Go 1.22 or newer is needed.
 
    Or from the repo root: `go run ./server`.
 
-The server listens on `:8080` (or `PORT` if set). If `FAKE` is not set and `SARVAM_API_KEY` is missing, it stops with a clear message.
+The server listens on `:5600` (or `PORT` if set). If `FAKE` is not set and `SARVAM_API_KEY` is missing, it stops with a clear message.
 
 ### Fake mode (no Sarvam calls)
 
@@ -120,7 +120,7 @@ Fake mode makes no Sarvam calls and needs no key. It gives fixed rule-based repl
 |---|---|---|
 | `SARVAM_API_KEY` | empty | Your Sarvam key. Required in real mode. |
 | `FAKE` | off | `FAKE=1` runs without Sarvam. |
-| `PORT` | `8080` | Port the server listens on. |
+| `PORT` | `5600` | Port the server listens on. |
 | `TRUST_PROXY` | off | `TRUST_PROXY=1` takes the client address from the last `X-Forwarded-For` entry for the per-address limit. Only set this behind a proxy you control. Otherwise the server uses `RemoteAddr`. |
 | `DAY_RUPEES` | `500` | Daily credit limit in rupees. |
 | `TOTAL_RUPEES` | `2500` | Total credit limit in rupees. |
@@ -132,10 +132,10 @@ Limits: 40 messages per game, 20 messages per address per minute, 300 typed char
 
 ```
 docker build -t who-broke-you-server server
-docker run --rm -p 8080:8080 -e SARVAM_API_KEY=your-key who-broke-you-server
+docker run --rm -p 5600:5600 -e SARVAM_API_KEY=your-key who-broke-you-server
 ```
 
-For fake mode, use `-e FAKE=1` instead of the key. The image includes `brain/`, contains no `.env`, runs as the normal user `app`, and listens on `PORT` (default 8080). Pass secrets at runtime, not in the image.
+For fake mode, use `-e FAKE=1` instead of the key. The image includes `brain/`, contains no `.env`, runs as the normal user `app`, and listens on `PORT` (default 5600). Pass secrets at runtime, not in the image.
 
 ## Run the tests
 
@@ -149,7 +149,7 @@ go test ./...
 go test -count=10 ./...
 ```
 
-Game tests (with a server running on port 8080, in fake mode or the mock server):
+Game tests (with the mock server running on port 8081):
 
 ```
 godot --headless --path game res://tools/test_flow.tscn
@@ -177,6 +177,7 @@ To hear, think and speak, the server sends the audio and text to Sarvam. Sarvam'
 - **3D models and animations:** made for this project in Blender; see `blender/` and `game/models/`.
 - **Engine:** Godot Engine 4.4 (MIT licence).
 - **Speech, chat and voice:** Sarvam AI (Saaras, Sarvam 105B, Bulbul).
+- **AI help while building:** DeepSeek V4.1 Flash through Sarvam for much of the code and models.
 
 ## Team
 

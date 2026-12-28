@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	defaultAddr = ":8080"
+	defaultAddr = ":5600"
 	maxBody     = 6 << 20 // 6 MB, as asked in Person 2.md
 	defaultURL  = "https://api.sarvam.ai"
 )
@@ -344,7 +344,7 @@ func envOn(name string) bool {
 	return strings.TrimSpace(os.Getenv(name)) == "1"
 }
 
-// listenAddr uses PORT when it is set, otherwise :8080.
+// listenAddr uses PORT when it is set, otherwise :5600.
 func listenAddr() string {
 	if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {
 		return ":" + port

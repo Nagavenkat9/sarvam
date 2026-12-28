@@ -294,7 +294,7 @@ Step 6 matters. The AI is told never to agree to anything. Only Go can make a ch
 
 Both sides build against this. **Neither person changes it without telling the other.**
 
-Base address during development: `http://localhost:8080`
+Base address during development: `http://localhost:5600`
 
 ### `GET /health`
 

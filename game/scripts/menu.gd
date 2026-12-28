@@ -549,6 +549,7 @@ func _open_settings(tab := 0) -> void:
 		settings_panel.open()
 
 func _on_settings_closed() -> void:
+	_wake_server()  # the address may have changed
 	_refresh_lang()
 	_update_tasks()
 

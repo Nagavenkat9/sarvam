@@ -1,12 +1,12 @@
 extends Node
-# Headless test for steps 4, 5, 7 and 8. Needs game/tools/mock_server.py on port 8080.
+# Headless test for steps 4, 5, 7 and 8. Needs game/tools/mock_server.py on port 8081.
 # Run: godot --headless --path game res://tools/test_flow.tscn
 
 const UiStyle = preload("res://scripts/ui_style.gd")
 
 var fails := 0
 var level: Node
-var test_server := "http://localhost:8080"
+var test_server := "http://localhost:8081"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -85,7 +85,7 @@ func _run() -> void:
 	# Tests use the mock server. Set TEST_SERVER to use another port (e.g. http://localhost:8081).
 	test_server = OS.get_environment("TEST_SERVER")
 	if test_server == "":
-		test_server = Game.DEFAULT_SERVER
+		test_server = "http://localhost:8081"
 	Game.set_server_url(test_server)
 	# Safety: never send test messages to a real server. Refuse unless /health says fake.
 	var guard: Dictionary = await Api.health()
@@ -510,7 +510,7 @@ func _run_step8() -> void:
 	Game.set_judge(false)
 	Game.set_lang("en")
 	Game.set_pixel_mode("light")
-	check(Game.DEFAULT_SERVER == "http://localhost:8080", "Default server address is http://localhost:8080")
+	check(Game.DEFAULT_SERVER == "http://localhost:5600", "Default server address is http://localhost:5600")
 	check(Api.base_url == test_server, "api.gd uses the configured server address")
 	var health: Dictionary = await Api.health()
 	check(health.ok, "Configured address reaches the mock server")

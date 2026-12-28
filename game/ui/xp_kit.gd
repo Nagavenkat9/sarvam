@@ -1512,7 +1512,7 @@ class XpStartMenu extends Control:
 		visible = false
 
 class XpDesktopIcon extends Control:
-	signal activated
+	signal activated(id: String)
 	signal chosen(id: String)
 	var icon_kind := "kingdom"
 	var id := ""
@@ -1569,15 +1569,17 @@ class XpDesktopIcon extends Control:
 		if event is InputEventMouseButton:
 			var mb := event as InputEventMouseButton
 			if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+				# A slow second click on the same icon opens it too.
+				var again := selected
 				grab_focus()
 				chosen.emit(id)
-				if mb.double_click:
-					activated.emit()
+				if mb.double_click or again:
+					activated.emit(id)
 				accept_event()
 		elif event is InputEventKey and event.pressed:
 			var k := event as InputEventKey
 			if k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER:
-				activated.emit()
+				activated.emit(id)
 				accept_event()
 
 	func set_selected(on: bool) -> void:

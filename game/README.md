@@ -12,7 +12,7 @@ Levels 1, 2 and 3 are playable; Levels 4–6 show as Coming soon on the map.
   Unlock rules: Easy (1, 2) always open; Medium (3, 4) need both easy levels; Hard (5, 6) need both
   medium levels with B or better. Judge mode opens every level that exists.
 - **Settings**: volume, fullscreen, pixel look, server address (used by `api.gd`, default
-  `http://localhost:8080`), Judge mode. Language, settings and best grades save to `user://save.cfg`
+  `http://localhost:5600`), Judge mode. Language, settings and best grades save to `user://save.cfg`
   with `ConfigFile`.
 - **Pixel look**: Strong 480×270, Light 960×540 (default), Off (full window size). The 3D world is drawn
   in a `SubViewport` and shown through a `TextureRect`; UI stays outside and sharp. The camera snaps to
@@ -51,7 +51,7 @@ Levels 1, 2 and 3 are playable; Levels 4–6 show as Coming soon on the map.
 
 ## Run
 
-1. Start a server on `http://localhost:8080` (or set another address in Settings).
+1. Start a server on `http://localhost:5600` (or set another address in Settings).
    - Person 2's server in fake mode: `FAKE=1 go run .` inside `server/`.
    - Or, for the mock stand-in: `python game/tools/mock_server.py` (never shipped).
 2. Open `game/project.godot` in Godot 4.4 or newer and press **F5**.
@@ -85,7 +85,7 @@ If one is missing, the game prints `Level N: marker missing: <name>` and carries
 
 ## Test
 
-With `python game/tools/mock_server.py` running on port 8080 (or set `TEST_SERVER` and `MOCK_PORT`):
+With `python game/tools/mock_server.py` running on port 8081 (or set `TEST_SERVER` and `MOCK_PORT`):
 
 ```
 godot --headless --path game res://tools/test_flow.tscn
@@ -103,4 +103,4 @@ Screenshots (real window, 1280×720) are taken with `godot --path game res://too
 ## Server
 
 Only `scripts/api.gd` talks to the server. The address comes from Settings (`Game.server_url`),
-default `http://localhost:8080`.
+default `http://localhost:5600`.

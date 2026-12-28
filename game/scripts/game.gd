@@ -3,7 +3,9 @@ extends Node
 # Everything is saved to user://save.cfg with ConfigFile.
 
 const SAVE_PATH := "user://save.cfg"
-const DEFAULT_SERVER := "http://localhost:8080"
+# Old default and test server addresses. A save that still has one moves to the default.
+const OLD_SERVERS := ["http://localhost:8080", "http://localhost:8081", "http://localhost:8095"]
+const DEFAULT_SERVER := "http://localhost:5600"
 const LANGS := ["en", "te", "hi"]
 const PIXEL_MODES := ["strong", "light", "off"]
 # Levels with content in this build.
@@ -48,7 +50,7 @@ func load_save() -> void:
 	welcome_seen = bool(cfg.get_value("game", "welcome_seen", welcome_seen))
 	if not PIXEL_MODES.has(pixel_mode):
 		pixel_mode = "light"
-	if server_url.strip_edges() == "":
+	if server_url.strip_edges() == "" or OLD_SERVERS.has(server_url):
 		server_url = DEFAULT_SERVER
 
 func save() -> void:

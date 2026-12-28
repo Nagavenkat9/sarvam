@@ -5,7 +5,7 @@ extends Node
 const TIMEOUT := 15.0
 
 # Set from Settings (Game.apply_server). Default is the local dev server.
-var base_url := "http://localhost:8080"
+var base_url := "http://localhost:5600"
 
 func _ready() -> void:
 	# Keep answering while the game is paused behind a screen.

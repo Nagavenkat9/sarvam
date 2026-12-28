@@ -13,6 +13,6 @@ RUN chown app:app /app
 COPY --from=build --chown=app:app /out/server /app/server
 COPY --chown=app:app brain /app/brain
 USER app
-ENV PORT=8080
-EXPOSE 8080
+ENV PORT=5600
+EXPOSE 5600
 ENTRYPOINT ["/app/server"]
