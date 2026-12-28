@@ -79,6 +79,7 @@ func pour_water() -> void:
 	if stage != 1:
 		return
 	stage = 2
+	Sound.play_sfx("water_pour", -3.0)
 	water.visible = true
 	water_t = 0.0
 	if clay != null:

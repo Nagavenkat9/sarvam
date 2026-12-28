@@ -5,8 +5,10 @@ signal closed
 
 const UiStyle = preload("res://scripts/ui_style.gd")
 
-var vol_slider: HSlider
-var vol_label: Label
+var music_slider: HSlider
+var music_label: Label
+var sound_slider: HSlider
+var sound_label: Label
 var full_check: CheckButton
 var pixel_buttons := {}
 var server_edit: LineEdit
@@ -39,25 +41,44 @@ func _build() -> void:
 	v.add_child(title)
 	v.add_child(HSeparator.new())
 
-	# Volume.
+	# Music and Sound volumes.
 	var row1 := HBoxContainer.new()
 	row1.add_theme_constant_override("separation", 14)
 	v.add_child(row1)
-	var l1 := UiStyle.label("Volume", 20, UiStyle.TEXT)
+	var l1 := UiStyle.label("Music", 20, UiStyle.TEXT)
 	l1.custom_minimum_size = Vector2(180, 0)
 	row1.add_child(l1)
-	vol_slider = HSlider.new()
-	vol_slider.min_value = 0
-	vol_slider.max_value = 100
-	vol_slider.step = 1
-	vol_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vol_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	vol_slider.value_changed.connect(_on_volume)
-	row1.add_child(vol_slider)
-	vol_label = UiStyle.label("100%", 18, UiStyle.TEXT)
-	vol_label.custom_minimum_size = Vector2(60, 0)
-	vol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row1.add_child(vol_label)
+	music_slider = HSlider.new()
+	music_slider.min_value = 0
+	music_slider.max_value = 100
+	music_slider.step = 1
+	music_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	music_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	music_slider.value_changed.connect(_on_music)
+	row1.add_child(music_slider)
+	music_label = UiStyle.label("100%", 18, UiStyle.TEXT)
+	music_label.custom_minimum_size = Vector2(60, 0)
+	music_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row1.add_child(music_label)
+
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 14)
+	v.add_child(row2)
+	var l2 := UiStyle.label("Sound", 20, UiStyle.TEXT)
+	l2.custom_minimum_size = Vector2(180, 0)
+	row2.add_child(l2)
+	sound_slider = HSlider.new()
+	sound_slider.min_value = 0
+	sound_slider.max_value = 100
+	sound_slider.step = 1
+	sound_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sound_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sound_slider.value_changed.connect(_on_sound)
+	row2.add_child(sound_slider)
+	sound_label = UiStyle.label("100%", 18, UiStyle.TEXT)
+	sound_label.custom_minimum_size = Vector2(60, 0)
+	sound_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row2.add_child(sound_label)
 
 	# Fullscreen.
 	full_check = CheckButton.new()
@@ -120,8 +141,10 @@ func _build() -> void:
 	rowb.add_child(back_btn)
 
 func open() -> void:
-	vol_slider.set_value_no_signal(Game.volume)
-	vol_label.text = str(Game.volume) + "%"
+	music_slider.set_value_no_signal(Game.music_volume)
+	music_label.text = str(Game.music_volume) + "%"
+	sound_slider.set_value_no_signal(Game.sound_volume)
+	sound_label.text = str(Game.sound_volume) + "%"
 	full_check.set_pressed_no_signal(Game.fullscreen)
 	server_edit.text = Game.server_url
 	judge_check.set_pressed_no_signal(Game.judge)
@@ -129,14 +152,20 @@ func open() -> void:
 	visible = true
 	back_btn.grab_focus()
 
-func _on_volume(v: float) -> void:
-	Game.set_volume(int(round(v)))
-	vol_label.text = str(Game.volume) + "%"
+func _on_music(v: float) -> void:
+	Game.set_music_volume(int(round(v)))
+	music_label.text = str(Game.music_volume) + "%"
+
+func _on_sound(v: float) -> void:
+	Game.set_sound_volume(int(round(v)))
+	sound_label.text = str(Game.sound_volume) + "%"
+	Sound.play_sfx("button_click", -4.0)
 
 func _on_fullscreen(on: bool) -> void:
 	Game.set_fullscreen(on)
 
 func _on_pixel(mode: String) -> void:
+	Sound.play_sfx("button_click", -4.0)
 	Game.set_pixel_mode(mode)
 	_refresh_pixel()
 
@@ -156,6 +185,7 @@ func _on_judge(on: bool) -> void:
 	Game.set_judge(on)
 
 func _close() -> void:
+	Sound.play_sfx("button_click", -4.0)
 	_apply_server()
 	visible = false
 	closed.emit()

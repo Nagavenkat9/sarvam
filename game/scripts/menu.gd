@@ -53,7 +53,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	theme = UiStyle.make_theme()
 	_build()
+	Sound.play_music("menu_theme")
 	_wake_server()
+
+func _exit_tree() -> void:
+	Sound.stop_music()
 
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -231,6 +235,7 @@ func _text_button(text: String, size: int) -> Button:
 	b.add_theme_color_override("font_hover_color", UiStyle.AMBER)
 	b.add_theme_color_override("font_pressed_color", UiStyle.AMBER)
 	b.add_theme_color_override("font_focus_color", UiStyle.TEXT)
+	b.pressed.connect(func(): Sound.play_sfx("button_click", -4.0))
 	return b
 
 func _build_lang_panel() -> void:
@@ -279,14 +284,17 @@ func _refresh_lang() -> void:
 		lang_buttons[code].add_theme_color_override("font_color", col)
 
 func _choose_lang(code: String) -> void:
+	Sound.play_sfx("button_click", -4.0)
 	Game.set_lang(code)
 	_refresh_lang()
 	lang_panel.visible = false
 
 func _open_lang() -> void:
+	Sound.play_sfx("button_click", -4.0)
 	lang_panel.visible = true
 
 func _open_settings() -> void:
+	Sound.play_sfx("button_click", -4.0)
 	settings_panel.open()
 
 func _on_play() -> void:

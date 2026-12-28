@@ -15,6 +15,7 @@ var model: Node3D = null
 var model_y := 0.0
 var walk_t := 0.0
 var idle_t := 0.0
+var step_t := 0.0
 var moving := false
 
 func _ready() -> void:
@@ -65,6 +66,10 @@ func _process(delta: float) -> void:
 	if moving:
 		walk_t += delta * 11.0
 		idle_t = 0.0
+		step_t += delta
+		if step_t >= 0.34:
+			step_t = 0.0
+			Sound.footstep()
 		model.position.y = model_y + absf(sin(walk_t)) * 0.07
 		model.rotation.z = sin(walk_t) * 0.045
 		model.rotation.x = lerpf(model.rotation.x, 0.05, minf(1.0, delta * 8.0))

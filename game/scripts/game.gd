@@ -11,7 +11,8 @@ const EXISTS := [1, 2, 3]
 
 var lang := "en"
 var best := {}
-var volume := 100
+var music_volume := 100
+var sound_volume := 100
 var fullscreen := false
 var server_url := DEFAULT_SERVER
 var judge := false
@@ -37,7 +38,8 @@ func load_save() -> void:
 		best = {}
 		for k in saved:
 			best[int(k)] = str(saved[k])
-	volume = int(cfg.get_value("settings", "volume", volume))
+	music_volume = int(cfg.get_value("settings", "music", music_volume))
+	sound_volume = int(cfg.get_value("settings", "sound", sound_volume))
 	fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
 	server_url = str(cfg.get_value("settings", "server", server_url))
 	judge = bool(cfg.get_value("settings", "judge", judge))
@@ -51,7 +53,8 @@ func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("game", "lang", lang)
 	cfg.set_value("game", "best", best)
-	cfg.set_value("settings", "volume", volume)
+	cfg.set_value("settings", "music", music_volume)
+	cfg.set_value("settings", "sound", sound_volume)
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.set_value("settings", "server", server_url)
 	cfg.set_value("settings", "judge", judge)
@@ -61,14 +64,21 @@ func save() -> void:
 # --- Settings ---
 
 func apply_all() -> void:
-	apply_volume()
+	apply_audio()
 	apply_fullscreen()
 	apply_server()
 
-func apply_volume() -> void:
-	var v := clampf(float(volume) / 100.0, 0.0, 1.0)
-	AudioServer.set_bus_mute(0, v <= 0.001)
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.001)))
+func apply_audio() -> void:
+	var snd := get_node_or_null("/root/Sound")
+	if snd != null:
+		snd.apply_volumes()
+		return
+	for pair in [["Music", music_volume], ["Sound", sound_volume]]:
+		var idx := AudioServer.get_bus_index(pair[0])
+		if idx != -1:
+			var v := clampf(float(pair[1]) / 100.0, 0.0, 1.0)
+			AudioServer.set_bus_mute(idx, v <= 0.001)
+			AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(v, 0.001)))
 
 func apply_fullscreen() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -85,9 +95,14 @@ func set_lang(code: String) -> void:
 		lang = code
 		save()
 
-func set_volume(v: int) -> void:
-	volume = clampi(v, 0, 100)
-	apply_volume()
+func set_music_volume(v: int) -> void:
+	music_volume = clampi(v, 0, 100)
+	apply_audio()
+	save()
+
+func set_sound_volume(v: int) -> void:
+	sound_volume = clampi(v, 0, 100)
+	apply_audio()
 	save()
 
 func set_fullscreen(on: bool) -> void:

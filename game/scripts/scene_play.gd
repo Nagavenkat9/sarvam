@@ -177,6 +177,7 @@ func play(list: Array, camera: Camera3D, world_node: Node3D, npc_list: Array) ->
 	skipped = false
 	visible = true
 	sub_label.text = ""
+	Sound.play_sfx("crowd_murmur", -16.0)
 	_stage_cast()
 	if cam != null:
 		cam.projection = Camera3D.PROJECTION_PERSPECTIVE
@@ -349,11 +350,13 @@ func _play_step(s: Dictionary) -> void:
 	if stream != null:
 		voice_player.stream = stream
 		voice_player.play()
+		Sound.duck_music(true)
 	while wait_done < wait_time and not skipped:
 		await get_tree().process_frame
 		wait_done += get_process_delta_time()
 	voice_player.stop()
 	voice_player.stream = null
+	Sound.duck_music(false)
 	if step_tween != null and step_tween.is_valid():
 		step_tween.kill()
 
@@ -362,6 +365,7 @@ func _cleanup() -> void:
 	visible = false
 	voice_player.stop()
 	voice_player.stream = null
+	Sound.duck_music(false)
 	if step_tween != null and step_tween.is_valid():
 		step_tween.kill()
 	for key in figures:

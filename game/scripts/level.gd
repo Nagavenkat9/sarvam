@@ -146,7 +146,18 @@ func _ready() -> void:
 	pause_menu.resumed.connect(_on_pause_resumed)
 	pause_menu.restart.connect(_restart_level)
 	pause_menu.to_map.connect(_back_to_map)
+	Sound.play_music("village_loop")
+	Sound.start_ambient("wind_loop", -16.0)
+	if level_id == 2 or level_id == 3:
+		Sound.start_ambient("water_loop", -14.0)
+	Sound.start_birds()
 	_start()
+
+func _exit_tree() -> void:
+	Sound.stop_all_ambient()
+	Sound.stop_birds()
+	Sound.duck_music(false)
+	Sound.stop_music()
 
 # --- Setup ---
 
@@ -569,6 +580,7 @@ func _on_clue_used(clue: Node) -> void:
 		return
 	clue.mark_found()
 	found[clue.clue_id] = true
+	Sound.play_sfx("clue_found", -3.0)
 	notes.set_clues(level_data.clues, found)
 	_show_clue_card(clue.title, clue.text)
 	if stone != null:
@@ -593,6 +605,7 @@ func _on_stone_used(puzzle_stone) -> void:
 			_handle_error(res)
 			return
 		puzzle_stone.pour_water()
+		Sound.play_sfx("clay_break", -2.0)
 		show_toast("The clay gate breaks! Show " + _npc_name(main_id) + ".", 4.0)
 		_on_near_changed(hero.near)
 
@@ -632,6 +645,7 @@ func _on_talk_won(npc_id: String) -> void:
 	get_tree().paused = false
 	if npc_id == main_id:
 		step = Step.FLIP
+		Sound.play_sfx("good_move", -4.0)
 		if world.has_method("on_main_won"):
 			world.on_main_won()
 		show_toast(_main_win_text(), 4.5)

@@ -86,12 +86,12 @@ func _build() -> void:
 	map_btn = Button.new()
 	map_btn.text = "Back to map"
 	map_btn.custom_minimum_size = Vector2(160, 46)
-	map_btn.pressed.connect(func(): back_to_map.emit())
+	map_btn.pressed.connect(func(): Sound.play_sfx("button_click", -4.0); back_to_map.emit())
 	buttons.add_child(map_btn)
 	var again := Button.new()
 	again.text = "Play again"
 	again.custom_minimum_size = Vector2(150, 46)
-	again.pressed.connect(func(): play_again.emit())
+	again.pressed.connect(func(): Sound.play_sfx("button_click", -4.0); play_again.emit())
 	buttons.add_child(again)
 	var quit_btn := Button.new()
 	quit_btn.text = "Quit"
@@ -108,6 +108,12 @@ func _panel(color: Color) -> PanelContainer:
 func show_grade(data: Dictionary, level := 2) -> void:
 	visible = true
 	level_label.text = "LEVEL " + str(level) + " — RESULT"
+	var g := str(data.get("grade", "D"))
+	if g == "S" or g == "A" or g == "B":
+		Sound.play_music("win_sting")
+	else:
+		Sound.play_music("lose_sting")
+	Sound.play_sfx("seal_stamp", -2.0)
 	if stamp != null and stamp.is_valid():
 		stamp.kill()
 	for child in parts_box.get_children():
@@ -145,6 +151,7 @@ func show_grade(data: Dictionary, level := 2) -> void:
 	lesson_label.text = str(data.get("lesson", ""))
 
 func _fill_row(row_name: String, value: int, max_value: int) -> void:
+	Sound.play_sfx("bar_fill", -8.0)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	parts_box.add_child(row)

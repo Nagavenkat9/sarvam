@@ -56,10 +56,12 @@ func open() -> void:
 	resume_btn.grab_focus()
 
 func _resume() -> void:
+	Sound.play_sfx("button_click", -4.0)
 	visible = false
 	resumed.emit()
 
 func _leave(what: String) -> void:
+	Sound.play_sfx("button_click", -4.0)
 	visible = false
 	if what == "restart":
 		restart.emit()

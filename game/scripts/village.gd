@@ -60,6 +60,7 @@ func on_flip_won() -> void:
 func open_store() -> void:
 	if door == null:
 		return
+	Sound.play_sfx("door_slide", -4.0)
 	var tw := create_tween()
 	tw.tween_property(door, "position:y", door_y0 + 3.1, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
@@ -72,6 +73,7 @@ func fix_bridge() -> void:
 func cross_cart() -> void:
 	if cart_cross == null:
 		return
+	Sound.play_sfx("cart_roll", -6.0)
 	var tw := create_tween()
 	tw.tween_property(cart_cross, "position", Vector3(0, 0, 8.0), 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 

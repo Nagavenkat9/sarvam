@@ -87,6 +87,7 @@ func _ready() -> void:
 	voice_player = AudioStreamPlayer.new()
 	voice_player.name = "Voice"
 	add_child(voice_player)
+	voice_player.finished.connect(func(): Sound.duck_music(false))
 	_build()
 	_build_consent()
 
@@ -452,6 +453,7 @@ func open(npc_node: Node, run: String, max_p: int) -> void:
 	waiting = false
 	visible = true
 	input.text = ""
+	Sound.play_music("tension_loop")
 	if npc.has_method("set_talking"):
 		npc.set_talking(true)
 	_refresh()
@@ -590,6 +592,7 @@ func _after_reply(res: Dictionary, typed: String) -> void:
 			input.grab_focus()
 		return
 	var d: Dictionary = res.data
+	var old_p := int(st.patience)
 	st.patience = int(d.get("patience", st.patience))
 	st.mood = str(d.get("mood", "calm"))
 	st.reply = str(d.get("reply", ""))
@@ -599,6 +602,15 @@ func _after_reply(res: Dictionary, typed: String) -> void:
 	st.lost = bool(d.get("lost", false))
 	st.log.append({"who": "you", "text": st.heard})
 	st.log.append({"who": "npc", "text": st.reply})
+	if st.patience < old_p:
+		Sound.play_sfx("lamp_out", -3.0)
+		Sound.play_sfx("bad_move", -5.0)
+	elif st.won:
+		Sound.play_sfx("good_move", -4.0)
+	else:
+		Sound.play_sfx("good_move", -9.0)
+	if st.lost:
+		Sound.play_music("lose_sting")
 	_refresh()
 	# Show the text first, then fetch and play the voice.
 	var voice_id := str(d.get("voice_id", ""))
@@ -623,12 +635,14 @@ func _play_voice(voice_id: String) -> void:
 		return
 	voice_player.stream = wav
 	voice_player.play()
+	Sound.duck_music(true)
 
 func _stop_voice() -> void:
 	voice_serial += 1
 	if voice_player != null:
 		voice_player.stop()
 		voice_player.stream = null
+	Sound.duck_music(false)
 
 # --- Microphone ---
 
@@ -725,6 +739,7 @@ func _on_restart() -> void:
 	st.heard = ""
 	st.log = []
 	restarted.emit(st.patience)
+	Sound.play_music("tension_loop")
 	_refresh()
 	input.grab_focus()
 
@@ -739,6 +754,7 @@ func _on_continue() -> void:
 	mic.cancel()
 	if npc.has_method("set_talking"):
 		npc.set_talking(false)
+	Sound.play_music("village_loop")
 	visible = false
 	won.emit(id)
 
@@ -790,6 +806,7 @@ func _on_escape() -> void:
 	mic.cancel()
 	if npc.has_method("set_talking"):
 		npc.set_talking(false)
+	Sound.play_music("village_loop")
 	visible = false
 	closed.emit()
 

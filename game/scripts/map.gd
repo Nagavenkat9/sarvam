@@ -46,6 +46,10 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_layout()
 	_show_info(0)
+	Sound.play_music("menu_theme")
+
+func _exit_tree() -> void:
+	Sound.stop_music()
 
 func _make_faint_spots() -> void:
 	faint_spots.clear()
@@ -327,6 +331,7 @@ func _gui_input(event: InputEvent) -> void:
 				choose_place(id)
 
 func choose_place(id: int) -> void:
+	Sound.play_sfx("button_click", -4.0)
 	hovered = id
 	_show_info(id)
 	queue_redraw()
@@ -349,6 +354,7 @@ func _toast(text: String) -> void:
 		toast.visible = false
 
 func _back() -> void:
+	Sound.play_sfx("button_click", -4.0)
 	get_tree().change_scene_to_file("res://scenes/menu.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:

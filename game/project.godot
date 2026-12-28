@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.4", "GL Compatibility")
 
 Api="*res://scripts/api.gd"
 Game="*res://scripts/game.gd"
+Sound="*res://scripts/sound.gd"
 
 [audio]
 

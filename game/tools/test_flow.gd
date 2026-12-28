@@ -406,6 +406,22 @@ func _run_step8() -> void:
 	for f in ["res://fonts/NotoSans-Regular.ttf", "res://fonts/NotoSans-Bold.ttf", "res://fonts/NotoSansTelugu-Regular.ttf", "res://fonts/NotoSansDevanagari-Regular.ttf", "res://fonts/OFL.txt", "res://CREDITS.md"]:
 		check(FileAccess.file_exists(f), "Font file present: " + f.get_file())
 	check(UiStyle.bold_font() != null and UiStyle.bold_font().has_char("A".unicode_at(0)), "Bold UI font loads")
+	# --- Sound manager ---
+	check(AudioServer.get_bus_index("Music") != -1 and AudioServer.get_bus_index("Sound") != -1, "Music and Sound buses exist")
+	check(AudioServer.get_bus_index("Mic") != -1 and AudioServer.is_bus_mute(AudioServer.get_bus_index("Mic")), "Mic bus is still muted")
+	Sound.play_music("village_loop")
+	check(Sound.current_music == "village_loop", "Sound manager plays village_loop music")
+	Sound.play_sfx("clue_found")
+	Sound.play_sfx("does_not_exist")
+	Sound.start_ambient("water_loop")
+	Sound.start_birds()
+	Sound.duck_music(true)
+	check(Sound.ducked, "Music can be ducked while someone speaks")
+	Sound.duck_music(false)
+	Sound.stop_all_ambient()
+	Sound.stop_birds()
+	Sound.stop_music()
+	check(Sound.current_music == "", "Sound manager stops music")
 
 	# --- Save, settings, unlock rules ---
 	var old_best: Dictionary = Game.best.duplicate()
@@ -434,10 +450,13 @@ func _run_step8() -> void:
 	var settings: Control = preload("res://scripts/settings.gd").new()
 	add_child(settings)
 	settings.open()
-	check(settings.visible and settings.vol_slider.value == Game.volume, "Settings opens with current volume")
-	settings.vol_slider.value = 40
-	check(Game.volume == 40 and settings.vol_label.text == "40%", "Volume slider updates Game")
-	check(absf(AudioServer.get_bus_volume_db(0) - linear_to_db(0.4)) < 0.01, "Volume is applied to the Master bus")
+	check(settings.visible and settings.music_slider.value == Game.music_volume and settings.sound_slider.value == Game.sound_volume, "Settings opens with current Music and Sound volumes")
+	settings.music_slider.value = 40
+	check(Game.music_volume == 40 and settings.music_label.text == "40%", "Music slider updates Game")
+	check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")) - linear_to_db(0.4)) < 0.01, "Music volume is applied to the Music bus")
+	settings.sound_slider.value = 70
+	check(Game.sound_volume == 70 and settings.sound_label.text == "70%", "Sound slider updates Game")
+	check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Sound")) - linear_to_db(0.7)) < 0.01, "Sound volume is applied to the Sound bus")
 	settings.full_check.button_pressed = true
 	check(Game.fullscreen, "Fullscreen toggle updates Game")
 	settings.server_edit.text = "http://example.com:9000/"
@@ -458,25 +477,28 @@ func _run_step8() -> void:
 	var cfg := ConfigFile.new()
 	check(cfg.load(Game.SAVE_PATH) == OK, "Save file loads with ConfigFile")
 	check(str(cfg.get_value("settings", "server", "")) == "http://example.com:9000", "Server address is saved")
-	check(int(cfg.get_value("settings", "volume", 0)) == 40, "Volume is saved")
+	check(int(cfg.get_value("settings", "music", 0)) == 40, "Music volume is saved")
+	check(int(cfg.get_value("settings", "sound", 0)) == 70, "Sound volume is saved")
 	check(bool(cfg.get_value("settings", "judge", false)), "Judge mode is saved")
 	check(bool(cfg.get_value("settings", "fullscreen", false)), "Fullscreen is saved")
 	check(str(cfg.get_value("game", "lang", "")) == "en", "Language is saved")
 	check(str(cfg.get_value("settings", "pixel", "")) == "strong", "Pixel mode is saved")
 	# Loading the save file restores the settings.
-	Game.volume = 100
+	Game.music_volume = 100
+	Game.sound_volume = 100
 	Game.server_url = Game.DEFAULT_SERVER
 	Game.judge = false
 	Game.fullscreen = false
 	Game.pixel_mode = "light"
 	Game.load_save()
-	check(Game.volume == 40 and Game.server_url == "http://example.com:9000" and Game.judge and Game.fullscreen and Game.pixel_mode == "strong", "load_save restores settings from user://save.cfg")
+	check(Game.music_volume == 40 and Game.sound_volume == 70 and Game.server_url == "http://example.com:9000" and Game.judge and Game.fullscreen and Game.pixel_mode == "strong", "load_save restores settings from user://save.cfg")
 	settings.queue_free()
 	# api.gd uses the address from Settings.
 	var wrong: Dictionary = await Api.health()
 	check(not wrong.ok, "api.gd uses the server address from Settings")
 	Game.set_server_url(test_server)
-	Game.set_volume(100)
+	Game.set_music_volume(100)
+	Game.set_sound_volume(100)
 	Game.set_fullscreen(false)
 	Game.set_judge(false)
 	Game.set_lang("en")
