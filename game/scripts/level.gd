@@ -16,6 +16,17 @@ const PLACE_SCENES := {
 	3: "res://scenes/places/gate.tscn",
 }
 const PuzzleStone = preload("res://scripts/puzzle_stone.gd")
+const Kit = preload("res://ui/xp_kit.gd")
+const FALLBACK_GOALS := {
+	1: "Help the minister find the mistake himself",
+	2: "Get the grain store opened",
+	3: "Show Ustad Karim the broken gate",
+}
+const FALLBACK_TITLES := {
+	1: "Let your boss shine",
+	2: "Offer gain, don't beg",
+	3: "Show, don't argue",
+}
 
 # Built-in fallback data, used when a content file is missing or incomplete.
 # The Level 2 cutscene matches content/level_02.json.
@@ -105,16 +116,26 @@ var last_near: Node = null
 
 var prompt: Label
 var toast: Label
-var clue_card: PanelContainer
+var clue_card: Control
 var clue_title: Label
 var clue_text: Label
+var clue_saved_label: Label
 var overlay: Control
+var overlay_win: Control
+var overlay_icon: Control
 var overlay_msg: Label
 var overlay_retry: Button
 var overlay_quit: Button
 var retry_call := Callable()
 var toast_serial := 0
 var card_serial := 0
+var hud: Control
+var taskbar: Control
+var goal_label: Label
+var clue_label: Label
+var clue_icon_btn: Button
+var toast_balloon: Control
+var _last_hint := ""
 
 func _ready() -> void:
 	_setup_view()
@@ -262,7 +283,14 @@ func _load_level() -> Dictionary:
 		cut = raw_cut
 	else:
 		cut = fallback.cutscene
-	return {"id": data.get("id", level_id), "clues": clues_out, "npcs": npcs_out, "cutscene": cut}
+	return {
+		"id": data.get("id", level_id),
+		"clues": clues_out,
+		"npcs": npcs_out,
+		"cutscene": cut,
+		"goal": _pick(data.get("goal", FALLBACK_GOALS.get(level_id, ""))),
+		"title": _pick(data.get("title", FALLBACK_TITLES.get(level_id, ""))),
+	}
 
 func _pick(v) -> String:
 	# Empty language falls back to English.
@@ -289,112 +317,184 @@ func _npc_name(id: String) -> String:
 
 func _build_ui() -> void:
 	var ui: CanvasLayer = $UI
+	hud = Control.new()
+	hud.name = "Hud"
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(hud)
+	ui.move_child(hud, 1)
 
+	# Thin taskbar: Start (pause), current goal, clue count, tray hints.
+	taskbar = Kit.taskbar()
+	hud.add_child(taskbar)
+	taskbar.start_pressed.connect(_open_pause)
+	taskbar.enable_hint(true)
+	taskbar.hint_pressed.connect(_on_hint_pressed)
+	taskbar.volume_pressed.connect(_open_pause)
+	taskbar.status_pressed.connect(_on_hint_pressed)
+	taskbar.task_pressed.connect(func(_id): _open_pause())
+	taskbar.set_status(Color("#E8C84A"), Kit.T("connecting"))
+	var title_txt := str(level_data.get("title", ""))
+	var task_title := Kit.T("level_word") + " " + str(level_id)
+	if title_txt != "":
+		task_title += " — " + title_txt
+	taskbar.add_task("level", task_title, "pot", true)
+	if taskbar.tasks.has("level"):
+		(taskbar.tasks["level"] as Button).custom_minimum_size = Vector2(196, 24)
+	goal_label = Kit.label("", 13, Color.WHITE)
+	goal_label.clip_text = true
+	goal_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	goal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	goal_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	goal_label.custom_minimum_size = Vector2(120, 24)
+	goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	taskbar.task_box.add_child(goal_label)
+	clue_icon_btn = Kit.icon_button("notes", {"kind": "flat", "px": 16.0, "btn": 24.0})
+	clue_icon_btn.tooltip_text = Kit.T("clue_notes")
+	clue_icon_btn.pressed.connect(_on_clue_btn_pressed)
+	taskbar.task_box.add_child(clue_icon_btn)
+	clue_label = Kit.label("", 13, Color.WHITE, true)
+	clue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	clue_label.custom_minimum_size = Vector2(92, 24)
+	clue_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	taskbar.task_box.add_child(clue_label)
+	goal_label.text = Kit.Tf("goal", [str(level_data.get("goal", ""))])
+	_update_clue_count()
+
+	# E prompt: small blue tooltip above the taskbar.
 	prompt = Label.new()
-	prompt.add_theme_font_size_override("font_size", 24)
-	prompt.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
-	prompt.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
-	prompt.add_theme_constant_override("outline_size", 10)
+	prompt.add_theme_font_override("font", Kit.bold_font())
+	prompt.add_theme_font_size_override("font_size", 14)
+	prompt.add_theme_color_override("font_color", Color.WHITE)
+	prompt.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
+	prompt.add_theme_constant_override("shadow_offset_x", 1)
+	prompt.add_theme_constant_override("shadow_offset_y", 1)
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color(0.04, 0.24, 0.57, 0.94)
+	psb.border_color = Color(1, 1, 1, 0.85)
+	psb.set_border_width_all(1)
+	psb.set_corner_radius_all(4)
+	psb.content_margin_left = 12
+	psb.content_margin_right = 12
+	psb.content_margin_top = 5
+	psb.content_margin_bottom = 5
+	prompt.add_theme_stylebox_override("normal", psb)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	prompt.offset_left = -360
-	prompt.offset_right = 360
-	prompt.offset_top = -120
-	prompt.offset_bottom = -76
+	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	prompt.visible = false
-	prompt.z_index = -1
-	ui.add_child(prompt)
+	hud.add_child(prompt)
 
-	toast = Label.new()
-	toast.add_theme_font_size_override("font_size", 22)
-	toast.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
-	toast.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
-	toast.add_theme_constant_override("outline_size", 10)
-	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	toast.offset_left = -420
-	toast.offset_right = 420
-	toast.offset_top = 24
-	toast.offset_bottom = 96
+	# Yellow balloon tips from the tray.
+	toast_balloon = Kit.balloon({"icon": "bulb"})
+	hud.add_child(toast_balloon)
+	toast = toast_balloon.label
 	toast.visible = false
-	toast.z_index = -1
-	ui.add_child(toast)
 
-	clue_card = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.17, 0.11, 0.07, 0.96)
-	sb.border_color = Color(0.72, 0.48, 0.24)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(16)
-	clue_card.add_theme_stylebox_override("panel", sb)
-	clue_card.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	clue_card.offset_left = -340
-	clue_card.offset_right = 340
-	clue_card.offset_top = -260
-	clue_card.offset_bottom = -130
+	# Found clue popup: a small Notepad window.
+	clue_card = Kit.window("", {"size": Vector2(380, 196), "icon": "notes", "pad": 10})
 	clue_card.visible = false
-	clue_card.z_index = -1
-	ui.add_child(clue_card)
-	var cv := VBoxContainer.new()
-	cv.add_theme_constant_override("separation", 6)
-	clue_card.add_child(cv)
-	clue_title = Label.new()
-	clue_title.add_theme_font_size_override("font_size", 22)
-	clue_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.45))
-	cv.add_child(clue_title)
-	clue_text = Label.new()
-	clue_text.add_theme_font_size_override("font_size", 21)
-	clue_text.add_theme_color_override("font_color", Color(0.97, 0.93, 0.84))
+	clue_card.closed.connect(func(): clue_card.visible = false)
+	hud.add_child(clue_card)
+	var page := PanelContainer.new()
+	var pg := StyleBoxFlat.new()
+	pg.bg_color = Color.WHITE
+	pg.border_color = Kit.C_INPUT_BORDER
+	pg.set_border_width_all(1)
+	pg.set_content_margin_all(10)
+	page.add_theme_stylebox_override("panel", pg)
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	clue_card.content.add_child(page)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 4)
+	page.add_child(pv)
+	clue_title = Kit.label("", 14, Color("#0A246A"), true)
+	pv.add_child(clue_title)
+	clue_text = Kit.label("", 14, Kit.C_TEXT)
 	clue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	cv.add_child(clue_text)
+	clue_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pv.add_child(clue_text)
+	clue_saved_label = Kit.label(Kit.T("clue_saved"), 12, Kit.C_DIM)
+	clue_card.content.add_child(clue_saved_label)
 
-	# Overlay for connecting, errors and the daily limit.
+	# Overlay message box for connecting, errors and the daily limit.
 	overlay = Control.new()
+	overlay.name = "Overlay"
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
 	overlay.visible = false
 	ui.add_child(overlay)
 	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.025, 0.015, 0.9)
+	dim.color = Color(0, 0, 0, 0.28)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
-	var panel := PanelContainer.new()
-	var psb := StyleBoxFlat.new()
-	psb.bg_color = Color(0.17, 0.11, 0.07, 0.98)
-	psb.border_color = Color(0.55, 0.36, 0.2)
-	psb.set_border_width_all(2)
-	psb.set_corner_radius_all(8)
-	psb.set_content_margin_all(24)
-	panel.add_theme_stylebox_override("panel", psb)
-	panel.custom_minimum_size = Vector2(560, 0)
-	center.add_child(panel)
-	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 18)
-	panel.add_child(pv)
-	overlay_msg = Label.new()
-	overlay_msg.add_theme_font_size_override("font_size", 22)
-	overlay_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	overlay_win = Kit.window("VeerOS", {"size": Vector2(470, 168), "icon": "info", "closable": false, "pad": 14})
+	center.add_child(overlay_win)
+	var orow := HBoxContainer.new()
+	orow.add_theme_constant_override("separation", 14)
+	orow.custom_minimum_size = Vector2(0, 52)
+	overlay_win.content.add_child(orow)
+	overlay_icon = Kit.icon("info", 48.0)
+	overlay_icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	orow.add_child(overlay_icon)
+	overlay_msg = Kit.label("", 14, Kit.C_TEXT)
 	overlay_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pv.add_child(overlay_msg)
+	overlay_msg.custom_minimum_size = Vector2(360, 0)
+	overlay_msg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	orow.add_child(overlay_msg)
+	var fill := Kit.spacer(0, 0)
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	overlay_win.content.add_child(fill)
 	var btns := HBoxContainer.new()
-	btns.alignment = BoxContainer.ALIGNMENT_CENTER
-	btns.add_theme_constant_override("separation", 12)
-	pv.add_child(btns)
-	overlay_retry = Button.new()
-	overlay_retry.text = "Try again"
-	overlay_retry.custom_minimum_size = Vector2(130, 44)
+	btns.alignment = BoxContainer.ALIGNMENT_END
+	btns.add_theme_constant_override("separation", 8)
+	overlay_win.content.add_child(btns)
+	overlay_retry = Kit.button("Try again", {"default": true, "min_size": Vector2(96, 25)})
 	overlay_retry.pressed.connect(_on_overlay_retry)
 	btns.add_child(overlay_retry)
-	overlay_quit = Button.new()
-	overlay_quit.text = "Quit"
-	overlay_quit.custom_minimum_size = Vector2(110, 44)
+	overlay_quit = Kit.button("Quit", {"min_size": Vector2(80, 25)})
 	overlay_quit.pressed.connect(func(): get_tree().quit())
 	btns.add_child(overlay_quit)
+	hud.resized.connect(_layout_hud)
+	_layout_hud()
+
+func _layout_hud() -> void:
+	if hud == null or taskbar == null:
+		return
+	taskbar.position = Vector2(0, hud.size.y - 30.0)
+	taskbar.size = Vector2(hud.size.x, 30.0)
+	if clue_card != null:
+		clue_card.position = Vector2(hud.size.x - clue_card.size.x - 14.0, hud.size.y - 30.0 - clue_card.size.y - 12.0)
+	if prompt != null and prompt.visible:
+		_place_prompt()
+
+func _place_prompt() -> void:
+	if prompt == null or hud == null:
+		return
+	prompt.reset_size()
+	var w: float = prompt.size.x
+	var h: float = prompt.size.y
+	prompt.position = Vector2(roundf((hud.size.x - w) * 0.5), hud.size.y - 30.0 - h - 12.0)
+
+func _update_clue_count() -> void:
+	if clue_label != null:
+		clue_label.text = Kit.Tf("clues_count", [found.size(), level_data.clues.size()])
+
+func _on_hint_pressed() -> void:
+	var text := _last_hint
+	if text == "":
+		text = Kit.Tf("find_clues_hint", [_npc_name(main_id)])
+	show_toast(text, 4.0)
+
+func _on_clue_btn_pressed() -> void:
+	if get_tree().paused or step == Step.GRADE or step == Step.CUTSCENE:
+		return
+	notes.set_clues(level_data.clues, found)
+	notes.open()
+	prompt.visible = false
+	get_tree().paused = true
 
 func _spawn_hero() -> void:
 	var m := _marker("spawn_hero")
@@ -492,24 +592,41 @@ func _end_cutscene() -> void:
 	step = Step.EXPLORE
 
 func _begin() -> void:
-	_show_overlay("Connecting to the server...", Callable(), false, false)
+	taskbar.set_status(Color("#E8C84A"), Kit.T("connecting"))
+	_show_overlay(Kit.T("connecting"), Callable(), false, false, "server")
 	var res: Dictionary = await Api.start_level(level_id, Game.lang)
 	if not res.ok:
+		taskbar.set_status(Color("#E53935"), Kit.T("server_offline"))
 		_show_overlay(res.say, _begin, true, true)
 		return
 	run_id = str(res.data.get("run_id", ""))
 	patience = int(res.data.get("patience", 5))
 	max_patience = patience
 	step = Step.EXPLORE
+	taskbar.set_status(Color("#3CD23C"), Kit.T("server_ready"))
 	_hide_overlay()
-	show_toast("Find 3 clues, then talk to " + _npc_name(main_id) + ".", 4.0)
+	show_toast(Kit.Tf("find_clues_hint", [_npc_name(main_id)]), 4.0)
 
-func _show_overlay(msg: String, retry: Callable, can_retry: bool, can_quit: bool) -> void:
+func _show_overlay(msg: String, retry: Callable, can_retry: bool, can_quit: bool, kind := "") -> void:
 	overlay_msg.text = msg
 	retry_call = retry
 	overlay_retry.visible = can_retry
 	overlay_quit.visible = can_quit
+	var title := "VeerOS"
+	if kind == "":
+		if can_retry or can_quit:
+			kind = "error"
+		else:
+			kind = "info"
+	if kind == "error":
+		title = "VeerOS — " + Kit.T("error")
+	overlay_icon.kind = kind
+	overlay_icon.queue_redraw()
+	overlay_win.set_title(title)
+	overlay_win.set_icon(kind)
 	overlay.visible = true
+	if can_retry:
+		overlay_retry.grab_focus.call_deferred()
 	get_tree().paused = true
 
 func _hide_overlay() -> void:
@@ -566,6 +683,7 @@ func _on_near_changed(target: Node) -> void:
 	else:
 		prompt.text = "E — " + target.prompt()
 		prompt.visible = true
+		_place_prompt()
 		if target.has_method("turn_to") and hero != null:
 			target.turn_to(hero.global_position)
 
@@ -582,6 +700,7 @@ func _on_clue_used(clue: Node) -> void:
 	found[clue.clue_id] = true
 	Sound.play_sfx("clue_found", -3.0)
 	notes.set_clues(level_data.clues, found)
+	_update_clue_count()
 	_show_clue_card(clue.title, clue.text)
 	if stone != null:
 		stone.clues_ready = found.has("clay") and found.has("pot")
@@ -673,7 +792,7 @@ func _on_notes_closed() -> void:
 
 func _finish() -> void:
 	prompt.visible = false
-	_show_overlay("Counting your score...", Callable(), false, false)
+	_show_overlay(Kit.T("counting"), Callable(), false, false, "result")
 	var res: Dictionary = await Api.finish(run_id)
 	if not res.ok:
 		if res.error == "limit":
@@ -725,10 +844,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func show_toast(text: String, seconds := 3.0) -> void:
 	toast_serial += 1
 	var my := toast_serial
+	_last_hint = text
 	toast.text = text
 	toast.visible = true
+	if taskbar != null and toast_balloon != null:
+		var gr: Rect2 = taskbar.hint_btn.get_global_rect()
+		var anchor := Rect2(gr.position - hud.global_position, gr.size)
+		toast_balloon.popup(text, anchor, {"icon": "bulb", "dir": "down", "seconds": seconds, "max_w": 340.0})
+		Sound.play_sfx("balloon", -7.0)
 	await get_tree().create_timer(seconds).timeout
-	if my == toast_serial:
+	if my == toast_serial and toast != null:
 		toast.visible = false
 
 func _show_clue_card(title: String, text: String) -> void:
@@ -736,7 +861,10 @@ func _show_clue_card(title: String, text: String) -> void:
 	var my := card_serial
 	clue_title.text = title
 	clue_text.text = text
+	clue_card.set_title(Kit.Tf("clue_found_title", [title]))
 	clue_card.visible = true
+	clue_card.open()
+	_layout_hud()
 	await get_tree().create_timer(6.0).timeout
-	if my == card_serial:
+	if my == card_serial and clue_card != null:
 		clue_card.visible = false

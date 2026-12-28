@@ -175,6 +175,7 @@ const STR := {
 	"counting": ["Counting your score...", "మీ స్కోరును లెక్కిస్తోంది...", "आपका स्कोर गिना जा रहा है..."],
 	"clue_found_title": ["%s - Notepad", "%s - నోట్‌ప్యాడ్", "%s - नोटपैड"],
 	"clue_saved": ["Saved to Clue Notes (Tab)", "సూచనల పుస్తకంలో భద్రపరచబడింది (Tab)", "सुराग नोट्स में सहेजा गया (Tab)"],
+	"find_clues_hint": ["Find 3 clues, then talk to %s.", "3 సూచనలు కనుగొని, తర్వాత %s తో మాట్లాడండి.", "3 सुराग खोजें, फिर %s से बात करें।"],
 	"boot_starting": ["Starting VeerOS...", "VeerOS ప్రారంభమవుతోంది...", "VeerOS शुरू हो रहा है..."],
 	"boot_skip": ["Press any key to skip", "దాటవేయడానికి ఏదైనా కీ నొక్కండి", "छोड़ने के लिए कोई भी कुंजी दबाएँ"],
 	"level_1": ["Let your boss shine", "మీ బాస్‌ను మెరిపించండి", "अपने बॉस को चमकने दें"],
