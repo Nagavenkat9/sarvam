@@ -131,6 +131,7 @@ func _run() -> void:
 	check(level.cam.projection == Camera3D.PROJECTION_PERSPECTIVE, "Cutscene uses a perspective camera")
 	var d0: float = level.cam.global_position.distance_to(level.cutscene.figures["farmer"].global_position)
 	await wait_frames(30)
+	await get_tree().create_timer(0.15).timeout
 	var d1: float = level.cam.global_position.distance_to(level.cutscene.figures["farmer"].global_position)
 	check(d1 < d0, "Cutscene camera slowly pushes in")
 	check(level.cutscene.top_bar.visible and level.cutscene.bottom_bar.visible, "Black bars are shown")

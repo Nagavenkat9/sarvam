@@ -65,6 +65,7 @@ const STR := {
 	"click_play": ["Click to play.", "ఆడటానికి నొక్కండి.", "खेलने के लिए क्लिक करें।"],
 	"click_more": ["Click to see more.", "మరింత చూడటానికి నొక్కండి.", "और देखने के लिए क्लिक करें।"],
 	"modes": ["Modes", "స్థాయిలు", "स्तर"],
+	"under_mist": ["Under mist", "పొగమంచులో", "धुंध में"],
 	"mist_note": ["42 places sleep under the mist.", "42 ప్రదేశాలు పొగమంచులో నిద్రిస్తున్నాయి.", "42 जगहें धुंध में सोती हैं।"],
 	"level_ready": ["Levels 1, 2 and 3 are ready.", "స్థాయిలు 1, 2, 3 సిద్ధంగా ఉన్నాయి.", "स्तर 1, 2 और 3 तैयार हैं।"],
 	"toast_locked": ["Locked: %s", "లాక్: %s", "लॉक: %s"],
