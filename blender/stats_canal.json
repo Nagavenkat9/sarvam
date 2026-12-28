@@ -1,0 +1,218 @@
+{
+  "canal_gate": {
+    "tris": 10644,
+    "limit": 25000,
+    "blender_min": [
+      -4.26,
+      -1.6,
+      0.0
+    ],
+    "blender_max": [
+      4.26,
+      1.6,
+      6.645
+    ],
+    "godot_min": [
+      -4.26,
+      0.0,
+      -1.6
+    ],
+    "godot_max": [
+      4.26,
+      6.645,
+      1.6
+    ],
+    "objects": [
+      "canal_gate"
+    ]
+  },
+  "trench": {
+    "tris": 2954,
+    "limit": 15000,
+    "blender_min": [
+      -3.0,
+      -1.043,
+      0.0
+    ],
+    "blender_max": [
+      3.0,
+      1.038,
+      1.006
+    ],
+    "godot_min": [
+      -3.0,
+      0.0,
+      -1.038
+    ],
+    "godot_max": [
+      3.0,
+      1.006,
+      1.043
+    ],
+    "objects": [
+      "trench"
+    ]
+  },
+  "trench_props": {
+    "tris": 5644,
+    "limit": 15000,
+    "blender_min": [
+      -3.0,
+      -1.164,
+      0.0
+    ],
+    "blender_max": [
+      3.0,
+      1.07,
+      1.695
+    ],
+    "godot_min": [
+      -3.0,
+      0.0,
+      -1.07
+    ],
+    "godot_max": [
+      3.0,
+      1.695,
+      1.164
+    ],
+    "objects": [
+      "trench_props"
+    ]
+  },
+  "clay_gate": {
+    "tris": 1098,
+    "limit": 2500,
+    "blender_min": [
+      -0.411,
+      -0.3,
+      0.0
+    ],
+    "blender_max": [
+      0.416,
+      0.303,
+      0.64
+    ],
+    "godot_min": [
+      -0.411,
+      0.0,
+      -0.303
+    ],
+    "godot_max": [
+      0.416,
+      0.64,
+      0.3
+    ],
+    "objects": [
+      "clay_gate"
+    ]
+  },
+  "clay_gate_broken": {
+    "tris": 1288,
+    "limit": 2500,
+    "blender_min": [
+      -0.411,
+      -0.302,
+      0.0
+    ],
+    "blender_max": [
+      0.513,
+      0.303,
+      0.465
+    ],
+    "godot_min": [
+      -0.411,
+      0.0,
+      -0.303
+    ],
+    "godot_max": [
+      0.513,
+      0.465,
+      0.302
+    ],
+    "objects": [
+      "clay_gate_broken"
+    ]
+  },
+  "clay_bank": {
+    "tris": 1652,
+    "limit": 2500,
+    "blender_min": [
+      -0.723,
+      -0.588,
+      -0.09
+    ],
+    "blender_max": [
+      0.72,
+      0.425,
+      0.5
+    ],
+    "godot_min": [
+      -0.723,
+      -0.09,
+      -0.425
+    ],
+    "godot_max": [
+      0.72,
+      0.5,
+      0.588
+    ],
+    "objects": [
+      "clay_bank"
+    ]
+  },
+  "water_pot": {
+    "tris": 966,
+    "limit": 2500,
+    "blender_min": [
+      -0.292,
+      -0.288,
+      0.0
+    ],
+    "blender_max": [
+      0.292,
+      0.288,
+      0.633
+    ],
+    "godot_min": [
+      -0.292,
+      0.0,
+      -0.288
+    ],
+    "godot_max": [
+      0.292,
+      0.633,
+      0.288
+    ],
+    "objects": [
+      "water_pot"
+    ]
+  },
+  "writing_seat": {
+    "tris": 1864,
+    "limit": 2500,
+    "blender_min": [
+      -0.7,
+      -0.51,
+      0.0
+    ],
+    "blender_max": [
+      0.7,
+      0.35,
+      0.724
+    ],
+    "godot_min": [
+      -0.7,
+      0.0,
+      -0.35
+    ],
+    "godot_max": [
+      0.7,
+      0.724,
+      0.51
+    ],
+    "objects": [
+      "writing_seat"
+    ]
+  }
+}
