@@ -420,7 +420,7 @@ def make_obj(name, verts, faces, mat, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1,
 
 
 def box(name, size, loc, mat, rot=(0, 0, 0), parent=None, obj_loc=(0, 0, 0),
-        bevel=0.015, smooth=True, bevel_segments=2):
+        bevel=0.015, smooth=True, bevel_segments=1):
     v, f = box_geo(*size)
     bv = min(bevel, 0.35 * min(size)) if bevel > 0 else 0.0
     return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent, obj_loc=obj_loc,
@@ -428,7 +428,7 @@ def box(name, size, loc, mat, rot=(0, 0, 0), parent=None, obj_loc=(0, 0, 0),
 
 
 def tapered_box(name, sx0, sy0, sx1, sy1, h, loc, mat, rot=(0, 0, 0), off=(0, 0), parent=None,
-                bevel=0.015, smooth=True, bevel_segments=2):
+                bevel=0.015, smooth=True, bevel_segments=1):
     v, f = tapered_box_geo(sx0, sy0, sx1, sy1, h, off)
     bv = min(bevel, 0.35 * min(sx0, sy0, sx1, sy1, h)) if bevel > 0 else 0.0
     return make_obj(name, v, f, mat, loc=loc, rot=rot, parent=parent,
@@ -437,7 +437,7 @@ def tapered_box(name, sx0, sy0, sx1, sy1, h, loc, mat, rot=(0, 0, 0), off=(0, 0)
 
 def cyl(name, r_bottom, r_top, height, loc, mat, sides=8, rot=(0, 0, 0),
         scale_xy=(1.0, 1.0), cap_bottom=True, cap_top=True, phase=0.0, parent=None,
-        bevel=0.012, smooth=True, bevel_segments=2):
+        bevel=0.012, smooth=True, bevel_segments=1):
     v, f = cyl_geo(r_bottom, r_top, height, sides, cap_bottom, cap_top, scale_xy, phase)
     radii = [r for r in (r_bottom, r_top) if r > 1e-6]
     bv = min(bevel, 0.3 * min(min(radii), height)) if bevel > 0 and radii else 0.0
@@ -470,7 +470,7 @@ def ring(name, r_in, r_out, width, loc, mat, segs=12, rot=(0, 0, 0),
 
 
 def prism(name, poly_xy, depth, loc, mat, rot=(0, 0, 0), centered=False, parent=None,
-          bevel=0.012, smooth=True, bevel_segments=2):
+          bevel=0.012, smooth=True, bevel_segments=1):
     v, f = prism_geo(poly_xy, depth, centered)
     xs = [p[0] for p in poly_xy]
     ys = [p[1] for p in poly_xy]
@@ -487,7 +487,7 @@ def flat_poly(name, pts, z, mat, parent=None):
 
 
 def beam_box(name, p0, p1, w0, h0, mat, w1=None, h1=None, up=(0, 0, 1), parent=None,
-             bevel=0.01, smooth=True, bevel_segments=2):
+             bevel=0.01, smooth=True, bevel_segments=1):
     """Tapered box beam from p0 to p1. w = width across, h = thickness along `up`."""
     if w1 is None:
         w1 = w0
@@ -678,6 +678,525 @@ def add_vertex_colors(obj, variation=0.10, tint=0.025, seed=0.0):
             g = min(1.0, max(0.0, bright * (1.0 + tint * (low3 - 0.5) * 2.0)))
             b = min(1.0, max(0.0, bright * (1.0 - tint * (low - 0.5) * 2.0)))
             ca.data[li].color = (r, g, b, 1.0)
+
+
+# ---------------------------------------------------------------------------
+# High-detail building helpers: curved roof tiles, brick patches, garlands, etc.
+# ---------------------------------------------------------------------------
+
+def curved_tile_geo(width, length, sag, thickness=0.03, arc_segs=5, length_segs=1, flare=1.06):
+    """Curved barrel tile along +Y (upper end y=0, lower/eave end y=length), convex +Z."""
+    R = (width * width / 4.0 + sag * sag) / (2.0 * sag)
+    half = math.asin(min(1.0, (width / 2.0) / R))
+    zc = -(R - sag)
+
+    def arc_pt(a, y, rad):
+        return (rad * math.sin(a), y, zc + rad * math.cos(a))
+
+    outer, inner = [], []
+    for j in range(length_segs + 1):
+        t = j / length_segs
+        y = length * t
+        f = 1.0 + (flare - 1.0) * t
+        ro, ri = [], []
+        for i in range(arc_segs + 1):
+            a = -half + 2.0 * half * i / arc_segs
+            ro.append(arc_pt(a, y, R * f))
+            ri.append(arc_pt(a, y, (R - thickness) * f))
+        outer.append(ro)
+        inner.append(ri)
+    verts = []
+    idx_o, idx_i = {}, {}
+    for j in range(length_segs + 1):
+        for i in range(arc_segs + 1):
+            idx_o[(i, j)] = len(verts)
+            verts.append(outer[j][i])
+    for j in range(length_segs + 1):
+        for i in range(arc_segs + 1):
+            idx_i[(i, j)] = len(verts)
+            verts.append(inner[j][i])
+    faces = []
+    for j in range(length_segs):
+        for i in range(arc_segs):
+            faces.append((idx_o[(i, j)], idx_o[(i + 1, j)], idx_o[(i + 1, j + 1)], idx_o[(i, j + 1)]))
+            faces.append((idx_i[(i, j)], idx_i[(i, j + 1)], idx_i[(i + 1, j + 1)], idx_i[(i + 1, j)]))
+    for j in range(length_segs):
+        for i in (0, arc_segs):
+            faces.append((idx_o[(i, j)], idx_o[(i, j + 1)], idx_i[(i, j + 1)], idx_i[(i, j)]))
+    for j in (0, length_segs):
+        for i in range(arc_segs):
+            faces.append((idx_o[(i, j)], idx_i[(i, j)], idx_i[(i + 1, j)], idx_o[(i + 1, j)]))
+    return verts, faces
+
+
+def add_curved_tile(objs, name, p_top, p_bottom, width, mat, normal_hint, sag=None,
+                    thickness=0.03, arc_segs=5, length_segs=1, flare=1.06):
+    """Place one curved barrel tile from p_top (upper end) to p_bottom (lower/eave end)."""
+    p_top, p_bottom = Vector(p_top), Vector(p_bottom)
+    y_axis = p_bottom - p_top
+    L = y_axis.length
+    if L < 1e-6:
+        return
+    y_axis.normalize()
+    n = Vector(normal_hint)
+    n = n - y_axis * n.dot(y_axis)
+    if n.length < 1e-6:
+        n = Vector((0, 0, 1))
+    n.normalize()
+    x_axis = y_axis.cross(n).normalized()
+    if sag is None:
+        sag = width * 0.42
+    v, f = curved_tile_geo(width, L, sag, thickness, arc_segs, length_segs, flare)
+    wv = []
+    for (lx, ly, lz) in v:
+        q = p_top + x_axis * lx + y_axis * ly + n * lz
+        wv.append((q.x, q.y, q.z))
+    objs.append(make_obj(name, wv, f, mat, smooth=True, recalc=True))
+
+
+def _tile_mat(r, c, mats=("terracotta", "terracotta", "terracotta_light", "terracotta", "terracotta_light")):
+    return mats[(r * 3 + c * 5 + (r * c) % 3) % len(mats)]
+
+
+def add_tiled_gable_roof(objs, x_half, y_front, y_back, z_eave, z_ridge, rows=5, cols=9,
+                         tile_w=None, mats=("terracotta", "terracotta", "terracotta_light", "terracotta", "terracotta_light"),
+                         ridge_mat="terracotta_dark", finial_mat="gold", finials=True, finial_scale=1.0,
+                         bargeboards=True, rafters=0, deck=True, tile_thick=0.03, arc_segs=4):
+    """Gable roof with a base deck, individual curved barrel tiles in rows, ridge tiles,
+    bargeboards, rafters and finials."""
+    y_ridge = (y_front + y_back) / 2.0
+    if tile_w is None:
+        tile_w = 2.0 * x_half / cols * 1.10
+    for side, y_eave in (("front", y_front), ("back", y_back)):
+        dy = y_ridge - y_eave
+        dz = z_ridge - z_eave
+        L = math.hypot(dy, dz)
+        sgn = 1.0 if dy > 0 else -1.0
+        n = Vector((0.0, -dz * sgn / L, abs(dy) / L))
+        # base deck slab
+        if deck:
+            a = Vector((-x_half, y_eave, z_eave))
+            b = Vector((x_half, y_eave, z_eave))
+            c = Vector((x_half, y_ridge, z_ridge))
+            d = Vector((-x_half, y_ridge, z_ridge))
+            objs.append(slab_quad("roof_deck", a, b, c, d, n, 0.10, "terracotta_dark"))
+        # tiles: row 0 at the ridge, row rows-1 at the eave
+        for r in range(rows):
+            t_top = r / rows
+            t_bot = min(1.0, (r + 1) / rows + 0.07)
+            off = 0.040 + (rows - 1 - r) * 0.008
+            for c in range(cols):
+                xc = -x_half + (c + 0.5) * 2.0 * x_half / cols
+                p_top = Vector((xc, y_ridge + (y_eave - y_ridge) * t_top, z_ridge + (z_eave - z_ridge) * t_top)) + n * off
+                p_bot = Vector((xc, y_ridge + (y_eave - y_ridge) * t_bot, z_ridge + (z_eave - z_ridge) * t_bot)) + n * off
+                add_curved_tile(objs, "roof_tile", p_top, p_bot, tile_w, _tile_mat(r, c, mats), n,
+                                thickness=tile_thick, arc_segs=arc_segs)
+        # bargeboards along the gable ends
+        if bargeboards:
+            for sx in (-1, 1):
+                p0 = Vector((sx * (x_half + 0.01), y_eave, z_eave + 0.02))
+                p1 = Vector((sx * (x_half + 0.01), y_ridge, z_ridge + 0.02))
+                objs.append(beam_box("bargeboard", p0, p1, 0.09, 0.24, "wood", bevel=0.015))
+        # rafters under the eave
+        if rafters:
+            for k in range(rafters):
+                xr = -x_half + 0.25 + (2.0 * x_half - 0.5) * k / max(1, rafters - 1)
+                p0 = Vector((xr, y_eave + 0.05, z_eave - 0.10))
+                p1 = Vector((xr, y_eave + (y_ridge - y_eave) * 0.22, z_eave + (z_ridge - z_eave) * 0.22 - 0.10))
+                objs.append(beam_box("rafter", p0, p1, 0.08, 0.10, "wood", bevel=0.012))
+    # ridge tiles along X
+    off_ridge = 0.040 + (rows - 1) * 0.008 + 0.015
+    n_r = max(2, int(round((2.0 * x_half + 0.16) / 0.55)))
+    seg = (2.0 * x_half + 0.16) / n_r
+    for k in range(n_r):
+        x0 = -x_half - 0.08 + k * seg
+        p_top = Vector((x0, y_ridge, z_ridge + off_ridge))
+        p_bot = Vector((x0 + seg * 1.08, y_ridge, z_ridge + off_ridge))
+        add_curved_tile(objs, "ridge_tile", p_top, p_bot, 0.30, ridge_mat, (0, 0, 1), sag=0.14,
+                        thickness=0.035, arc_segs=4)
+    if finials:
+        for sx in (-1, 1):
+            fx = sx * (x_half + 0.06)
+            fz = z_ridge + off_ridge + 0.06
+            objs.append(cyl("finial_base", 0.11 * finial_scale, 0.09 * finial_scale, 0.10 * finial_scale,
+                            (fx, y_ridge, fz), ridge_mat, sides=8, bevel=0.012))
+            objs.append(uvsphere("finial_pot", 0.115 * finial_scale, (fx, y_ridge, fz + 0.17 * finial_scale),
+                                 ridge_mat, segs=10, rings=6, scale=(1.0, 1.0, 0.85)))
+            objs.append(cyl("finial_spike", 0.055 * finial_scale, 0.0, 0.26 * finial_scale,
+                            (fx, y_ridge, fz + 0.25 * finial_scale), finial_mat, sides=8, bevel=0.0))
+
+
+def add_tiled_hipped_roof(objs, x_eave, y_front, y_back, x_ridge, z_eave, z_ridge,
+                          rows_front=5, cols_front=9, rows_side=4, cols_side=5,
+                          mats=("terracotta", "terracotta", "terracotta_light", "terracotta", "terracotta_light"),
+                          ridge_mat="terracotta_dark", finial_mat="gold", finials=True, finial_scale=1.0,
+                          fascia=True, tile_thick=0.03, arc_segs=4):
+    """Hipped roof with a base deck, individual curved tiles on all four slopes, ridge tiles,
+    hip tiles, fascia boards and finials."""
+    y_ridge = (y_front + y_back) / 2.0
+    # front and back slopes (trapezoids)
+    for side, y_eave in (("front", y_front), ("back", y_back)):
+        dy = y_ridge - y_eave
+        dz = z_ridge - z_eave
+        L = math.hypot(dy, dz)
+        sgn = 1.0 if dy > 0 else -1.0
+        n = Vector((0.0, -dz * sgn / L, abs(dy) / L))
+        # deck
+        a = Vector((-x_eave, y_eave, z_eave))
+        b = Vector((x_eave, y_eave, z_eave))
+        c = Vector((x_ridge, y_ridge, z_ridge))
+        d = Vector((-x_ridge, y_ridge, z_ridge))
+        objs.append(slab_quad("roof_deck", a, b, c, d, n, 0.10, "terracotta_dark"))
+        tile_w = 2.0 * x_eave / cols_front * 1.10
+        for r in range(rows_front):
+            t_top = r / rows_front
+            t_bot = min(1.0, (r + 1) / rows_front + 0.07)
+            off = 0.040 + (rows_front - 1 - r) * 0.008
+            for c in range(cols_front):
+                xe = -x_eave + (c + 0.5) * 2.0 * x_eave / cols_front
+                xr = xe * (x_ridge / x_eave)
+                p_ridge = Vector((xr, y_ridge, z_ridge))
+                p_eave = Vector((xe, y_eave, z_eave))
+                p_top = p_ridge.lerp(p_eave, t_top) + n * off
+                p_bot = p_ridge.lerp(p_eave, t_bot) + n * off
+                add_curved_tile(objs, "roof_tile", p_top, p_bot, tile_w, _tile_mat(r, c, mats), n,
+                                thickness=tile_thick, arc_segs=arc_segs)
+    # side slopes (triangles)
+    for sx in (-1, 1):
+        dx = x_ridge - x_eave
+        dz = z_ridge - z_eave
+        L = math.hypot(dx, dz)
+        n = Vector((sx * dz / L, 0.0, -dx / L))
+        # deck triangle
+        a = Vector((sx * x_eave, y_front, z_eave))
+        b = Vector((sx * x_eave, y_back, z_eave))
+        c = Vector((sx * x_ridge, y_ridge, z_ridge))
+        objs.append(make_obj("roof_deck_tri", [tuple(a), tuple(b), tuple(c), tuple(a - n * 0.10), tuple(b - n * 0.10), tuple(c - n * 0.10)],
+                             [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], "terracotta_dark", smooth=True))
+        tile_w = (y_back - y_front) / cols_side * 1.10
+        for r in range(rows_side):
+            t_top = r / rows_side
+            t_bot = min(1.0, (r + 1) / rows_side + 0.08)
+            off = 0.040 + (rows_side - 1 - r) * 0.008
+            for c in range(cols_side):
+                ye = y_front + (c + 0.5) * (y_back - y_front) / cols_side
+                p_ridge = Vector((sx * x_ridge, y_ridge, z_ridge))
+                p_eave = Vector((sx * x_eave, ye, z_eave))
+                p_top = p_ridge.lerp(p_eave, t_top) + n * off
+                p_bot = p_ridge.lerp(p_eave, t_bot) + n * off
+                add_curved_tile(objs, "roof_tile", p_top, p_bot, tile_w, _tile_mat(r, c + 2, mats), n,
+                                thickness=tile_thick, arc_segs=arc_segs)
+    # ridge tiles along X
+    off_ridge = 0.040 + (rows_front - 1) * 0.008 + 0.015
+    n_r = max(2, int(round((2.0 * x_ridge + 0.20) / 0.55)))
+    seg = (2.0 * x_ridge + 0.20) / n_r
+    for k in range(n_r):
+        x0 = -x_ridge - 0.10 + k * seg
+        p_top = Vector((x0, y_ridge, z_ridge + off_ridge))
+        p_bot = Vector((x0 + seg * 1.08, y_ridge, z_ridge + off_ridge))
+        add_curved_tile(objs, "ridge_tile", p_top, p_bot, 0.30, ridge_mat, (0, 0, 1), sag=0.14,
+                        thickness=0.035, arc_segs=4)
+    # hip tiles from ridge ends to eave corners
+    for sx in (-1, 1):
+        for sy, y_eave in ((-1, y_front), (1, y_back)):
+            p_ridge = Vector((sx * (x_ridge + 0.02), y_ridge, z_ridge + off_ridge + 0.02))
+            p_eave = Vector((sx * (x_eave + 0.04), y_eave + sy * 0.04, z_eave + 0.06))
+            n_hip = 3
+            for k in range(n_hip):
+                a = p_ridge.lerp(p_eave, k / n_hip)
+                b = p_ridge.lerp(p_eave, (k + 1) / n_hip + 0.03)
+                add_curved_tile(objs, "hip_tile", a, b, 0.26, ridge_mat, (sx * 0.5, sy * 0.5, 1.0), sag=0.12,
+                                thickness=0.03, arc_segs=4)
+    # fascia boards along the eaves
+    if fascia:
+        for sy, y_eave in ((-1, y_front), (1, y_back)):
+            objs.append(beam_box("fascia", (-x_eave - 0.02, y_eave, z_eave - 0.02), (x_eave + 0.02, y_eave, z_eave - 0.02),
+                                 0.08, 0.16, "wood", bevel=0.012))
+        for sx in (-1, 1):
+            objs.append(beam_box("fascia_side", (sx * x_eave, y_front - 0.02, z_eave - 0.02), (sx * x_eave, y_back + 0.02, z_eave - 0.02),
+                                 0.08, 0.16, "wood", bevel=0.012))
+    if finials:
+        for sx in (-1, 1):
+            fx = sx * (x_ridge + 0.12)
+            fz = z_ridge + off_ridge + 0.06
+            objs.append(cyl("finial_base", 0.11 * finial_scale, 0.09 * finial_scale, 0.10 * finial_scale,
+                            (fx, y_ridge, fz), ridge_mat, sides=8, bevel=0.012))
+            objs.append(uvsphere("finial_pot", 0.115 * finial_scale, (fx, y_ridge, fz + 0.17 * finial_scale),
+                                 ridge_mat, segs=10, rings=6, scale=(1.0, 1.0, 0.85)))
+            objs.append(cyl("finial_spike", 0.055 * finial_scale, 0.0, 0.26 * finial_scale,
+                            (fx, y_ridge, fz + 0.25 * finial_scale), finial_mat, sides=8, bevel=0.0))
+
+
+def add_brick_patch(objs, corner, width, height, facing="-Y", plaster_mat="limewash", seed=0,
+                    courses=4, cols=3, brick_mats=("brick", "terracotta", "brick", "terracotta_light")):
+    """Cracked plaster patch showing brick courses. corner = (x, y, z) bottom-centre on the wall."""
+    cx, cy, cz = corner
+    if facing == "-Y":
+        u, n = Vector((1, 0, 0)), Vector((0, -1, 0))
+    elif facing == "+X":
+        u, n = Vector((0, 1, 0)), Vector((1, 0, 0))
+    else:  # -X
+        u, n = Vector((0, -1, 0)), Vector((-1, 0, 0))
+    base = Vector((cx, cy, cz))
+    # dark mortar backing
+    bw = width / cols
+    bh = height / courses
+    back_c = base + Vector((0, 0, height / 2.0)) + n * 0.004
+    if facing == "-Y":
+        objs.append(box("brick_back", (width * 1.04, 0.02, height * 1.04), tuple(back_c), "terracotta_dark", bevel=0.0))
+    else:
+        objs.append(box("brick_back", (0.02, width * 1.04, height * 1.04), tuple(back_c), "terracotta_dark", bevel=0.0))
+    # individual bricks
+    for r in range(courses):
+        offset = 0.5 * bw if r % 2 else 0.0
+        for c in range(cols + 1):
+            h = math.sin((r * 7 + c * 13 + seed * 3) * 1.7) * 43758.5453
+            h = h - math.floor(h)
+            if h < 0.12:
+                continue
+            uu = -width / 2.0 + (c + 0.5) * bw - offset * 0.5
+            if uu < -width / 2.0 + 0.02 or uu > width / 2.0 - 0.02:
+                continue
+            ww = bw * (0.86 + 0.08 * h)
+            hh = bh * 0.80
+            zz = cz + (r + 0.5) * bh
+            depth = 0.035 + 0.015 * h
+            mat = brick_mats[(r * 3 + c + seed) % len(brick_mats)]
+            ctr = base + u * uu + Vector((0, 0, (r + 0.5) * bh - height / 2.0)) + n * (depth / 2.0 + 0.012)
+            if facing == "-Y":
+                objs.append(box("brick", (ww, depth, hh), tuple(ctr), mat, bevel=0.008))
+            else:
+                objs.append(box("brick", (depth, ww, hh), tuple(ctr), mat, bevel=0.008))
+    # jagged plaster chunks around the edges
+    for k in range(5):
+        h = math.sin((k * 17 + seed * 5) * 2.3) * 43758.5453
+        h = h - math.floor(h)
+        h2 = math.sin((k * 29 + seed * 7) * 1.1) * 43758.5453
+        h2 = h2 - math.floor(h2)
+        uu = (h - 0.5) * width * 1.15
+        zz = (h2 - 0.5) * height * 1.15
+        cw = 0.10 + 0.10 * h2
+        ch = 0.08 + 0.10 * h
+        ctr = base + u * uu + Vector((0, 0, zz)) + n * 0.035
+        if facing == "-Y":
+            objs.append(box("plaster_chunk", (cw, 0.05, ch), tuple(ctr), plaster_mat, rot=(0, 0.3 * (h - 0.5), 0), bevel=0.012))
+        else:
+            objs.append(box("plaster_chunk", (0.05, cw, ch), tuple(ctr), plaster_mat, rot=(0.3 * (h - 0.5), 0, 0), bevel=0.012))
+
+
+def add_garland(objs, p0, p1, sag=0.35, leaves=18, flowers=3, leaf_size=0.095, flower_r=0.055,
+                leaf_mats=("leaf", "leaf_dark", "leaf_light"), flower_mats=("marigold", "turmeric")):
+    """Hanging mango-leaf garland with marigold flowers between p0 and p1."""
+    p0, p1 = Vector(p0), Vector(p1)
+    n = leaves
+    # string
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        p = p0.lerp(p1, t)
+        p.z -= sag * math.sin(t * math.pi)
+        pts.append(p)
+    # thin string ribbon along the swag (2 rows, double-sided)
+    sv = []
+    for i, p in enumerate(pts):
+        sv.append((p.x, p.y, p.z + 0.012))
+        sv.append((p.x, p.y, p.z - 0.012))
+    sf = []
+    for i in range(n):
+        a = i * 2
+        b = (i + 1) * 2
+        sf.append((a, b, b + 1, a + 1))
+    objs.append(make_obj("garland_string", sv, sf, "sack_dark", recalc=False, flat=True))
+    # leaves (folded quads, double-sided)
+    for i in range(n):
+        t = (i + 0.5) / n
+        p = p0.lerp(p1, t)
+        p.z -= sag * math.sin(t * math.pi)
+        mat = leaf_mats[i % len(leaf_mats)]
+        ang = (i * 2.399) % (2.0 * math.pi)
+        # leaf points mostly downward with a slight sideways twist
+        dx = math.cos(ang) * 0.35
+        dy = -0.25 - 0.15 * math.sin(ang)
+        L = leaf_size * (0.85 + 0.3 * ((i * 7) % 5) / 4.0)
+        w = L * 0.42
+        tip = p + Vector((dx * L, dy * L, -L * 1.15))
+        side = Vector((w, 0.02, 0.0))
+        mid = p.lerp(tip, 0.45) + Vector((0, -0.02, 0.0))
+        v = [tuple(p), tuple(mid + side), tuple(tip), tuple(mid - side), tuple(mid + Vector((0, -0.025, 0.0)))]
+        f = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
+        objs.append(make_obj("mango_leaf", v, f, mat, recalc=False, flat=True))
+    # marigold flowers
+    for k in range(flowers):
+        t = (k + 0.5) / flowers
+        p = p0.lerp(p1, t)
+        p.z -= sag * math.sin(t * math.pi) + 0.035
+        mat = flower_mats[k % len(flower_mats)]
+        objs.append(uvsphere("marigold", flower_r, tuple(p), mat, segs=7, rings=4, scale=(1.0, 1.0, 0.9)))
+        objs.append(uvsphere("marigold_top", flower_r * 0.55, tuple(p + Vector((0, -0.02, 0.02))), "gold",
+                             segs=5, rings=3))
+
+
+def add_tulsi(objs, loc, scale=1.0, pot_mat="terracotta", pedestal=True, pedestal_mat="stone_dark"):
+    """Tulsi pot on a small stone pedestal with a leafy plant."""
+    x, y, z = loc
+    s = scale
+    if pedestal:
+        objs.append(box("tulsi_pedestal", (0.36 * s, 0.36 * s, 0.30 * s), (x, y, z + 0.15 * s), pedestal_mat, bevel=0.03, bevel_segments=1))
+        objs.append(box("tulsi_pedestal_top", (0.40 * s, 0.40 * s, 0.05 * s), (x, y, z + 0.32 * s), "stone", bevel=0.015))
+        z += 0.345 * s
+    # pot (lathe profile)
+    specs = [(0.0, 0.13, 0.13), (0.08, 0.20, 0.20), (0.20, 0.23, 0.23), (0.32, 0.18, 0.18), (0.38, 0.17, 0.17), (0.42, 0.20, 0.20)]
+    rings = []
+    for (zz, rx, ry) in specs:
+        rings.append(ellipse_ring(x, y, z + zz * s, rx * s, ry * s, n=14))
+    objs.append(loft("tulsi_pot", rings, pot_mat, cap_start=True, cap_end=False))
+    objs.append(cyl("tulsi_soil", 0.165 * s, 0.165 * s, 0.03 * s, (x, y, z + 0.39 * s), "wood", sides=12, bevel=0.0))
+    # stem + leaves
+    top = Vector((x, y, z + 0.95 * s))
+    objs.append(capsule("tulsi_stem", (x, y, z + 0.40 * s), top, 0.022 * s, 0.014 * s, "leaf_dark", sides=6, cap_rings=2, body_rings=2))
+    for k in range(8):
+        a = k * 2.399
+        hh = 0.46 + 0.42 * ((k * 5) % 7) / 6.0
+        rr = 0.10 + 0.16 * ((k * 3) % 5) / 4.0
+        p = Vector((x + math.cos(a) * rr * s, y + math.sin(a) * rr * s, z + hh * s))
+        mat = ("leaf", "leaf_light", "leaf_dark")[k % 3]
+        objs.append(uvsphere("tulsi_leaf", 0.078 * s, tuple(p), mat, segs=6, rings=4, scale=(1.0, 0.55, 0.85),
+                             rot=(0.3 * math.sin(a), 0.3 * math.cos(a), a)))
+
+
+def add_string_cot(objs, loc, rot_z=0.0, length=1.65, width=0.72, height=0.46, frame_mat="wood",
+                   weave_mat="sack", weave_dark="sack_dark", pillow=True, pillow_mat="limewash"):
+    """Woven string cot (charpai) with turned legs, frame, woven bed and bolster."""
+    lx, ly, lz = loc
+    c, s = math.cos(rot_z), math.sin(rot_z)
+
+    def T(px, py, pz):
+        return Vector((lx + px * c - py * s, ly + px * s + py * c, lz + pz))
+
+    hl, hw = length / 2.0, width / 2.0
+    # legs (4) with slight taper
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            px, py = sx * (hl - 0.10), sy * (hw - 0.08)
+            objs.append(tapered_box("cot_leg", 0.085, 0.085, 0.065, 0.065, height, tuple(T(px, py, 0.0)), frame_mat,
+                                    rot=(0, 0, rot_z), bevel=0.015))
+            objs.append(uvsphere("cot_leg_cap", 0.055, tuple(T(px, py, height + 0.01)), frame_mat, segs=6, rings=4,
+                                 scale=(1.0, 1.0, 0.6)))
+    # frame rails
+    for sy in (-1, 1):
+        objs.append(beam_box("cot_rail", T(-hl, sy * hw, height - 0.04), T(hl, sy * hw, height - 0.04), 0.075, 0.09, frame_mat, bevel=0.015))
+    for sx in (-1, 1):
+        objs.append(beam_box("cot_rail", T(sx * hl, -hw, height - 0.04), T(sx * hl, hw, height - 0.04), 0.075, 0.09, frame_mat, bevel=0.015))
+    # woven bed panel
+    objs.append(box("cot_bed", (length - 0.10, width - 0.06, 0.035), tuple(T(0, 0, height - 0.005)), weave_mat,
+                    rot=(0, 0, rot_z), bevel=0.012))
+    # weave strips (raised bands)
+    for k in range(3):
+        px = -hl + 0.24 + k * (length - 0.48) / 2.0
+        objs.append(box("cot_weave", (0.035, width - 0.08, 0.022), tuple(T(px, 0, height + 0.02)), weave_dark,
+                        rot=(0, 0, rot_z), bevel=0.008))
+    for k in range(2):
+        py = -hw + 0.20 + k * (width - 0.40)
+        objs.append(box("cot_weave", (length - 0.14, 0.035, 0.022), tuple(T(0, py, height + 0.022)), weave_dark,
+                        rot=(0, 0, rot_z), bevel=0.008))
+    if pillow:
+        # bolster lying across the cot near one end
+        objs.append(capsule("cot_bolster", T(-hl + 0.24, -hw + 0.16, height + 0.10), T(-hl + 0.24, hw - 0.16, height + 0.10),
+                            0.095, 0.095, pillow_mat, sides=10, cap_rings=2, body_rings=1))
+
+
+def add_firewood(objs, loc, rot_z=0.0, rows=(4, 3, 2, 1), log_len=0.62, log_r=0.075, mats=("wood_light", "wood_mid", "wood")):
+    """Neat stack of split logs with lighter cut ends."""
+    lx, ly, lz = loc
+    c, s = math.cos(rot_z), math.sin(rot_z)
+
+    def T(px, py, pz):
+        return Vector((lx + px * c - py * s, ly + px * s + py * c, lz + pz))
+
+    for r, count in enumerate(rows):
+        z = log_r + r * log_r * 1.72
+        for k in range(count):
+            py = (k - (count - 1) / 2.0) * (log_r * 2.05)
+            mat = mats[(r + k) % len(mats)]
+            # log along local X
+            p0 = T(-log_len / 2.0, py, z)
+            p1 = T(log_len / 2.0, py, z)
+            objs.append(beam_cyl("fire_log", p0, p1, log_r, log_r * 0.95, mat, sides=6, cap=True, bevel=0.0))
+            # cut ends (lighter discs)
+            for sx in (-1, 1):
+                pe = T(sx * (log_len / 2.0 + 0.005), py, z)
+                objs.append(cyl("fire_end", log_r * 0.82, log_r * 0.82, 0.02, tuple(pe - Vector((0, 0, 0.01))), "sack",
+                                sides=6, rot=(0, math.pi / 2.0, rot_z), bevel=0.0))
+
+
+def add_wall_lamp(objs, loc, facing="-Y", scale=1.0, arm=0.28):
+    """Brass wall-mounted oil lamp with a turmeric flame."""
+    x, y, z = loc
+    s = scale
+    if facing == "-Y":
+        n = Vector((0, -1, 0))
+        u = Vector((1, 0, 0))
+    elif facing == "+X":
+        n = Vector((1, 0, 0))
+        u = Vector((0, 1, 0))
+    else:
+        n = Vector((-1, 0, 0))
+        u = Vector((0, -1, 0))
+    base = Vector((x, y, z))
+    # backplate
+    if facing == "-Y":
+        objs.append(box("lamp_plate", (0.14 * s, 0.03 * s, 0.20 * s), tuple(base + n * 0.015 * s), "gold", bevel=0.012))
+    else:
+        objs.append(box("lamp_plate", (0.03 * s, 0.14 * s, 0.20 * s), tuple(base + n * 0.015 * s), "gold", bevel=0.012))
+    # curved arm (two segments)
+    p0 = base + n * 0.03 * s + Vector((0, 0, 0.02 * s))
+    p1 = base + n * (arm * 0.55 * s) + Vector((0, 0, 0.10 * s))
+    p2 = base + n * (arm * s) + Vector((0, 0, 0.04 * s))
+    objs.append(capsule("lamp_arm_a", p0, p1, 0.022 * s, 0.020 * s, "gold", sides=8, cap_rings=2, body_rings=1))
+    objs.append(capsule("lamp_arm_b", p1, p2, 0.020 * s, 0.018 * s, "gold", sides=8, cap_rings=2, body_rings=1))
+    # oil bowl
+    bowl_c = p2 + Vector((0, 0, 0.02 * s))
+    specs = [(0.0, 0.035, 0.035), (0.03, 0.075, 0.075), (0.07, 0.105, 0.105), (0.095, 0.10, 0.10)]
+    rings = []
+    for (zz, rx, ry) in specs:
+        rings.append(ellipse_ring(bowl_c.x, bowl_c.y, bowl_c.z + zz * s, rx * s, ry * s, n=12))
+    objs.append(loft("lamp_bowl", rings, "gold", cap_start=True, cap_end=False))
+    # flame (teardrop)
+    objs.append(uvsphere("lamp_flame", 0.045 * s, tuple(bowl_c + Vector((0, 0, 0.15 * s))), "turmeric",
+                         segs=8, rings=5, scale=(0.75, 0.75, 1.35)))
+
+
+def add_carved_pillar(objs, x, y, z0, z1, mat="wood", light_mat="wood_light", base_mat="stone_dark",
+                      sides=12, capital=True):
+    """Lathe-turned wooden pillar on a square stone base with carved rings and capital."""
+    h = z1 - z0
+    # stone base
+    objs.append(box("pillar_plinth", (0.36, 0.36, 0.16), (x, y, z0 + 0.08), base_mat, bevel=0.03, bevel_segments=1))
+    objs.append(box("pillar_plinth_top", (0.30, 0.30, 0.06), (x, y, z0 + 0.19), "stone", bevel=0.015))
+    zb = z0 + 0.22
+    # base mouldings
+    objs.append(cyl("pillar_base_lo", 0.15, 0.13, 0.10, (x, y, zb), mat, sides=sides, bevel=0.02))
+    objs.append(torus("pillar_ring_lo", 0.125, 0.030, (x, y, zb + 0.11), light_mat, major_segs=10, minor_segs=4))
+    # shaft with gentle entasis
+    shaft_h = h - 0.22 - 0.42
+    specs = [(0.0, 0.105), (0.25, 0.112), (0.55, 0.108), (0.80, 0.098), (1.0, 0.092)]
+    rings = []
+    for (t, r) in specs:
+        rings.append(ellipse_ring(x, y, zb + 0.14 + t * shaft_h, r, r, n=sides))
+    objs.append(loft("pillar_shaft", rings, mat, cap_start=True, cap_end=True))
+    # neck rings + capital (neck is part of the capital loft)
+    zc = zb + 0.14 + shaft_h
+    objs.append(torus("pillar_ring_hi", 0.10, 0.028, (x, y, zc + 0.02), light_mat, major_segs=10, minor_segs=4))
+    cap_rings = [ellipse_ring(x, y, zc + 0.05, 0.095, 0.095, n=sides),
+                 ellipse_ring(x, y, zc + 0.12, 0.115, 0.115, n=sides),
+                 ellipse_ring(x, y, zc + 0.17, 0.145, 0.145, n=sides)]
+    objs.append(loft("pillar_neck", cap_rings, mat, cap_start=True, cap_end=True))
+    if capital:
+        objs.append(box("pillar_abacus", (0.34, 0.34, 0.08), (x, y, zc + 0.21), mat, bevel=0.02))
+        # small corbel brackets on the sides
+        for sx in (-1, 1):
+            objs.append(beam_box("pillar_corbel", (x + sx * 0.10, y, zc + 0.10), (x + sx * 0.24, y, zc + 0.24),
+                                 0.10, 0.10, light_mat, bevel=0.015))
 
 
 # ---------------------------------------------------------------------------
