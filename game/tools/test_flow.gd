@@ -87,6 +87,12 @@ func _run() -> void:
 	if test_server == "":
 		test_server = Game.DEFAULT_SERVER
 	Game.set_server_url(test_server)
+	# Safety: never send test messages to a real server. Refuse unless /health says fake.
+	var guard: Dictionary = await Api.health()
+	if not guard.ok or not bool(guard.data.get("fake", false)):
+		print("REFUSING TO RUN: " + test_server + " is not a fake or mock server (health=" + str(guard) + ")")
+		get_tree().quit(2)
+		return
 	Game.set_pixel_mode("light")
 	level = preload("res://scenes/level.tscn").instantiate()
 	add_child(level)

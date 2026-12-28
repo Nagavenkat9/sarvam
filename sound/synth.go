@@ -452,6 +452,73 @@ func buttonHover() []float64 {
 	return x
 }
 
+// windowOpen is a short airy upward sweep with a two-note chime, for opening a window.
+func windowOpen() []float64 {
+	n := seconds(0.38)
+	r := newRng(420)
+	x := make([]float64, n)
+	noise := highPass(lowPass(whiteNoise(r, n), 3200), 600)
+	phase := 0.0
+	for i := 0; i < n; i++ {
+		t := float64(i) / sampleRate
+		u := t / 0.38
+		f := 420 + 520*u*u
+		phase += 2 * math.Pi * f / sampleRate
+		env := math.Sin(math.Pi*u) * math.Exp(-t/0.22)
+		x[i] = 0.55*math.Sin(phase)*env + 0.25*noise[i]*math.Sin(math.Pi*u)
+	}
+	addAt(x, bellNote(783.99, 0.22), seconds(0.06), 0.5)
+	addAt(x, bellNote(1046.50, 0.24), seconds(0.14), 0.45)
+	return x
+}
+
+// errorDing is two close bell tones beating together, like an old dialog alert.
+func errorDing() []float64 {
+	n := seconds(0.5)
+	x := make([]float64, n)
+	addAt(x, bellNote(880.0, 0.45), 0, 0.8)
+	addAt(x, bellNote(932.33, 0.45), 0, 0.55)
+	addAt(x, bellNote(440.0, 0.35), 0, 0.35)
+	return x
+}
+
+// balloonPop is a soft rising bloop with a tiny click, for a balloon tip.
+func balloonPop() []float64 {
+	n := seconds(0.28)
+	r := newRng(421)
+	x := make([]float64, n)
+	noise := highPass(whiteNoise(r, n), 1500)
+	phase := 0.0
+	for i := 0; i < n; i++ {
+		t := float64(i) / sampleRate
+		f := 520 + 900*(t/0.28)
+		phase += 2 * math.Pi * f / sampleRate
+		env := math.Exp(-t/0.07) * (1 - math.Exp(-t/0.004))
+		x[i] = 0.8*math.Sin(phase)*env + 0.35*noise[i]*math.Exp(-t/0.012)
+	}
+	return x
+}
+
+// startupChime is a warm ascending Mohanam phrase over a soft drone, for VeerOS starting.
+func startupChime() []float64 {
+	x := make([]float64, seconds(2.4))
+	drone := tanpura(2.4, 2.4, []float64{130.81, 196.00, 261.63}, []float64{1.0, 0.45, 0.25}, []int{1, 2, 3}, 430)
+	addAt(x, drone, 0, 0.35)
+	notes := []struct {
+		freq  float64
+		start float64
+	}{
+		{392.00, 0.02}, {523.25, 0.16}, {659.25, 0.30}, {783.99, 0.44}, {1046.50, 0.62},
+	}
+	for i, nt := range notes {
+		addAt(x, ksPluck(nt.freq, 1.6, int64(431+i), 0.9), seconds(nt.start), 0.9)
+		addAt(x, bellNote(nt.freq, 1.4), seconds(nt.start), 0.22)
+	}
+	addAt(x, bellNote(523.25, 1.6), seconds(0.95), 0.3)
+	addAt(x, bellNote(783.99, 1.6), seconds(0.95), 0.25)
+	return x
+}
+
 func waterPour() []float64 {
 	n := seconds(1.2)
 	r := newRng(410)

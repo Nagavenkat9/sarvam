@@ -14,6 +14,7 @@ var requiredSounds = []string{
 	"birds_1", "birds_2", "birds_3", "hen_1", "crickets_loop",
 	"lamp_out", "good_move", "bad_move", "clue_found", "seal_stamp",
 	"bar_fill", "button_click", "button_hover",
+	"window_open", "error", "balloon", "startup",
 	"water_pour", "clay_break", "crowd_murmur", "cart_roll",
 	"village_loop", "tension_loop", "menu_theme", "win_sting", "lose_sting",
 }

@@ -48,6 +48,10 @@ fades, file size and that the WAV files match the generator.
 | `bar_fill.wav` | 0.30 s | Score bar filling on the grade screen. |
 | `button_click.wav` | 0.07 s | Pressing a menu or UI button. |
 | `button_hover.wav` | 0.06 s | Hovering a menu or UI button. |
+| `window_open.wav` | 0.38 s | Opening a VeerOS window (short sweep and two-note chime). |
+| `error.wav` | 0.50 s | Error message box (two close bell tones beating together). |
+| `balloon.wav` | 0.28 s | Yellow balloon tip appearing. |
+| `startup.wav` | 2.40 s | VeerOS boot screen (ascending Mohanam chime over a soft drone). |
 | `water_pour.wav` | 1.20 s | Level 3 puzzle: pouring water on the clay model. |
 | `clay_break.wav` | 0.55 s | Level 3 puzzle: the clay model breaks. |
 | `crowd_murmur.wav` | 5.00 s | Court or records office crowd background in cutscenes. |

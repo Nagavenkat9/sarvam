@@ -63,7 +63,11 @@ func _run() -> void:
 	Game.save()
 
 	var health: Dictionary = await Api.health()
-	check(health.ok and bool(health.data.get("fake", false)), "Go server on " + server + " is in fake mode")
+	if not health.ok or not bool(health.data.get("fake", false)):
+		print("REFUSING TO RUN: " + server + " is not a fake server (health=" + str(health) + ")")
+		get_tree().quit(2)
+		return
+	check(true, "Go server on " + server + " is in fake mode")
 
 	for id in [1, 2, 3]:
 		check(FileAccess.file_exists("res://content/level_%02d.json" % id), "content/level_%02d.json is in the game" % id)

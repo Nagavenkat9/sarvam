@@ -59,6 +59,12 @@ func catalog() []soundDef {
 		{Name: "button_click", Dir: "sfx", Seconds: 0.07, Make: buttonClick},
 		{Name: "button_hover", Dir: "sfx", Seconds: 0.06, Make: buttonHover},
 
+		// VeerOS desktop sounds
+		{Name: "window_open", Dir: "sfx", Seconds: 0.38, Make: windowOpen},
+		{Name: "error", Dir: "sfx", Seconds: 0.5, Make: errorDing},
+		{Name: "balloon", Dir: "sfx", Seconds: 0.28, Make: balloonPop},
+		{Name: "startup", Dir: "sfx", Seconds: 2.4, FadeIn: 0.01, FadeOut: 0.5, Make: startupChime},
+
 		// Level 3 and village
 		{Name: "water_pour", Dir: "sfx", Seconds: 1.2, Make: waterPour},
 		{Name: "clay_break", Dir: "sfx", Seconds: 0.55, Make: clayBreak},
