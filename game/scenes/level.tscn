@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/places/village.tscn" id="2_village"]
 [ext_resource type="PackedScene" path="res://scenes/ui/talk.tscn" id="3_talk"]
 [ext_resource type="PackedScene" path="res://scenes/ui/notes.tscn" id="4_notes"]
 [ext_resource type="PackedScene" path="res://scenes/ui/grade.tscn" id="5_grade"]
+[ext_resource type="Script" path="res://scripts/scene_play.gd" id="6_cut"]
 
 [sub_resource type="Environment" id="Env_1"]
 background_mode = 1
@@ -16,23 +17,51 @@ ambient_light_energy = 0.6
 [node name="Level" type="Node3D"]
 script = ExtResource("1_level")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="Viewport" type="SubViewport" parent="."]
+size = Vector2i(480, 270)
+render_target_update_mode = 4
+msaa_3d = 0
+screen_space_aa = 0
+use_taa = false
+use_debanding = false
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Viewport"]
 environment = SubResource("Env_1")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
+[node name="Sun" type="DirectionalLight3D" parent="Viewport"]
 shadow_enabled = true
 
-[node name="World" parent="." instance=ExtResource("2_village")]
+[node name="World" parent="Viewport" instance=ExtResource("2_village")]
 
-[node name="Camera" type="Camera3D" parent="."]
+[node name="Camera" type="Camera3D" parent="Viewport"]
 projection = 1
 size = 15.0
 far = 120.0
 
 [node name="UI" type="CanvasLayer" parent="."]
 
+[node name="Screen" type="TextureRect" parent="UI"]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
 [node name="Talk" parent="UI" instance=ExtResource("3_talk")]
 
 [node name="Notes" parent="UI" instance=ExtResource("4_notes")]
 
 [node name="Grade" parent="UI" instance=ExtResource("5_grade")]
+
+[node name="Cutscene" type="Control" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_cut")

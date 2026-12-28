@@ -11,11 +11,19 @@ Fake rules:
            Anything else is a bad move and costs 1 patience.
   Avva:    ask kindly (no deal words) -> wins.
            Deal words like money, pay, deal, price -> bad move, costs 1 patience.
+  Voice:   a valid WAV in wav_b64 is treated as "My men will mend your bridge"
+           for Dhanraj and "Avva, please help me with the rope." for Avva.
+  Replies carry a voice_id; GET /voice/<id> returns a short beep WAV.
 """
+import base64
+import io
 import json
+import math
 import random
 import socket
+import struct
 import sys
+import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.stdout.reconfigure(line_buffering=True)
@@ -33,6 +41,22 @@ PORT = 8080
 PATIENCE = 5
 TOTAL_CLUES = 3
 RUNS = {}
+VOICE_COUNT = 0
+
+
+def make_wav(seconds=0.4, freq=440.0, rate=16000):
+    """A short mono 16-bit WAV, used as a stand-in reply voice."""
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        frames = bytearray()
+        for i in range(int(seconds * rate)):
+            v = int(8000 * math.sin(2 * math.pi * freq * i / rate))
+            frames += struct.pack("<h", v)
+        w.writeframes(bytes(frames))
+    return buf.getvalue()
 
 HINTS = {
     "dhanraj": "He doesn't care what you need. What does he need?",
@@ -64,6 +88,8 @@ def new_run(level, lang):
 
 
 def make_reply(run, npc_id, text, line, mood, move, won, good):
+    global VOICE_COUNT
+    VOICE_COUNT += 1
     p = run["patience"][npc_id]
     lost = p <= 0 and not won
     if lost:
@@ -75,7 +101,7 @@ def make_reply(run, npc_id, text, line, mood, move, won, good):
     return {
         "heard": text,
         "reply": line,
-        "voice_id": "",
+        "voice_id": f"v_{VOICE_COUNT}",
         "mood": mood,
         "move": move,
         "good": good,
@@ -87,8 +113,19 @@ def make_reply(run, npc_id, text, line, mood, move, won, good):
     }
 
 
-def do_talk(run, npc_id, text):
+def do_talk(run, npc_id, text, wav_b64=""):
     text = (text or "").strip()
+    if wav_b64:
+        try:
+            raw = base64.b64decode(wav_b64, validate=True)
+        except Exception:
+            raw = b""
+        if len(raw) < 44 or raw[:4] != b"RIFF" or raw[8:12] != b"WAVE":
+            return 400, {"error": "could_not_hear", "say": "I didn't catch that. Try again."}
+        if npc_id == "avva":
+            text = "Avva, please help me with the rope."
+        else:
+            text = "My men will mend your bridge."
     if not text:
         return 400, {"error": "could_not_hear", "say": "I didn't catch that. Try again."}
     if npc_id not in ("dhanraj", "avva"):
@@ -182,6 +219,19 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/health":
             self.send_json(200, {"ok": True, "fake": True})
             print("GET /health -> 200")
+        elif self.path.startswith("/voice/"):
+            vid = self.path[len("/voice/"):]
+            if vid in ("", "missing", "404"):
+                self.send_json(404, {"error": "not_found", "say": "No such voice."})
+                print(f"GET /voice/{vid} -> 404")
+                return
+            body = make_wav()
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/wav")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            print(f"GET /voice/{vid} -> 200 ({len(body)} bytes)")
         else:
             self.send_json(404, {"error": "not_found", "say": "Unknown address."})
 
@@ -205,9 +255,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, {"clues": run["clues"], "total": TOTAL_CLUES})
             print(f"POST /clue {cid} -> {run['clues']}")
         elif path == "/talk":
-            code, out = do_talk(run, str(data.get("npc_id", "")), str(data.get("text", "")))
+            wav_b64 = str(data.get("wav_b64", ""))
+            code, out = do_talk(run, str(data.get("npc_id", "")), str(data.get("text", "")), wav_b64)
             self.send_json(code, out)
-            print(f"POST /talk {data.get('npc_id')} -> {code} won={out.get('won')} lost={out.get('lost')} patience={out.get('patience')}")
+            kind = "voice" if wav_b64 else "text"
+            print(f"POST /talk {data.get('npc_id')} ({kind}) -> {code} won={out.get('won')} lost={out.get('lost')} patience={out.get('patience')} voice={out.get('voice_id')}")
         elif path == "/retry":
             npc = str(data.get("npc_id", ""))
             if npc in run["patience"]:

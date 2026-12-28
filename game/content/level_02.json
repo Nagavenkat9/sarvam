@@ -1,0 +1,62 @@
+{
+  "id": 2,
+  "mode": "easy",
+  "place": "grain_store",
+  "title": { "en": "Offer gain, don't beg", "hi": "", "te": "" },
+  "goal": { "en": "Get the grain store opened", "hi": "", "te": "" },
+  "clues": [
+    {
+      "id": "carts",
+      "spot": "clue_carts",
+      "text": { "en": "Three loaded carts stand at the river with nowhere to go.", "hi": "", "te": "" }
+    },
+    {
+      "id": "bridge",
+      "spot": "clue_bridge",
+      "text": { "en": "The bridge is broken, and there is no one to mend it.", "hi": "", "te": "" }
+    },
+    {
+      "id": "ledger",
+      "spot": "clue_ledger",
+      "text": { "en": "A page shows he loses money every day the carts wait.", "hi": "", "te": "" }
+    }
+  ],
+  "npcs": [
+    { "id": "dhanraj", "spot": "npc_dhanraj", "model": "merchant", "part": "main", "name": "Seth Dhanraj" },
+    { "id": "avva", "spot": "npc_avva", "model": "old_woman", "part": "flip", "name": "Avva" }
+  ],
+  "cutscene": [
+    {
+      "who": "farmer",
+      "cam": "cam_1",
+      "anim": "kneel",
+      "sec": 4,
+      "voice": "l2_c1",
+      "text": { "en": "Seth, remember who carried your father's bier!", "hi": "", "te": "" }
+    },
+    {
+      "who": "farmer",
+      "cam": "cam_2",
+      "anim": "sad",
+      "sec": 4,
+      "voice": "l2_c2",
+      "text": { "en": "Remember the year the floods took my crop? I stood by your door.", "hi": "", "te": "" }
+    },
+    {
+      "who": "merchant",
+      "cam": "cam_3",
+      "anim": "angry",
+      "sec": 4,
+      "voice": "l2_c3",
+      "text": { "en": "I paid you for every favour. Do not bring them to my door.", "hi": "", "te": "" }
+    },
+    {
+      "who": "merchant",
+      "cam": "cam_4",
+      "anim": "turn_away",
+      "sec": 4,
+      "voice": "l2_c4",
+      "text": { "en": "The store stays shut.", "hi": "", "te": "" }
+    }
+  ]
+}

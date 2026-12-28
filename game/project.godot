@@ -19,6 +19,11 @@ config/features=PackedStringArray("4.4", "GL Compatibility")
 Api="*res://scripts/api.gd"
 Game="*res://scripts/game.gd"
 
+[audio]
+
+driver/enable_input=true
+buses/default_bus_layout="res://default_bus_layout.tres"
+
 [display]
 
 window/size/viewport_width=1280

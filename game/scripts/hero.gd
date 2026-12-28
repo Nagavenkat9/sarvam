@@ -8,8 +8,12 @@ signal near_changed(target)
 @export var cam: Camera3D
 
 var near: Node = null
+var frozen := false   # true while a cutscene plays
 
 func _physics_process(delta: float) -> void:
+	if frozen:
+		velocity = Vector3.ZERO
+		return
 	if not is_on_floor():
 		velocity.y -= 20.0 * delta
 	else:
@@ -51,6 +55,8 @@ func _find_near() -> void:
 		near_changed.emit(near)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if frozen:
+		return
 	if event.is_action_pressed("interact") and near != null:
 		near.interact()
 		get_viewport().set_input_as_handled()

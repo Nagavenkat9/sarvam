@@ -21,6 +21,28 @@ func send_clue(run_id: String, clue_id: String) -> Dictionary:
 func talk(run_id: String, npc_id: String, text: String) -> Dictionary:
 	return await _post("/talk", {"run_id": run_id, "npc_id": npc_id, "wav_b64": "", "text": text})
 
+func talk_voice(run_id: String, npc_id: String, wav_b64: String) -> Dictionary:
+	return await _post("/talk", {"run_id": run_id, "npc_id": npc_id, "wav_b64": wav_b64, "text": ""})
+
+func voice(voice_id: String) -> Dictionary:
+	# Returns {"ok": true, "bytes": PackedByteArray} or {"ok": false, "bytes": ...}.
+	# Any failure (404, offline, timeout) is silent: the game carries on with text only.
+	var req := HTTPRequest.new()
+	req.timeout = TIMEOUT
+	add_child(req)
+	var err := req.request(BASE + "/voice/" + voice_id.uri_encode())
+	if err != OK:
+		req.queue_free()
+		return {"ok": false, "bytes": PackedByteArray()}
+	var out: Array = await req.request_completed
+	req.queue_free()
+	var result: int = out[0]
+	var code: int = out[1]
+	var raw: PackedByteArray = out[3]
+	if result != HTTPRequest.RESULT_SUCCESS or code < 200 or code >= 300 or raw.is_empty():
+		return {"ok": false, "bytes": PackedByteArray()}
+	return {"ok": true, "bytes": raw}
+
 func retry(run_id: String, npc_id: String) -> Dictionary:
 	return await _post("/retry", {"run_id": run_id, "npc_id": npc_id})
 

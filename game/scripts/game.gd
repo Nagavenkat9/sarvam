@@ -4,6 +4,7 @@ extends Node
 var lang := "en"
 var unlocked := [1, 2]
 var best := {}
+var voice_ok := false   # true after the player allows voice once
 
 func save_grade(level: int, grade: String) -> void:
 	var old: String = best.get(level, "")

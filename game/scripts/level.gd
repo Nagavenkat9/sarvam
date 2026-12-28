@@ -1,13 +1,17 @@
 extends Node3D
-# Level 2 grey-box: explore, find 3 clues, win Dhanraj, win Avva, see the grade.
-# Steps run in order: EXPLORE -> TALK_MAIN -> FLIP -> GRADE.
-# (The cutscene step comes in step 7.)
+# Level 2: cutscene, explore, find 3 clues, win Dhanraj, win Avva, see the grade.
+# Steps run in order: CUTSCENE -> EXPLORE -> TALK_MAIN -> FLIP -> GRADE.
 
-enum Step { EXPLORE, TALK_MAIN, FLIP, GRADE }
+enum Step { CUTSCENE, EXPLORE, TALK_MAIN, FLIP, GRADE }
 
 const LEVEL_ID := 2
+const LEVEL_FILE := "res://content/level_02.json"
+# The 3D world is drawn at this size and scaled up with Nearest filtering.
+const PIXEL_SIZE := Vector2i(480, 270)
+const CAM_SIZE := 15.0
+const CAM_TILT := Vector3(-35, 45, 0)
 
-# Placeholder Level 2 data until Person 2's content/level_02.json is copied in.
+# Placeholder Level 2 data, used when content/level_02.json is missing or incomplete.
 const CLUES := [
 	{"id": "carts", "spot": "clue_carts", "title": "Carts", "text": "Three loaded carts stand at the river with nowhere to go."},
 	{"id": "bridge", "spot": "clue_bridge", "title": "Bridge", "text": "The bridge is broken, and there is no one to mend it."},
@@ -17,21 +21,35 @@ const NPCS := [
 	{"id": "dhanraj", "spot": "npc_dhanraj", "part": "main", "name": "Seth Dhanraj", "greet": "What do you want?"},
 	{"id": "avva", "spot": "npc_avva", "part": "flip", "name": "Avva", "greet": "Yes, child?"},
 ]
+const CUTSCENE := [
+	{"who": "farmer", "cam": "cam_1", "anim": "kneel", "sec": 4, "voice": "l2_c1", "text": {"en": "Seth, remember who carried your father's bier!", "hi": "", "te": ""}},
+	{"who": "farmer", "cam": "cam_2", "anim": "sad", "sec": 4, "voice": "l2_c2", "text": {"en": "Remember the year the floods took my crop? I stood by your door.", "hi": "", "te": ""}},
+	{"who": "merchant", "cam": "cam_3", "anim": "angry", "sec": 4, "voice": "l2_c3", "text": {"en": "I paid you for every favour. Do not bring them to my door.", "hi": "", "te": ""}},
+	{"who": "merchant", "cam": "cam_4", "anim": "turn_away", "sec": 4, "voice": "l2_c4", "text": {"en": "The store stays shut.", "hi": "", "te": ""}},
+]
 
-@onready var world: Node3D = $World
-@onready var cam: Camera3D = $Camera
-@onready var sun: DirectionalLight3D = $Sun
+@onready var viewport: SubViewport = $Viewport
+@onready var world: Node3D = $Viewport/World
+@onready var cam: Camera3D = $Viewport/Camera
+@onready var sun: DirectionalLight3D = $Viewport/Sun
+@onready var screen: TextureRect = $UI/Screen
+@onready var cutscene: Control = $UI/Cutscene
 @onready var talk: Control = $UI/Talk
 @onready var notes: Control = $UI/Notes
 @onready var grade: Control = $UI/Grade
 
+var level_data := {}
+var level_id := LEVEL_ID
+var main_id := "dhanraj"
+var flip_id := "avva"
 var hero: CharacterBody3D
 var spawn_pos := Vector3.ZERO
 var cam_offset := Vector3.ZERO
+var cam_pos := Vector3.ZERO
 var run_id := ""
 var patience := 5
 var max_patience := 5
-var step := Step.EXPLORE
+var step := Step.CUTSCENE
 var busy := false
 var found := {}
 var won := {}
@@ -52,10 +70,15 @@ var toast_serial := 0
 var card_serial := 0
 
 func _ready() -> void:
+	_setup_view()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 15.0
-	cam.rotation_degrees = Vector3(-35, 45, 0)
+	cam.size = CAM_SIZE
+	cam.rotation_degrees = CAM_TILT
 	sun.rotation_degrees = Vector3(-50, -35, 0)
+	level_data = _load_level()
+	level_id = int(level_data.get("id", LEVEL_ID))
+	main_id = _find_part("main", "dhanraj")
+	flip_id = _find_part("flip", "avva")
 	_build_ui()
 	_spawn_hero()
 	_spawn_things()
@@ -67,9 +90,104 @@ func _ready() -> void:
 	notes.closed.connect(_on_notes_closed)
 	grade.play_again.connect(_restart_level)
 	grade.quit.connect(func(): get_tree().quit())
-	_begin()
+	_start()
 
 # --- Setup ---
+
+func _setup_view() -> void:
+	# One constant sets the pixel size; everything else follows it.
+	viewport.size = PIXEL_SIZE
+	viewport.msaa_3d = Viewport.MSAA_DISABLED
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	viewport.use_taa = false
+	viewport.use_debanding = false
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	screen.texture = viewport.get_texture()
+	screen.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+func _load_level() -> Dictionary:
+	var data := {}
+	if FileAccess.file_exists(LEVEL_FILE):
+		var f := FileAccess.open(LEVEL_FILE, FileAccess.READ)
+		if f != null:
+			var parsed = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary:
+				data = parsed
+			else:
+				push_warning("Level file is not valid JSON. Using placeholder data.")
+	var clues_out: Array = []
+	var raw_clues = data.get("clues", [])
+	if raw_clues is Array and not raw_clues.is_empty():
+		for c in raw_clues:
+			if not (c is Dictionary):
+				continue
+			var cid := str(c.get("id", ""))
+			if cid == "":
+				continue
+			clues_out.append({
+				"id": cid,
+				"spot": str(c.get("spot", "clue_" + cid)),
+				"title": _pick(c.get("title", cid.capitalize())),
+				"text": _pick(c.get("text", "")),
+			})
+	if clues_out.is_empty():
+		for c in CLUES:
+			clues_out.append({"id": c.id, "spot": c.spot, "title": c.title, "text": c.text})
+	var npcs_out: Array = []
+	var raw_npcs = data.get("npcs", [])
+	if raw_npcs is Array and not raw_npcs.is_empty():
+		for n in raw_npcs:
+			if not (n is Dictionary):
+				continue
+			var nid := str(n.get("id", ""))
+			if nid == "":
+				continue
+			var part := str(n.get("part", "main"))
+			var greet := "What do you want?" if part == "main" else "Yes, child?"
+			for p in NPCS:
+				if p.id == nid:
+					greet = p.greet
+			npcs_out.append({
+				"id": nid,
+				"spot": str(n.get("spot", "npc_" + nid)),
+				"part": part,
+				"name": _pick(n.get("name", nid.capitalize())),
+				"greet": greet,
+				"model": str(n.get("model", "")),
+			})
+	if npcs_out.is_empty():
+		for n in NPCS:
+			npcs_out.append({"id": n.id, "spot": n.spot, "part": n.part, "name": n.name, "greet": n.greet, "model": ""})
+	var cut: Array = []
+	var raw_cut = data.get("cutscene", [])
+	if raw_cut is Array and not raw_cut.is_empty():
+		cut = raw_cut
+	else:
+		cut = CUTSCENE
+	return {"id": data.get("id", LEVEL_ID), "clues": clues_out, "npcs": npcs_out, "cutscene": cut}
+
+func _pick(v) -> String:
+	# Empty language falls back to English.
+	if v is Dictionary:
+		var s := str(v.get(Game.lang, ""))
+		if s.strip_edges() == "":
+			s = str(v.get("en", ""))
+		return s
+	return str(v)
+
+func _find_part(part: String, fallback: String) -> String:
+	for n in level_data.npcs:
+		if str(n.get("part", "")) == part:
+			return str(n.get("id", fallback))
+	return fallback
+
+func _npc_name(id: String) -> String:
+	if npcs.has(id):
+		return npcs[id].display_name
+	for n in level_data.npcs:
+		if str(n.get("id", "")) == id:
+			return str(n.get("name", id))
+	return id
 
 func _build_ui() -> void:
 	var ui: CanvasLayer = $UI
@@ -189,33 +307,34 @@ func _spawn_hero() -> void:
 	add_child(hero)
 	hero.global_position = spawn_pos + Vector3(0, 0.1, 0)
 	hero.near_changed.connect(_on_near_changed)
-	cam.global_position = spawn_pos + cam_offset
+	cam_pos = spawn_pos + cam_offset
+	cam.global_position = _snap_cam(cam_pos)
 
 func _spawn_things() -> void:
 	var clue_scene: PackedScene = preload("res://scenes/clue.tscn")
-	for c in CLUES:
-		var m := _marker(c.spot)
+	for c in level_data.clues:
+		var m := _marker(str(c.spot))
 		if m == null:
 			continue
 		var node := clue_scene.instantiate()
-		node.clue_id = c.id
-		node.title = c.title
-		node.text = c.text
+		node.clue_id = str(c.id)
+		node.title = str(c.title)
+		node.text = str(c.text)
 		add_child(node)
 		node.global_position = m.global_position
 		node.add_to_group("interactable")
 		node.used.connect(_on_clue_used)
 		clues[c.id] = node
 	var npc_scene: PackedScene = preload("res://scenes/npc.tscn")
-	for n in NPCS:
-		var m := _marker(n.spot)
+	for n in level_data.npcs:
+		var m := _marker(str(n.spot))
 		if m == null:
 			continue
 		var node := npc_scene.instantiate()
-		node.npc_id = n.id
-		node.part = n.part
-		node.display_name = n.name
-		node.greet = n.greet
+		node.npc_id = str(n.id)
+		node.part = str(n.part)
+		node.display_name = str(n.name)
+		node.greet = str(n.greet)
 		add_child(node)
 		node.global_position = m.global_position
 		node.add_to_group("interactable")
@@ -230,11 +349,40 @@ func _marker(marker_name: String) -> Marker3D:
 		push_warning(msg)
 	return m
 
-# --- Server start ---
+# --- Cutscene, then server start ---
+
+func _start() -> void:
+	if level_data.cutscene.is_empty():
+		_begin()
+		return
+	step = Step.CUTSCENE
+	prompt.visible = false
+	hero.frozen = true
+	hero.visible = false
+	for n in npcs.values():
+		n.visible = false
+	for c in clues.values():
+		c.visible = false
+	await cutscene.play(level_data.cutscene, cam, world, level_data.npcs)
+	_end_cutscene()
+	_begin()
+
+func _end_cutscene() -> void:
+	hero.frozen = false
+	hero.visible = true
+	for n in npcs.values():
+		n.visible = true
+	for c in clues.values():
+		c.visible = true
+	cam.size = CAM_SIZE
+	cam.rotation_degrees = CAM_TILT
+	cam_pos = hero.global_position + cam_offset
+	cam.global_position = _snap_cam(cam_pos)
+	step = Step.EXPLORE
 
 func _begin() -> void:
 	_show_overlay("Connecting to the server...", Callable(), false, false)
-	var res: Dictionary = await Api.start_level(LEVEL_ID, Game.lang)
+	var res: Dictionary = await Api.start_level(level_id, Game.lang)
 	if not res.ok:
 		_show_overlay(res.say, _begin, true, true)
 		return
@@ -243,7 +391,7 @@ func _begin() -> void:
 	max_patience = patience
 	step = Step.EXPLORE
 	_hide_overlay()
-	show_toast("Find 3 clues, then talk to Seth Dhanraj.", 4.0)
+	show_toast("Find 3 clues, then talk to " + _npc_name(main_id) + ".", 4.0)
 
 func _show_overlay(msg: String, retry: Callable, can_retry: bool, can_quit: bool) -> void:
 	overlay_msg.text = msg
@@ -298,7 +446,7 @@ func _on_clue_used(clue: Node) -> void:
 		return
 	clue.mark_found()
 	found[clue.clue_id] = true
-	notes.set_clues(CLUES, found)
+	notes.set_clues(level_data.clues, found)
 	_show_clue_card(clue.title, clue.text)
 	_on_near_changed(hero.near)
 
@@ -308,8 +456,8 @@ func _on_npc_used(npc: Node) -> void:
 	if won.has(npc.npc_id):
 		show_toast(npc.display_name + " has already agreed.", 2.5)
 		return
-	if npc.part == "flip" and not won.has("dhanraj"):
-		show_toast("Avva won't talk yet. Win over Seth Dhanraj first.", 3.0)
+	if npc.part == "flip" and not won.has(main_id):
+		show_toast(npc.display_name + " won't talk yet. Win over " + _npc_name(main_id) + " first.", 3.0)
 		return
 	step = Step.TALK_MAIN if npc.part == "main" else Step.FLIP
 	prompt.visible = false
@@ -320,12 +468,12 @@ func _on_talk_won(npc_id: String) -> void:
 	patience = talk.patience
 	won[npc_id] = true
 	get_tree().paused = false
-	if npc_id == "dhanraj":
+	if npc_id == main_id:
 		step = Step.FLIP
 		world.open_store()
-		show_toast("The grain store door opens. Avva is waiting by her porch.", 4.5)
+		show_toast("The grain store door opens. " + _npc_name(flip_id) + " is waiting by her porch.", 4.5)
 		_on_near_changed(hero.near)
-	elif npc_id == "avva":
+	elif npc_id == flip_id:
 		step = Step.GRADE
 		prompt.visible = false
 		world.fix_bridge()
@@ -336,7 +484,7 @@ func _on_talk_won(npc_id: String) -> void:
 
 func _on_talk_closed() -> void:
 	get_tree().paused = false
-	step = Step.FLIP if won.has("dhanraj") else Step.EXPLORE
+	step = Step.FLIP if won.has(main_id) else Step.EXPLORE
 	_on_near_changed(hero.near)
 
 func _on_talk_restarted(p: int) -> void:
@@ -359,24 +507,34 @@ func _finish() -> void:
 			_show_overlay(res.say, _finish, true, true)
 		return
 	overlay.visible = false
-	Game.save_grade(LEVEL_ID, str(res.data.get("grade", "D")))
+	Game.save_grade(level_id, str(res.data.get("grade", "D")))
 	grade.show_grade(res.data)
 	get_tree().paused = true
 
 # --- Per-frame and input ---
 
 func _process(delta: float) -> void:
-	if hero == null:
+	if hero == null or step == Step.CUTSCENE:
 		return
 	if hero.global_position.y < -3.0:
 		hero.global_position = spawn_pos + Vector3(0, 0.2, 0)
 		hero.velocity = Vector3.ZERO
 	var target := hero.global_position + cam_offset
-	cam.global_position = cam.global_position.lerp(target, 1.0 - exp(-6.0 * delta))
+	cam_pos = cam_pos.lerp(target, 1.0 - exp(-6.0 * delta))
+	cam.global_position = _snap_cam(cam_pos)
+
+func _snap_cam(pos: Vector3) -> Vector3:
+	# Snap the camera to whole pixels of the 480x270 view so walking does not shimmer.
+	var px := CAM_SIZE / float(PIXEL_SIZE.y)
+	var b := cam.global_transform.basis
+	var x := roundf(pos.dot(b.x) / px) * px
+	var y := roundf(pos.dot(b.y) / px) * px
+	var z := pos.dot(b.z)
+	return b.x * x + b.y * y + b.z * z
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("notebook") and not get_tree().paused and step != Step.GRADE:
-		notes.set_clues(CLUES, found)
+	if event.is_action_pressed("notebook") and not get_tree().paused and step != Step.GRADE and step != Step.CUTSCENE:
+		notes.set_clues(level_data.clues, found)
 		notes.open()
 		prompt.visible = false
 		get_tree().paused = true
