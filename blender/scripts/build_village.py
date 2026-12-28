@@ -477,7 +477,7 @@ def build_grain_store():
     body.append(C.box("right_wall", (0.20, D, 4.7), (3.9, 0, 2.85), "limewash"))
     body.append(C.box("front_left", (2.5, 0.20, 4.7), (-2.75, -2.15, 2.85), "limewash"))
     body.append(C.box("front_right", (2.5, 0.20, 4.7), (2.75, -2.15, 2.85), "limewash"))
-    body.append(C.box("front_above_door", (3.0, 0.20, 1.1), (0, -2.15, 4.65), "limewash"))
+    body.append(C.box("front_above_door", (3.0, 0.20, 1.3), (0, -2.15, 4.55), "limewash"))
     # Dark interior backdrop + interior sacks visible when the door slides up
     body.append(C.box("interior_dark", (7.4, 0.10, 4.2), (0, 1.30, 2.60), "indigo_dark"))
     for (sx, sy, ss) in ((-0.9, -1.2, 0.90), (0.0, -1.4, 0.85), (0.9, -1.1, 0.90),
@@ -498,23 +498,23 @@ def build_grain_store():
         body.append(C.box("side_dado", (0.04, D, 0.16), (sx * 4.02, 0, 0.62), "turmeric"))
     add_side_window(body, 4.0, 0.30, 2.60, w=1.0, h=1.3, frame_mat="wood", shutter_mat="turmeric")
     add_gable_vent(body, 4.0, 0.0, 6.35, r=0.28)
-    # --- Central big double door frame ---
+    # --- Central big double door frame (opening 2.6 x 3.1 m, z 0.5-3.6) ---
     for sx in (-1, 1):
-        body.append(C.box("door_jamb", (0.20, 0.26, 3.3), (sx * 1.40, -2.19, 2.15), "wood"))
-    body.append(C.box("door_lintel", (3.4, 0.26, 0.30), (0, -2.19, 3.95), "wood"))
-    body.append(C.box("door_track", (3.8, 0.10, 0.07), (0, -2.31, 4.135), "wood"))
+        body.append(C.box("door_jamb", (0.20, 0.26, 3.1), (sx * 1.40, -2.19, 2.05), "wood"))
+    body.append(C.box("door_lintel", (3.4, 0.26, 0.30), (0, -2.19, 3.75), "wood"))
+    body.append(C.box("door_track", (3.8, 0.10, 0.07), (0, -2.31, 3.935), "wood"))
     # Sign board above the door (turmeric, dark wood frame, bold wheat-sheaf emblem)
-    body.append(C.box("sign_board", (4.0, 0.08, 0.46), (0, -2.30, 4.43), "turmeric"))
-    for zz in (4.19, 4.67):
+    body.append(C.box("sign_board", (4.0, 0.08, 0.46), (0, -2.30, 4.26), "turmeric"))
+    for zz in (3.99, 4.53):
         body.append(C.box("sign_frame_h", (4.12, 0.10, 0.06), (0, -2.31, zz), "wood"))
     for xx in (-2.03, 2.03):
-        body.append(C.box("sign_frame_v", (0.06, 0.10, 0.42), (xx, -2.31, 4.43), "wood"))
-    body.append(C.box("emblem_stem", (0.06, 0.04, 0.34), (0, -2.35, 4.43), "wood"))
-    for zz in (4.34, 4.42, 4.50):
+        body.append(C.box("sign_frame_v", (0.06, 0.10, 0.42), (xx, -2.31, 4.26), "wood"))
+    body.append(C.box("emblem_stem", (0.06, 0.04, 0.34), (0, -2.35, 4.26), "wood"))
+    for zz in (4.17, 4.25, 4.33):
         for k in (-1, 1):
             body.append(C.beam_box("emblem_grain", (0, -2.35, zz - 0.02),
                                    (k * 0.17, -2.35, zz + 0.08), 0.06, 0.04, "wood"))
-    body.append(C.beam_box("emblem_tip", (0, -2.35, 4.52), (0, -2.35, 4.62), 0.06, 0.04, "wood"))
+    body.append(C.beam_box("emblem_tip", (0, -2.35, 4.35), (0, -2.35, 4.45), 0.06, 0.04, "wood"))
     # --- Shuttered windows on both sides ---
     add_window(body, -3.10, -2.25, 2.55, w=1.15, h=1.50, frame_mat="wood", shutter_mat="turmeric")
     add_window(body, 3.10, -2.25, 2.55, w=1.15, h=1.50, frame_mat="wood", shutter_mat="turmeric")
@@ -599,29 +599,30 @@ def build_grain_store():
     body_obj = C.join_objs(body, "body")
     body_obj.parent = root
 
-    # Double door leaf built in local coords: x[-1.3,1.3], y[-0.07,0.07], z[0,3.3]
+    # Double door leaf built in local coords: x[-1.3,1.3], y[-0.07,0.07], z[0,3.1].
+    # Sliding it up 3.1 m (the game's open_store tween) clears the opening exactly.
     d = []
-    d.append(C.box("leaf", (2.6, 0.14, 3.3), (0, 0, 1.65), "indigo"))
+    d.append(C.box("leaf", (2.6, 0.14, 3.1), (0, 0, 1.55), "indigo"))
     # dark wood border + central seam
     for sx in (-1, 1):
-        d.append(C.box("border_v", (0.14, 0.04, 3.3), (sx * 1.23, -0.075, 1.65), "wood"))
-    for zz in (0.07, 3.23):
+        d.append(C.box("border_v", (0.14, 0.04, 3.1), (sx * 1.23, -0.075, 1.55), "wood"))
+    for zz in (0.07, 3.03):
         d.append(C.box("border_h", (2.32, 0.04, 0.14), (0, -0.075, zz), "wood"))
-    d.append(C.box("seam", (0.08, 0.04, 3.02), (0, -0.075, 1.65), "wood"))
+    d.append(C.box("seam", (0.08, 0.04, 2.82), (0, -0.075, 1.55), "wood"))
     # turmeric bands
-    for zz in (1.10, 2.20):
+    for zz in (1.03, 2.07):
         d.append(C.box("band", (2.32, 0.035, 0.10), (0, -0.08, zz), "turmeric"))
     # two leaves x three panels with gold studs
     for sx in (-1, 1):
-        for zc in (0.55, 1.65, 2.75):
-            d.append(C.box("panel", (0.86, 0.03, 0.78), (sx * 0.64, -0.08, zc), "indigo_dark"))
+        for zc in (0.52, 1.55, 2.58):
+            d.append(C.box("panel", (0.86, 0.03, 0.72), (sx * 0.64, -0.08, zc), "indigo_dark"))
             pts = [(sx * 0.64 + math.cos(math.pi * i / 4.0) * 0.12, -0.10, zc + math.sin(math.pi * i / 4.0) * 0.12) for i in range(8)]
             d.append(C.make_obj("stud", pts, [tuple(range(8))], "gold", recalc=False, flat=True))
     # gold ring handles, one per leaf
     for sx in (-1, 1):
-        d.append(C.torus("ring_handle", 0.16, 0.04, (sx * 0.22, -0.13, 1.65), "gold", major_segs=8, minor_segs=4,
+        d.append(C.torus("ring_handle", 0.16, 0.04, (sx * 0.22, -0.13, 1.55), "gold", major_segs=8, minor_segs=4,
                          rot=(math.pi / 2.0, 0, 0)))
-        d.append(C.ico("ring_boss", 0.06, (sx * 0.22, -0.11, 1.86), "gold", subdiv=0))
+        d.append(C.ico("ring_boss", 0.06, (sx * 0.22, -0.11, 1.75), "gold", subdiv=0))
     door_obj = C.join_objs(d, "door")
     door_obj.location = (0.0, -2.38, 0.50)
     door_obj.parent = root

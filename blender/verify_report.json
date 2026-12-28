@@ -168,7 +168,7 @@
       "limit": 4000,
       "ok": true,
       "errors": [],
-      "bytes": 214900,
+      "bytes": 214916,
       "gltf_nodes": [
         "body",
         "door",

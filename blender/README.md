@@ -68,7 +68,7 @@ Triangle counts below are from **re-importing each `.glb` into Blender** (`verif
 |---|---|---:|---:|---:|---|
 | `house_tile_a` | house | 1,068 | 2,000 | 70,032 | 5.0 x 4.0 body, roof 5.6 x 4.6, gable Mangalore roof, porch with 2 pillars, indigo door, white rangoli, side window + gable vent |
 | `house_tile_b` | house | 1,328 | 2,000 | 84,760 | 5.0 x 4.0 body, roof 5.6 x 4.6, hipped Mangalore roof, turmeric walls, arched indigo door, white rangoli, side window |
-| `grain_store` | hero building | 3,702 | 4,000 | 214,900 | body 8.0 x 4.5, roof 8.8 x 5.1, walls 5.2 m, ridge 8.0 m (8.9 m with finials). Root empty `grain_store` → children `body` (3,330 tris) and `door` (372 tris). **Double door is centred** (2.6 x 3.3 m), base at z = 0.5, origin at its base centre, local position (0, -2.38, 0.5) in Blender = (0, 0.5, 2.38) in Godot. Slide it up 3.4 m to clear the opening. Thick stone base + 2 steps, 2 shuttered windows, hanging weighing scales, hanging grain sheaf, 11 outside sacks + 5 inside, 4 grain pots. |
+| `grain_store` | hero building | 3,702 | 4,000 | 214,900 | body 8.0 x 4.5, roof 8.8 x 5.1, walls 5.2 m, ridge 8.0 m (8.9 m with finials). Root empty `grain_store` → children `body` (3,330 tris) and `door` (372 tris). **Double door is centred** (2.6 x 3.1 m, opening z 0.5-3.6), base at z = 0.5, origin at its base centre, local position (0, -2.38, 0.5) in Blender = (0, 0.5, 2.38) in Godot. Slide it up 3.1 m to clear the opening (matches the game's `open_store` tween). Thick stone base + 2 steps, 2 shuttered windows, hanging weighing scales, hanging grain sheaf, 11 outside sacks + 5 inside, 4 grain pots. |
 | `bridge_broken` | structure | 484 | 2,000 | 30,216 | 2.4 x 3.0, origin at deck-top centre. Two stubs (north 1.2 m, south 0.8 m), 1.0 m gap with hanging planks, broken rail, leaning post, dangling rope. Posts to z = -0.55. |
 | `bridge_fixed` | structure | 432 | 2,000 | 27,436 | 2.4 x 3.0, same footprint/posts as broken; full 8-plank deck, 6 posts, top/mid rails, braces. Origin at deck-top centre. |
 | `cart_bullock` | prop | 857 | 1,000 | 48,672 | body 1.5 x 1.1, wheels at x = ±0.84 (radius 0.64, 8 spokes), shafts/yoke to z = +1.95 in Godot (front = +Z). No animal. |
@@ -90,7 +90,7 @@ child of `grain_store` with a mesh (372 tris) and no images/textures in any `.gl
 
 - **grain_store**: the root is an empty node `grain_store` with mesh children `body` and `door`.
   `find_child("door")` (or `get_node("grain_store/door")` after instancing) gives the sliding double
-  door. Its origin is at its base centre; tween `position.y` from 0.5 to 3.9 (or +3.4) to open.
+  door. Its origin is at its base centre; tween `position.y` from 0.5 to 3.6 (+3.1) to open.
   The store is now **8.0 m wide** (was 7.0) and the **door is centred** at local x = 0 (was at
   x = +2.0), so move the `npc_dhanraj` marker to the centre of the store front if needed. The
   building body stays within 8.0 x 4.5; the roof is 8.8 x 5.1; the two stone steps end at the plaza
@@ -132,8 +132,9 @@ then the 480x270 render is upscaled x2 with nearest-neighbour (no smoothing) to 
    added side windows/gable vents to the houses and porch; moved the previews to the 35° down /
    45° turned game angle.
 3. **Final pass**: pulled the stepwell corner caps inside the 4.4 x 4.0 footprint, pulled the
-   door-side grain pots closer to the wall, re-ran `verify_models.py` (all 15 pass) and rebuilt the
-   contact sheet.
+   door-side grain pots closer to the wall, set the grain-store door/opening height to 3.1 m so the
+   game's existing +3.1 m `open_store` tween clears the opening exactly, re-ran `verify_models.py`
+   (all 15 pass) and rebuilt the contact sheet.
 
 ## What still looks weak
 
