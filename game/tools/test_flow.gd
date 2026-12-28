@@ -216,10 +216,10 @@ func _run() -> void:
 	key(KEY_V, false)
 	check(talk.input.text == "", "V does not type into an empty text box")
 	check(talk.consent.visible, "First V shows the voice consent once")
-	check(talk.consent.get_child(1).get_child(0).get_child(0).get_child(1).text == talk.CONSENT_TEXT, "Consent text is exact")
+	check(talk.consent_text_label.text == talk.CONSENT_TEXT, "Consent text is exact")
 
 	# Click "Allow voice" with the mouse (clicks work outside the SubViewport).
-	var ok_btn: Button = talk.consent.get_child(1).get_child(0).get_child(0).get_child(2).get_child(1)
+	var ok_btn: Button = talk.consent_yes_btn
 	await click(ok_btn.get_global_rect().get_center())
 	check(Game.voice_ok and not talk.consent.visible, "Mouse click allows voice")
 	await wait_frames(2)

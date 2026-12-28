@@ -1,8 +1,7 @@
 extends Control
-# Live pixelated close-up of a character model for the talk screen.
+# Live pixelated close-up of a character model inside a white photo frame for the talk screen.
 
 const Models = preload("res://scripts/models.gd")
-const UiStyle = preload("res://scripts/ui_style.gd")
 
 const VIEW_SIZE := Vector2i(180, 210)
 const FALLBACK_COLORS := {
@@ -43,19 +42,9 @@ var base_y := 0.0
 var top := 1.7
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(300, 340)
-	clip_contents = true
+	custom_minimum_size = Vector2(132, 150)
+	clip_contents = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var frame := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = UiStyle.WOOD_DARK
-	sb.border_color = UiStyle.TERRA
-	sb.set_border_width_all(4)
-	sb.set_corner_radius_all(8)
-	frame.add_theme_stylebox_override("panel", sb)
-	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(frame)
 
 	view = SubViewport.new()
 	view.size = VIEW_SIZE
@@ -95,12 +84,20 @@ func _ready() -> void:
 	screen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	screen.stretch_mode = TextureRect.STRETCH_SCALE
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	screen.offset_left = 4
-	screen.offset_top = 4
-	screen.offset_right = -4
-	screen.offset_bottom = -4
+	screen.offset_left = 6
+	screen.offset_top = 6
+	screen.offset_right = -6
+	screen.offset_bottom = -6
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(screen)
+
+func _draw() -> void:
+	# White photo frame with a thin blue-grey border and an inner shadow line.
+	draw_rect(Rect2(0, 0, size.x, size.y), Color("#FFFFFF"))
+	draw_rect(Rect2(0.5, 0.5, size.x - 1.0, size.y - 1.0), Color("#7F9DB9"), false, 1.0)
+	draw_rect(Rect2(4.5, 4.5, size.x - 9.0, size.y - 9.0), Color("#B8C4D4"), false, 1.0)
+	draw_rect(Rect2(6, 6, size.x - 12.0, 2), Color(0, 0, 0, 0.22))
+	draw_rect(Rect2(6, 6, 2, size.y - 12.0), Color(0, 0, 0, 0.16))
 
 func set_character(name: String, mood_name: String) -> void:
 	if name != model_name:
