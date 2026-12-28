@@ -69,7 +69,7 @@ func TestPlanSkipsExistingAndEmptyLanguages(t *testing.T) {
 }
 
 func TestContentLevelPlan(t *testing.T) {
-	contentDir, voicesDir, err := findPaths()
+	contentDir, _, err := findPaths()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +80,8 @@ func TestContentLevelPlan(t *testing.T) {
 	if len(levels) != 3 {
 		t.Fatalf("levels = %d, want 3", len(levels))
 	}
-	jobs, _ := plan(levels, voicesDir)
+	// Use an empty temp folder so the real voices/ files do not hide the plan.
+	jobs, _ := plan(levels, t.TempDir())
 	if len(jobs) != 15 {
 		t.Fatalf("jobs = %d, want 15 English cutscene lines (5 per level)", len(jobs))
 	}

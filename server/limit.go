@@ -67,6 +67,13 @@ func envInt(name string, def, mult int) (int, error) {
 var (
 	errDayLimit   = errors.New("daily credit limit reached")
 	errTotalLimit = errors.New("total credit limit reached")
+	errCreditLock = errors.New("credits file is locked")
+)
+
+const (
+	creditLockStale = 10 * time.Second
+	creditLockWait  = 5 * time.Second
+	creditLockPoll  = 5 * time.Millisecond
 )
 
 // Credits is the running total. Real mode saves it in a small git-ignored
@@ -129,9 +136,72 @@ func loadCreditsFrom(path string, startPaise int) (*Credits, error) {
 }
 
 // charge adds one message's cost if both the daily and total limits allow it.
+// In real mode it takes a lock file, re-reads credits.json, adds the charge to
+// the saved values and writes a temp file with the process id in its name.
+// An older process can therefore never lower the saved total or today's total.
 func (c *Credits) charge(cost int, lim Limits) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+
+	if c.path == "" {
+		return c.chargeMemory(cost, lim)
+	}
+
+	unlock, err := acquireCreditLock(c.path)
+	if err != nil {
+		log.Printf("credits: lock %s: %v", c.path, err)
+		return err
+	}
+	defer unlock()
+
+	// Start from memory, then take the saved values if the file exists.
+	total, day, today := c.total, c.day, c.today
+	raw, err := os.ReadFile(c.path)
+	switch {
+	case err == nil:
+		var f creditFile
+		if err := json.Unmarshal(raw, &f); err != nil {
+			log.Printf("credits: could not read %s: %v", c.path, err)
+			return err
+		}
+		total, day, today = f.TotalPaise, f.Day, f.TodayPaise
+	case errors.Is(err, os.ErrNotExist):
+		// File missing while running: keep the total in memory.
+	default:
+		log.Printf("credits: could not read %s: %v", c.path, err)
+		return err
+	}
+
+	// Never lower what this process already knows.
+	if total < c.total {
+		total = c.total
+	}
+	nowDay := c.now().Format("2006-01-02")
+	if day != nowDay {
+		day = nowDay
+		today = 0
+	}
+	if c.day == nowDay && today < c.today {
+		today = c.today
+	}
+
+	if total+cost > lim.TotalPaise {
+		return errTotalLimit
+	}
+	if today+cost > lim.DayPaise {
+		return errDayLimit
+	}
+	total += cost
+	today += cost
+
+	if err := c.writeFile(total, day, today); err != nil {
+		return err
+	}
+	c.total, c.day, c.today = total, day, today
+	return nil
+}
+
+func (c *Credits) chargeMemory(cost int, lim Limits) error {
 	today := c.now().Format("2006-01-02")
 	if c.day != today {
 		c.day = today
@@ -145,26 +215,66 @@ func (c *Credits) charge(cost int, lim Limits) error {
 	}
 	c.total += cost
 	c.today += cost
-	c.saveLocked()
 	return nil
 }
 
-func (c *Credits) saveLocked() {
-	if c.path == "" {
-		return // fake mode: memory only
+// acquireCreditLock makes a small lock file next to credits.json. A lock file
+// older than creditLockStale is treated as left over from a crashed process.
+func acquireCreditLock(path string) (func(), error) {
+	lock := path + ".lock"
+	deadline := time.Now().Add(creditLockWait)
+	for {
+		f, err := os.OpenFile(lock, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err == nil {
+			_, _ = fmt.Fprintf(f, "%d\n", os.Getpid())
+			_ = f.Close()
+			return func() {
+				// On Windows a lock being removed can briefly report access denied.
+				for i := 0; i < 50; i++ {
+					rmErr := os.Remove(lock)
+					if rmErr == nil || errors.Is(rmErr, os.ErrNotExist) {
+						return
+					}
+					time.Sleep(2 * time.Millisecond)
+				}
+			}, nil
+		}
+		// On Windows a lock being removed can briefly report access denied.
+		if !errors.Is(err, os.ErrExist) && !errors.Is(err, os.ErrPermission) {
+			return nil, err
+		}
+		info, statErr := os.Stat(lock)
+		if statErr == nil && time.Since(info.ModTime()) > creditLockStale {
+			_ = os.Remove(lock)
+			continue
+		}
+		if errors.Is(statErr, os.ErrNotExist) {
+			continue
+		}
+		if time.Now().After(deadline) {
+			return nil, errCreditLock
+		}
+		time.Sleep(creditLockPoll)
 	}
-	raw, err := json.Marshal(creditFile{TotalPaise: c.total, Day: c.day, TodayPaise: c.today})
+}
+
+// writeFile writes through a temp file with the process id in its name.
+func (c *Credits) writeFile(total int, day string, today int) error {
+	raw, err := json.Marshal(creditFile{TotalPaise: total, Day: day, TodayPaise: today})
 	if err != nil {
-		return
+		return err
 	}
-	tmp := c.path + ".tmp"
+	tmp := fmt.Sprintf("%s.%d.tmp", c.path, os.Getpid())
 	if err := os.WriteFile(tmp, raw, 0o600); err != nil {
-		log.Printf("credits: could not write %s: %v", c.path, err)
-		return
+		log.Printf("credits: could not write %s: %v", tmp, err)
+		return err
 	}
 	if err := os.Rename(tmp, c.path); err != nil {
+		_ = os.Remove(tmp)
 		log.Printf("credits: could not replace %s: %v", c.path, err)
+		return err
 	}
+	return nil
 }
 
 // allowIP checks the messages-per-minute limit for one address.

@@ -1048,10 +1048,13 @@ func TestRealLimits(t *testing.T) {
 	t.Run("running total survives a restart", func(t *testing.T) {
 		path := t.TempDir() + "/credits.json"
 		lim := defaultLimits()
+		day1 := time.Date(2026, 12, 28, 12, 0, 0, 0, time.Local)
+		day2 := day1.Add(24 * time.Hour)
 		c1, err := loadCredits(path)
 		if err != nil {
 			t.Fatal(err)
 		}
+		c1.now = func() time.Time { return day1 }
 		if err := c1.charge(40, lim); err != nil {
 			t.Fatal(err)
 		}
@@ -1062,6 +1065,7 @@ func TestRealLimits(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		c2.now = func() time.Time { return day1 }
 		if c2.total != 80 || c2.today != 80 {
 			t.Fatalf("reloaded credits = total %d today %d, want 80 and 80", c2.total, c2.today)
 		}
@@ -1070,8 +1074,7 @@ func TestRealLimits(t *testing.T) {
 			t.Fatalf("charge over total limit = %v, want errTotalLimit", err)
 		}
 		// A new day resets only the daily counter.
-		c2.day = "2000-01-01"
-		c2.today = 50000
+		c2.now = func() time.Time { return day2 }
 		lim = defaultLimits()
 		if err := c2.charge(40, lim); err != nil {
 			t.Fatalf("charge on a new day: %v", err)
