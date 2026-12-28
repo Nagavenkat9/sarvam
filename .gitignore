@@ -11,7 +11,7 @@ game/build/
 
 # server runtime data (credit totals)
 server/credits.json
-server/credits.json.tmp
+server/credits.json.*
 
 # logs and OS files
 *.log
