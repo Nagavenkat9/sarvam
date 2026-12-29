@@ -4,8 +4,10 @@ extends Control
 
 signal finished
 
+const Kit = preload("res://ui/xp_kit.gd")
 const Models = preload("res://scripts/models.gd")
 const VOICE_DIR := "res://audio/voices/"
+const VOICE_PADDING := 0.4
 const KNOWN_ANIMS := ["idle", "walk", "talk", "kneel", "angry", "happy", "sad", "point", "turn_away", "give"]
 const FALLBACK_COLORS := {
 	"farmer": Color(0.55, 0.42, 0.24), "merchant": Color(0.55, 0.2, 0.18), "hero": Color(0.25, 0.35, 0.6),
@@ -118,7 +120,10 @@ var step_tween: Tween
 var top_bar: ColorRect
 var bottom_bar: ColorRect
 var sub_label: Label
-var hint_label: Label
+var progress: Kit.XpProgress
+var shot_label: Label
+var skip_btn: Button
+var shot_index := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -126,49 +131,66 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	voice_player = AudioStreamPlayer.new()
+	voice_player.finished.connect(Sound.duck_music.bind(false))
 	add_child(voice_player)
+	theme = Kit.theme()
+	var player := Kit.window(Kit.T("media_title"), {
+		"silver": true, "icon": "media", "pad": 0, "closable": false, "draggable": false,
+	})
+	add_child(player)
+	player.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Keep the live village visible through the player, with the original camera framing.
+	player.frame.set_props(Kit.box_props({"top": Color.TRANSPARENT, "border": Color("#6688B5"), "border_w": 3}))
+	player.content.add_theme_constant_override("separation", 0)
 	top_bar = ColorRect.new()
 	top_bar.color = Color.BLACK
-	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_bar.anchor_right = 1.0
-	top_bar.anchor_bottom = 0.12
-	add_child(top_bar)
+	top_bar.custom_minimum_size.y = 24
+	player.content.add_child(top_bar)
+	var picture := Kit.spacer()
+	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	player.content.add_child(picture)
+
 	bottom_bar = ColorRect.new()
 	bottom_bar.color = Color.BLACK
-	bottom_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_bar.anchor_top = 0.88
-	bottom_bar.anchor_right = 1.0
-	bottom_bar.anchor_bottom = 1.0
-	add_child(bottom_bar)
-	sub_label = Label.new()
-	sub_label.add_theme_font_size_override("font_size", 26)
-	sub_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	sub_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	sub_label.add_theme_constant_override("outline_size", 10)
+	bottom_bar.custom_minimum_size.y = 68
+	player.content.add_child(bottom_bar)
+	sub_label = Kit.label("", 22, Color.WHITE)
 	sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub_label.anchor_left = 0.08
-	sub_label.anchor_right = 0.92
-	sub_label.anchor_top = 0.74
-	sub_label.anchor_bottom = 0.88
-	sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(sub_label)
-	hint_label = Label.new()
-	hint_label.text = "Esc — skip"
-	hint_label.add_theme_font_size_override("font_size", 16)
-	hint_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85))
-	hint_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	hint_label.add_theme_constant_override("outline_size", 6)
-	hint_label.anchor_left = 0.82
-	hint_label.anchor_right = 0.98
-	hint_label.anchor_top = 0.02
-	hint_label.anchor_bottom = 0.08
-	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hint_label)
+	bottom_bar.add_child(sub_label)
+	sub_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sub_label.offset_left = 28
+	sub_label.offset_right = -28
+	sub_label.minimum_size_changed.connect(func():
+		bottom_bar.custom_minimum_size.y = maxf(68, sub_label.get_minimum_size().y + 12)
+	)
+
+	var controls := Kit.box({"top": Color("#F4F9FF"), "bottom": Color("#ACC3DF"), "top_line": 1})
+	controls.custom_minimum_size.y = 52
+	player.content.add_child(controls)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	controls.add_child(row)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	row.add_child(Kit.icon("play", 24))
+	shot_label = Kit.label("", 15, Kit.C_LINK, true)
+	row.add_child(shot_label)
+	progress = Kit.progress_blocks({"palette": "blue", "blocks": 60, "block_w": 6, "block_h": 12})
+	progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	progress.resized.connect(func():
+		progress.block_w = (progress.size.x + progress.gap) / progress.blocks - progress.gap
+		progress.queue_redraw()
+	)
+	row.add_child(progress)
+	skip_btn = Kit.button(Kit.T("media_skip") + "  (Esc)", {"min_size": Vector2(136, 32), "font_size": 14})
+	skip_btn.pressed.connect(_skip)
+	row.add_child(skip_btn)
 
 func play(list: Array, camera: Camera3D, world_node: Node3D, npc_list: Array) -> void:
+	if playing:
+		await finished
+		return
 	cam = camera
 	world = world_node
 	npcs = npc_list
@@ -183,11 +205,15 @@ func play(list: Array, camera: Camera3D, world_node: Node3D, npc_list: Array) ->
 		cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 		cam.near = 0.1
 		cam.far = 120.0
-	for s in steps:
+	for i in steps.size():
+		var s = steps[i]
+		shot_index = i
 		if skipped:
 			break
 		if s is Dictionary:
 			await _play_step(s)
+			if not is_inside_tree():
+				return
 	_cleanup()
 	finished.emit()
 
@@ -333,13 +359,13 @@ func _play_step(s: Dictionary) -> void:
 			cam.look_at(look, Vector3.UP)
 		cam.fov = fov
 
-	# Voice file, if it exists.
 	var stream := _load_voice(voice)
-	var length := 0.0
+	wait_time = sec
 	if stream != null:
-		length = stream.get_length()
-	wait_time = maxf(sec, length)
+		wait_time = maxf(sec, stream.get_length() + VOICE_PADDING)
 	wait_done = 0.0
+	shot_label.text = "%d / %d" % [shot_index + 1, steps.size()]
+	progress.set_value(shot_index, steps.size())
 	sub_label.text = text
 	sub_label.visible = text != ""
 	if cam != null:
@@ -350,37 +376,50 @@ func _play_step(s: Dictionary) -> void:
 	if stream != null:
 		voice_player.stream = stream
 		voice_player.play()
-		Sound.duck_music(true)
-	while wait_done < wait_time and not skipped:
+		Sound.duck_music(voice_player.playing)
+	# The audio clock can lag behind the frame timer. Only Esc may cut a line short.
+	while not skipped and (wait_done < wait_time or voice_player.playing):
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 		wait_done += get_process_delta_time()
-	voice_player.stop()
-	voice_player.stream = null
-	Sound.duck_music(false)
+		progress.set_value(shot_index + minf(wait_done / maxf(wait_time, 0.001), 1.0), steps.size())
+	_stop_step()
+
+func _stop_step() -> void:
+	if voice_player.stream != null:
+		voice_player.stop()
+		voice_player.stream = null
+		Sound.duck_music(false)
 	if step_tween != null and step_tween.is_valid():
 		step_tween.kill()
 
 func _cleanup() -> void:
 	playing = false
 	visible = false
-	voice_player.stop()
-	voice_player.stream = null
-	Sound.duck_music(false)
-	if step_tween != null and step_tween.is_valid():
-		step_tween.kill()
 	for key in figures:
-		figures[key].queue_free()
+		if is_instance_valid(figures[key]):
+			figures[key].queue_free()
 	figures.clear()
 	cast.clear()
 	sub_label.text = ""
-	if cam != null:
+	if is_instance_valid(cam):
 		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+
+func _exit_tree() -> void:
+	if playing:
+		skipped = true
+		_stop_step()
+		_cleanup()
+
+func _skip() -> void:
+	skipped = true
 
 func _input(event: InputEvent) -> void:
 	if not playing:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		skipped = true
+		_skip()
 		get_viewport().set_input_as_handled()
 
 func _get_figure(who: String) -> Figure:
@@ -396,19 +435,14 @@ func _get_figure(who: String) -> Figure:
 func _load_voice(voice: String) -> AudioStream:
 	if voice == "":
 		return null
-	var names := [voice + "_" + Game.lang + ".wav"]
-	if Game.lang != "en":
-		names.append(voice + "_en.wav")
-	for n in names:
-		var path: String = VOICE_DIR + str(n)
-		if ResourceLoader.exists(path):
-			var res = load(path)
-			if res is AudioStream:
-				return res
-		if FileAccess.file_exists(path):
-			var wav := AudioStreamWAV.load_from_file(path)
-			if wav != null:
-				return wav
+	# Only subtitles fall back to English.
+	var path := VOICE_DIR + voice + "_" + Game.lang + ".wav"
+	if ResourceLoader.exists(path):
+		var res = load(path)
+		if res is AudioStream:
+			return res
+	if FileAccess.file_exists(path):
+		return AudioStreamWAV.load_from_file(path)
 	return null
 
 func _pick(v) -> String:

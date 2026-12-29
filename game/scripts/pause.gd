@@ -5,72 +5,68 @@ signal resumed
 signal restart
 signal to_map
 
-const UiStyle = preload("res://scripts/ui_style.gd")
-
+const Kit = preload("res://ui/xp_kit.gd")
+var win: Kit.XpWindow
 var resume_btn: Button
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	theme = UiStyle.make_theme()
-	visible = false
-	_build()
+	hide()
+	win = Kit.dialog(self, "VeerOS", {"size": Vector2(390, 300), "icon": "pause", "pad": 0})
+	win.closed.connect(_resume)
+	win.content.add_theme_constant_override("separation", 0)
+	var header := Kit.box({"top": Color("#397CE8"), "bottom": Color("#1E4FB8")})
+	header.custom_minimum_size.y = 66
+	win.content.add_child(header)
+	var user := HBoxContainer.new()
+	user.add_theme_constant_override("separation", 14)
+	header.add_child(user)
+	user.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	user.add_child(Kit.icon("user", 42))
+	var text := VBoxContainer.new()
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.add_theme_constant_override("separation", 0)
+	user.add_child(text)
+	text.add_child(Kit.label(Kit.T("user_name"), 16, Color.WHITE, true))
+	text.add_child(Kit.label(Kit.Tf("continue_level", [Game.current_level]), 13, Color("#E4F1FF")))
 
-func _build() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.025, 0.015, 0.82)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel := UiStyle.panel(UiStyle.WOOD, UiStyle.BORDER, 28)
-	panel.custom_minimum_size = Vector2(420, 0)
-	center.add_child(panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	panel.add_child(v)
-	var title := UiStyle.label("Paused", 34, UiStyle.AMBER)
-	title.add_theme_font_override("font", UiStyle.bold_font())
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(title)
-	resume_btn = _button("Resume")
-	resume_btn.pressed.connect(_resume)
-	v.add_child(resume_btn)
-	var restart_btn := _button("Restart level")
-	restart_btn.pressed.connect(func(): _leave("restart"))
-	v.add_child(restart_btn)
-	var map_btn := _button("Back to map")
-	map_btn.pressed.connect(func(): _leave("map"))
-	v.add_child(map_btn)
+	var body := Kit.box({"top": Color.WHITE, "bottom": Color("#E0EEFF")})
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	win.content.add_child(body)
+	var menu := VBoxContainer.new()
+	body.add_child(menu)
+	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	menu.add_theme_constant_override("separation", 8)
+	resume_btn = _action(menu, "resume", "forward", _resume)
+	_action(menu, "restart_level", "restart", _leave.bind(restart))
+	_action(menu, "back_to_map", "kingdom", _leave.bind(to_map))
 
-func _button(text: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(0, 50)
-	b.add_theme_font_size_override("font_size", 22)
-	return b
+func _action(menu: VBoxContainer, key: String, icon: String, action: Callable) -> Button:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu.add_child(row)
+	row.add_child(Kit.icon(icon, 32, {"color": Kit.C_LINK}))
+	var button := Kit.button(Kit.T(key), {"font_size": 16, "default": key == "resume"})
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(action)
+	row.add_child(button)
+	return button
 
 func open() -> void:
-	visible = true
+	win.open()
+	show()
 	resume_btn.grab_focus()
 
 func _resume() -> void:
-	Sound.play_sfx("button_click", -4.0)
-	visible = false
-	resumed.emit()
+	_leave(resumed)
 
-func _leave(what: String) -> void:
-	Sound.play_sfx("button_click", -4.0)
-	visible = false
-	if what == "restart":
-		restart.emit()
-	else:
-		to_map.emit()
+func _leave(action: Signal) -> void:
+	hide()
+	action.emit()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
-		return
-	if event.is_action_pressed("ui_cancel"):
+	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
+		Sound.play_sfx("button_click", -4.0)
 		_resume()

@@ -97,6 +97,18 @@ static func icon_button(kind: String, opts := {}) -> XpIconButton:
 static func window(title: String, opts := {}) -> XpWindow:
 	return XpWindow.new(title, opts)
 
+# Center on the expanding game canvas when opened or resized, allowing dragging in between.
+static func dialog(parent: Control, title: String, opts: Dictionary) -> XpWindow:
+	parent.theme = theme()
+	parent.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(dim_layer(0.48, Color("#081933")))
+	var win := window(title, opts)
+	parent.add_child(win)
+	parent.resized.connect(win.center_in_parent)
+	parent.visibility_changed.connect(win.center_in_parent)
+	win.center_in_parent()
+	return win
+
 static func tabs(names: Array, opts := {}) -> XpTabs:
 	return XpTabs.new(names, opts)
 
@@ -264,9 +276,9 @@ class XpButton extends Button:
 				p = {"top": Color("#F8FCFF"), "bottom": Color("#C9E3FB"), "border": Base.C_BTN_BORDER, "border_w": 1.0, "r": 3, "glow": Color("#6FB0F5"), "glow_w": 3.0}
 			else:
 				p = {"top": Color("#FFFFFF"), "bottom": Color("#ECEBE6"), "border": Base.C_BTN_BORDER, "border_w": 1.0, "r": 3}
-			if _focused and not disabled:
-				p["focus"] = true
-				p["focus_inset"] = 3.0
+		if _focused and not disabled and kind in ["normal", "tab"]:
+			p["focus"] = true
+			p["focus_inset"] = 3.0
 		bg.set_props(Base.box_props(p))
 
 	func _on_enter() -> void:

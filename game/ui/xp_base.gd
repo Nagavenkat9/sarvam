@@ -369,8 +369,11 @@ static func check_box(text: String, opts := {}) -> CheckBox:
 		cb.add_theme_color_override(cn, C_TEXT)
 	cb.add_theme_color_override("font_disabled_color", Color("#8A8A8A"))
 	cb.add_theme_constant_override("h_separation", 6)
-	for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
-		cb.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	for st in ["normal", "pressed", "disabled"]:
+		cb.add_theme_stylebox_override(st, _flat_box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 2, 4, 2))
+	for st in ["hover", "hover_pressed"]:
+		cb.add_theme_stylebox_override(st, _flat_box(C_HOVER_BLUE, C_INPUT_BORDER, 1, 2, 4, 2))
+	cb.add_theme_stylebox_override("focus", _flat_box(Color.TRANSPARENT, C_SEL, 1, 2, 4, 2))
 	cb.add_theme_icon_override("checked", _check_tex("checked"))
 	cb.add_theme_icon_override("unchecked", _check_tex("unchecked"))
 	cb.add_theme_icon_override("checked_disabled", _check_tex("checked_disabled"))
@@ -380,10 +383,8 @@ static func check_box(text: String, opts := {}) -> CheckBox:
 static func radio_button(text: String, group: ButtonGroup, opts := {}) -> CheckBox:
 	var cb := check_box(text, opts)
 	cb.button_group = group
-	cb.add_theme_icon_override("checked", _check_tex("radio_checked"))
-	cb.add_theme_icon_override("unchecked", _check_tex("radio_unchecked"))
-	cb.add_theme_icon_override("checked_disabled", _check_tex("radio_checked_disabled"))
-	cb.add_theme_icon_override("unchecked_disabled", _check_tex("radio_unchecked_disabled"))
+	for state in ["radio_checked", "radio_unchecked", "radio_checked_disabled", "radio_unchecked_disabled"]:
+		cb.add_theme_icon_override(state, _check_tex(state))
 	return cb
 
 static func slider(opts := {}) -> HSlider:
