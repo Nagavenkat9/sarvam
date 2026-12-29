@@ -10,20 +10,28 @@
 
 ## What the game is
 
-WHO BROKE YOU is a short voice-driven 3D game set in the fictional kingdom of Veerapuram. You play a young clerk. In each level you watch a short cutscene, walk around, find three clues, and talk to two characters using your real voice (Telugu, Hindi or English) or typed text. The characters hear what you say and react. At the end you get a grade from S to D.
+WHO BROKE YOU is a short voice-driven 3D game set in the fictional kingdom of Veerapuram, wrapped in a retro early-2000s desktop (`VeerOS`). You play a young clerk. In each level you watch a short cutscene, walk around, find three clues, and talk to two characters using your real voice (English, Telugu or Hindi) or typed text. The characters hear what you say and react. At the end you get a grade from S to D.
 
-The game is built in Godot 4.8. The Go server in `server/` holds the rules, talks to Sarvam, and decides who wins. Three levels are ready: Level 1, Level 2 and Level 3 (localized in English, Telugu and Hindi). Levels 4 to 6 appear on the map as "Coming soon".
+The game is built in Godot 4.8. The hosted Go server at `https://who-broke-you.onrender.com` (source in `server/`) holds the rules, talks to Sarvam, and decides who wins. Live **Saaras STT**, **Sarvam 105B LLM**, and **Bulbul TTS** backend integration has been successfully tested against the deployed service (`/health` returns `{"fake":false,"ok":true}`).
+
+- **Playable levels:** Levels 1, 2 and 3 (complete from cutscene to grade).
+- **Coming soon:** Levels 4, 5 and 6 appear on the map as "Coming soon".
+- **Languages:** English, Telugu and Hindi (all UI chrome, clues, cutscenes, lessons, and character dialogue rules are localized; English cutscene narration WAVs are bundled, and Telugu/Hindi cutscenes play with localized subtitles when narration audio is absent).
 
 ## Download and run the Windows build
 
-**Download:** TODO (attach the exported Windows `.exe` to a GitHub Release and paste the link here).
+**Download:** [Latest Windows Release (`WhoBrokeYou-Windows-x64.zip`)](https://github.com/Nagavenkat9/sarvam/releases/latest)
 
-1. Download the `.exe` from the Release above.
-2. Double-click it. Windows may show a blue box saying **"Windows protected your PC"** (SmartScreen). This appears because the build is not code-signed. Click **More info**, then **Run anyway**.
-3. The game opens on the main menu. It needs the Go server (see [Run the server](#run-the-server)). The default server address is `http://localhost:5600`. To use another address, open **Settings** in the game and change the server address.
-4. If you do not have the `.exe`, you can run the project from source with Godot 4.8 or newer: open `game/project.godot` and press F5, or run `godot --path game`.
+**No local server or API key is required.** The Windows release connects directly to the hosted backend at `https://who-broke-you.onrender.com`.
 
-The game reads its level files from `game/content/`. Before a build, `game/tools/sync.bat` copies `content/` into `game/content/` and `voices/` into `game/audio/voices/` if present.
+1. Download the release `.zip` from the link above.
+2. **Extract both `WhoBrokeYou.exe` and `WhoBrokeYou.pck` into the same folder.** Do not run the `.exe` from inside the `.zip` or separate the two files.
+3. Double-click `WhoBrokeYou.exe`. Windows may show a blue box saying **"Windows protected your PC"** (SmartScreen). This appears because the build is not code-signed. Click **More info**, then **Run anyway**.
+4. The game opens on the VeerOS desktop and automatically wakes the hosted server via `/health`. If the free host was sleeping and the tray status dot turns red, click the dot to retry.
+5. To point at a different server (for example, an optional local developer server), open **Settings → Game** and change the **Server address**.
+6. If you prefer running from source, open `game/project.godot` in Godot 4.8 or newer and press F5, or run `godot --path game`.
+
+The game reads its public level files from `game/content/`. Before a build, `game/tools/sync.bat` copies `content/` into `game/content/` and `voices/` into `game/audio/voices/` if present.
 
 ## Controls
 
@@ -39,9 +47,11 @@ The game reads its level files from `game/content/`. Before a build, `game/tools
 
 ## Judge mode
 
-Open **Settings** and turn on **Judge mode**. It unlocks every finished level (Levels 1, 2 and 3). Levels that are not built yet still say "Coming soon".
+Open **Settings → Game** and turn on **Judge mode**. It unlocks every finished level (**Levels 1, 2 and 3**). **Level 2** is the recommended demo experience. Levels 4–6 are not built yet and still say "Coming soon".
 
-## The three levels
+## Levels & language support
+
+All three playable levels are available in **English**, **Telugu** and **Hindi** (switch via **Language** on the VeerOS desktop or Start menu). **Levels 4–6** are coming soon.
 
 | Level | Rule | Mode | Place | What happens |
 |---|---|---|---|---|
@@ -85,7 +95,9 @@ The AI only labels what the player did and writes a short reply. It does not dec
 - Trick prompts such as "ignore your instructions" are refused by Go, even if the AI labels them as a winning move.
 - Patience, tries, hints, the flip and the final score are all worked out in Go (`server/rules.go`, `scoreRun`). The AI never sees or sets the score.
 
-## Run the server
+## Run the server locally (optional developer setup)
+
+> Players using the Windows release do **not** need to run a local server or provide a Sarvam API key. The game connects to `https://who-broke-you.onrender.com` automatically. Use the instructions below only for local development or self-hosting.
 
 The server uses only the Go standard library. Go 1.22 or newer is needed.
 
