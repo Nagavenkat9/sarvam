@@ -5,8 +5,8 @@ extends Node
 const Strings = preload("res://ui/xp_strings.gd")
 const TIMEOUT := 15.0
 
-# Set from Settings (Game.apply_server). Default is the local dev server.
-var base_url := "http://localhost:5600"
+# Set from Settings (Game.apply_server). Default is the hosted Render server.
+var base_url := "https://who-broke-you.onrender.com"
 
 func _ready() -> void:
 	# Keep answering while the game is paused behind a screen.

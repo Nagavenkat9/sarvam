@@ -4,8 +4,8 @@ extends Node
 
 const SAVE_PATH := "user://save.cfg"
 # Old default and test server addresses. A save that still has one moves to the default.
-const OLD_SERVERS := ["http://localhost:8080", "http://localhost:8081", "http://localhost:8095"]
-const DEFAULT_SERVER := "http://localhost:5600"
+const OLD_SERVERS := ["http://localhost:8080", "http://localhost:8081", "http://localhost:8095", "http://localhost:5600"]
+const DEFAULT_SERVER := "https://who-broke-you.onrender.com"
 const LANGS := ["en", "te", "hi"]
 const PIXEL_MODES := ["strong", "light", "off"]
 # Levels with content in this build.

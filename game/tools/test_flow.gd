@@ -510,7 +510,7 @@ func _run_step8() -> void:
 	Game.set_judge(false)
 	Game.set_lang("en")
 	Game.set_pixel_mode("light")
-	check(Game.DEFAULT_SERVER == "http://localhost:5600", "Default server address is http://localhost:5600")
+	check(Game.DEFAULT_SERVER == "https://who-broke-you.onrender.com", "Default server address is https://who-broke-you.onrender.com")
 	check(Api.base_url == test_server, "api.gd uses the configured server address")
 	var health: Dictionary = await Api.health()
 	check(health.ok, "Configured address reaches the mock server")

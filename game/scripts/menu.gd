@@ -395,9 +395,9 @@ func _on_start_item(id: String) -> void:
 		"settings":
 			_open_settings(0)
 		"help":
-			Kit.message_box(self, Kit.T("help"), Kit.T("help_text"), {"icon": "question", "buttons": [["ok", Kit.T("ok"), true]], "width": 440})
+			Kit.message_box(self, Kit.T("help"), Kit.T("help_text"), {"icon": "question", "buttons": [["ok", Kit.T("ok"), true]], "width": 540})
 		"about":
-			Kit.message_box(self, Kit.T("about_item"), Kit.T("about_text"), {"icon": "info", "buttons": [["ok", Kit.T("ok"), true]], "width": 430})
+			Kit.message_box(self, Kit.T("about_item"), Kit.T("about_text"), {"icon": "info", "buttons": [["ok", Kit.T("ok"), true]], "width": 540})
 		"run":
 			Kit.message_box(self, Kit.T("run"), Kit.T("run_joke"), {"icon": "info", "buttons": [["ok", Kit.T("ok"), true]], "width": 420})
 		"turnoff":
@@ -454,6 +454,8 @@ func _on_volume_pressed() -> void:
 
 func _on_status_pressed() -> void:
 	var gr: Rect2 = taskbar.status_dot.get_global_rect()
+	if _status_text == Kit.T("server_offline"):
+		_wake_server()
 	status_balloon.popup(_status_text, Rect2(gr.position - global_position, gr.size), {"icon": "server", "dir": "down", "seconds": 3.0, "max_w": 320.0})
 	Sound.play_sfx("balloon", -6.0)
 

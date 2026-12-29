@@ -874,7 +874,7 @@ func _on_menu(id: String) -> void:
 			_toast(Kit.T("not_now"))
 
 func _show_about() -> void:
-	Kit.message_box(self, Kit.T("file_menu_about"), Kit.T("about_text"), {"icon": "info", "buttons": [["ok", Kit.T("ok"), true]], "width": 430})
+	Kit.message_box(self, Kit.T("file_menu_about"), Kit.T("about_text"), {"icon": "info", "buttons": [["ok", Kit.T("ok"), true]], "width": 540})
 
 func _back() -> void:
 	Sound.play_sfx("button_click", -4.0)
@@ -884,6 +884,9 @@ func _wake_server() -> void:
 	if _health_busy:
 		return
 	_health_busy = true
+	_status_text = Kit.T("server_waking")
+	if taskbar != null:
+		taskbar.set_status(Color("#E8C84A"), Kit.T("server_waking"))
 	var res: Dictionary = await Api.health()
 	_health_busy = false
 	if not is_inside_tree() or taskbar == null:
@@ -900,6 +903,8 @@ func _wake_server() -> void:
 func _on_status_pressed() -> void:
 	if _status_text == "":
 		return
+	if _status_text == Kit.T("server_offline"):
+		_wake_server()
 	var gr: Rect2 = taskbar.status_dot.get_global_rect()
 	status_balloon.popup(_status_text, Rect2(gr.position - global_position, gr.size), {"icon": "server", "dir": "down", "seconds": 3.0, "max_w": 320.0})
 	Sound.play_sfx("balloon", -6.0)
