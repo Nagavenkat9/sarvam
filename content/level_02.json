@@ -2,23 +2,23 @@
   "id": 2,
   "mode": "easy",
   "place": "grain_store",
-  "title": { "en": "Offer gain, don't beg", "hi": "", "te": "" },
-  "goal": { "en": "Get the grain store opened", "hi": "", "te": "" },
+  "title": { "en": "Offer gain, don't beg", "hi": "लाभ दें, भीख न माँगें", "te": "లాభం ఇవ్వండి, వేడుకోకండి" },
+  "goal": { "en": "Get the grain store opened", "hi": "अनाज भंडार खुलवाएँ", "te": "ధాన్యపు గిడ్డంగిని తెరిపించండి" },
   "clues": [
     {
       "id": "carts",
       "spot": "clue_carts",
-      "text": { "en": "Three loaded carts stand at the river with nowhere to go.", "hi": "", "te": "" }
+      "text": { "en": "Three loaded carts stand at the river with nowhere to go.", "hi": "नदी किनारे लदी हुई तीन गाड़ियाँ कहीं जा नहीं पा रहीं।", "te": "నది దగ్గర నిండుగా ఉన్న మూడు బండ్లు ఎటూ వెళ్ళలేక ఆగిపోయాయి." }
     },
     {
       "id": "bridge",
       "spot": "clue_bridge",
-      "text": { "en": "The bridge is broken, and there is no one to mend it.", "hi": "", "te": "" }
+      "text": { "en": "The bridge is broken, and there is no one to mend it.", "hi": "पुल टूट गया है, और मरम्मत करने वाला कोई नहीं है।", "te": "వంతెన విరిగిపోయింది, బాగు చేసేవాళ్ళు ఎవరూ లేరు." }
     },
     {
       "id": "ledger",
       "spot": "clue_ledger",
-      "text": { "en": "A page shows he loses money every day the carts wait.", "hi": "", "te": "" }
+      "text": { "en": "A page shows he loses money every day the carts wait.", "hi": "बही का एक पन्ना बताता है कि गाड़ियाँ रुकने से हर दिन उन्हें नुकसान हो रहा है।", "te": "బండ్లు ఆగిన ప్రతి రోజూ ఆయనకు నష్టం వస్తోందని ఒక లెక్కల కాగితం చెబుతోంది." }
     }
   ],
   "npcs": [
@@ -32,7 +32,7 @@
       "anim": "kneel",
       "sec": 5,
       "voice": "l2_c1",
-      "text": { "en": "Seth, remember who carried your father's bier!", "hi": "", "te": "" }
+      "text": { "en": "Seth, remember who carried your father's bier!", "hi": "सेठ जी, याद है आपके पिता की अर्थी किसने उठाई थी!", "te": "సేఠ్ గారూ, మీ నాన్నగారి పాడె మోసింది ఎవరో గుర్తుందా!" }
     },
     {
       "who": "merchant",
@@ -40,7 +40,7 @@
       "anim": "turn_away",
       "sec": 4,
       "voice": "l2_c2",
-      "text": { "en": "I remember. I paid you for it.", "hi": "", "te": "" }
+      "text": { "en": "I remember. I paid you for it.", "hi": "याद है। उसके पैसे भी तो दे दिए थे।", "te": "గుర్తుంది. దానికి డబ్బు ఇచ్చేశాను కదా." }
     },
     {
       "who": "farmer",
@@ -48,7 +48,7 @@
       "anim": "sad",
       "sec": 4,
       "voice": "l2_c3",
-      "text": { "en": "My children haven't eaten since yesterday.", "hi": "", "te": "" }
+      "text": { "en": "My children haven't eaten since yesterday.", "hi": "मेरे बच्चों ने कल से एक निवाला नहीं खाया।", "te": "నా పిల్లలు నిన్నటి నుంచి ఒక్క ముద్ద కూడా తినలేదు." }
     },
     {
       "who": "merchant",
@@ -56,7 +56,7 @@
       "anim": "turn_away",
       "sec": 5,
       "voice": "l2_c4",
-      "text": { "en": "Then you should have sown earlier.", "hi": "", "te": "" }
+      "text": { "en": "Then you should have sown earlier.", "hi": "तो फिर बुवाई पहले करनी थी।", "te": "అయితే ముందే విత్తనాలు వేయాల్సింది." }
     },
     {
       "who": "hero",
@@ -64,7 +64,7 @@
       "anim": "idle",
       "sec": 4,
       "voice": "l2_c5",
-      "text": { "en": "He heard every word. None of it was about him.", "hi": "", "te": "" }
+      "text": { "en": "He heard every word. None of it was about him.", "hi": "उन्होंने हर बात सुनी। पर उसमें एक भी बात उनके बारे में नहीं थी।", "te": "ఆయన ప్రతి మాటా విన్నారు. కానీ అందులో ఆయన గురించిన మాట ఒక్కటీ లేదు." }
     }
   ]
 }

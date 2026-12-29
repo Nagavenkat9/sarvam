@@ -2,6 +2,7 @@ extends Node
 # The only file that talks to the server. Everything else calls these functions.
 # Contract: PRD.md, section 9.
 
+const Strings = preload("res://ui/xp_strings.gd")
 const TIMEOUT := 15.0
 
 # Set from Settings (Game.apply_server). Default is the local dev server.
@@ -70,7 +71,7 @@ func _send(path: String, method: int, body: String) -> Dictionary:
 	var err := req.request(base_url + path, headers, method, body)
 	if err != OK:
 		req.queue_free()
-		return _fail("offline", "Can't reach the server. Is it running?")
+		return _fail("offline", Strings.T("api_offline"))
 	var out: Array = await req.request_completed
 	req.queue_free()
 	var result: int = out[0]
@@ -78,19 +79,19 @@ func _send(path: String, method: int, body: String) -> Dictionary:
 	var raw: PackedByteArray = out[3]
 	if result != HTTPRequest.RESULT_SUCCESS:
 		if result == HTTPRequest.RESULT_TIMEOUT:
-			return _fail("timeout", "The messenger is slow today. Try again?")
-		return _fail("offline", "Can't reach the server. Is it running?")
+			return _fail("timeout", Strings.T("api_timeout"))
+		return _fail("offline", Strings.T("api_offline"))
 	var parsed = JSON.parse_string(raw.get_string_from_utf8())
 	if code >= 200 and code < 300:
 		if parsed is Dictionary:
 			return {"ok": true, "data": parsed, "error": "", "say": ""}
-		return _fail("bad_reply", "The server sent something odd. Try again?")
+		return _fail("bad_reply", Strings.T("api_bad_reply"))
 	if parsed is Dictionary and parsed.has("error"):
 		var say := str(parsed.get("say", ""))
 		if say == "":
-			say = "Something went wrong. Try again?"
+			say = Strings.T("api_error")
 		return _fail(str(parsed.error), say)
-	return _fail("http_" + str(code), "The server answered with an error (" + str(code) + ").")
+	return _fail("http_" + str(code), Strings.Tf("api_http_error", [code]))
 
 func _fail(error: String, say: String) -> Dictionary:
 	return {"ok": false, "data": {}, "error": error, "say": say}

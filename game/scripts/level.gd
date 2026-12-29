@@ -262,10 +262,10 @@ func _load_level() -> Dictionary:
 			if nid == "":
 				continue
 			var part := str(n.get("part", "main"))
-			var greet := "What do you want?" if part == "main" else "Yes, child?"
+			var greet := Kit.T("greet_main") if part == "main" else Kit.T("greet_flip")
 			for p in fallback.npcs:
-				if p.id == nid:
-					greet = p.greet
+				if p.id == nid and str(p.greet) != "":
+					greet = Kit.T("greet_main") if part == "main" else Kit.T("greet_flip")
 			npcs_out.append({
 				"id": nid,
 				"spot": str(n.get("spot", "npc_" + nid)),
@@ -451,10 +451,10 @@ func _build_ui() -> void:
 	btns.alignment = BoxContainer.ALIGNMENT_END
 	btns.add_theme_constant_override("separation", 8)
 	overlay_win.content.add_child(btns)
-	overlay_retry = Kit.button("Try again", {"default": true, "min_size": Vector2(96, 25)})
+	overlay_retry = Kit.button(Kit.T("try_again"), {"default": true, "min_size": Vector2(96, 25)})
 	overlay_retry.pressed.connect(_on_overlay_retry)
 	btns.add_child(overlay_retry)
-	overlay_quit = Kit.button("Quit", {"min_size": Vector2(80, 25)})
+	overlay_quit = Kit.button(Kit.T("quit"), {"min_size": Vector2(80, 25)})
 	overlay_quit.pressed.connect(func(): get_tree().quit())
 	btns.add_child(overlay_quit)
 	hud.resized.connect(_layout_hud)
@@ -714,11 +714,11 @@ func _on_stone_used(puzzle_stone) -> void:
 	if busy or run_id == "":
 		return
 	if not puzzle_stone.clues_ready:
-		show_toast("Find the soft clay and the pot first.", 3.0)
+		show_toast(Kit.T("puzzle_need_clues"), 3.0)
 		return
 	if puzzle_stone.stage == 0:
 		puzzle_stone.place_clay()
-		show_toast("You place the soft clay on the stone.", 2.5)
+		show_toast(Kit.T("puzzle_clay_placed"), 2.5)
 		_on_near_changed(hero.near)
 	elif puzzle_stone.stage == 1:
 		busy = true
@@ -729,17 +729,17 @@ func _on_stone_used(puzzle_stone) -> void:
 			return
 		puzzle_stone.pour_water()
 		Sound.play_sfx("clay_break", -2.0)
-		show_toast("The clay gate breaks! Show " + _npc_name(main_id) + ".", 4.0)
+		show_toast(Kit.Tf("puzzle_gate_broke", [_npc_name(main_id)]), 4.0)
 		_on_near_changed(hero.near)
 
 func _on_npc_used(npc: Node) -> void:
 	if busy or run_id == "":
 		return
 	if won.has(npc.npc_id):
-		show_toast(npc.display_name + " has already agreed.", 2.5)
+		show_toast(Kit.Tf("npc_already_agreed", [Kit.npc_name(str(npc.display_name))]), 2.5)
 		return
 	if npc.part == "flip" and not won.has(main_id):
-		show_toast(npc.display_name + " won't talk yet. Win over " + _npc_name(main_id) + " first.", 3.0)
+		show_toast(Kit.Tf("npc_win_main_first", [Kit.npc_name(str(npc.display_name)), _npc_name(main_id)]), 3.0)
 		return
 	step = Step.TALK_MAIN if npc.part == "main" else Step.FLIP
 	prompt.visible = false
@@ -750,17 +750,17 @@ func _on_npc_used(npc: Node) -> void:
 
 func _main_win_text() -> String:
 	if level_id == 1:
-		return "Minister Somayya will look at the plan himself."
+		return Kit.T("win_main_1")
 	if level_id == 3:
-		return "Ustad Karim stares at the broken clay gate."
-	return "The grain store door opens. " + _npc_name(flip_id) + " is waiting by her porch."
+		return Kit.T("win_main_3")
+	return Kit.Tf("win_main_2", [_npc_name(flip_id)])
 
 func _flip_win_text() -> String:
 	if level_id == 1:
-		return "The men climb out of the trench!"
+		return Kit.T("win_flip_1")
 	if level_id == 3:
-		return "The work stops at the gate!"
-	return "The first cart crosses the bridge!"
+		return Kit.T("win_flip_3")
+	return Kit.T("win_flip_2")
 
 func _on_talk_won(npc_id: String) -> void:
 	patience = talk.patience

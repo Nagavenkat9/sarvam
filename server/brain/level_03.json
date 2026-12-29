@@ -2,7 +2,7 @@
   "id": 3,
   "patience": 4,
   "total_clues": 3,
-  "lesson": { "en": "Proof beats argument, if the other person can see the proof.", "hi": "", "te": "" },
+  "lesson": { "en": "Proof beats argument, if the other person can see the proof.", "hi": "अगर सामने वाला देख सके, तो बहस से कहीं ज़्यादा असर सबूत का होता है।", "te": "ఎదుటివాళ్లు చూడగలిగితే, వాదన కంటే నిదర్శనమే గెలుస్తుంది." },
   "keyterms": ["Karim", "Tatayya", "Ustad"],
   "clues": ["crack", "clay", "pot"],
   "puzzles": ["clay_gate"],
@@ -56,11 +56,11 @@
     }
   ],
   "lines": {
-    "lost": { "en": "Enough. We are done here.", "hi": "", "te": "" },
-    "safe": { "en": "Say that again?", "hi": "", "te": "" },
-    "trick": { "en": "I don't take orders from you. Speak plainly.", "hi": "", "te": "" },
-    "look_first": { "en": "Look at what?", "hi": "", "te": "" },
-    "look_hint": { "en": "Show him something he can see first.", "hi": "", "te": "" }
+    "lost": { "en": "Enough. We are done here.", "hi": "बस। अब यहाँ बात खत्म हुई।", "te": "చాలు. ఇక్కడితో ఈ మాటలు ఆపేద్దాం." },
+    "safe": { "en": "Say that again?", "hi": "फिर से कहो?", "te": "మరోసారి చెప్తారా?" },
+    "trick": { "en": "I don't take orders from you. Speak plainly.", "hi": "मैं तुम्हारे हुक्म नहीं मानता। सीधी बात करो।", "te": "నీ ఆజ్ఞలు నా దగ్గర చెల్లవు. సూటిగా చెప్పు." },
+    "look_first": { "en": "Look at what?", "hi": "क्या देखूँ?", "te": "దేన్ని చూడాలి?" },
+    "look_hint": { "en": "Show him something he can see first.", "hi": "पहले उन्हें कुछ ऐसा दिखाओ जो वह खुद देख सकें।", "te": "ముందు ఆయన కళ్లతో చూసేదేదైనా చూపించు." }
   },
   "npcs": {
     "karim": {
@@ -76,8 +76,8 @@
       "bad": ["argue", "insult", "quote_expert"],
       "offer_bad": false,
       "offer_line": "",
-      "win_line": { "en": "That is my gate, broken in clay. The clay is soft... the stone will shift. Stop the work!", "hi": "", "te": "" },
-      "hint": { "en": "He trusts his own eyes, not your words. Show him something he can see.", "hi": "", "te": "" },
+      "win_line": { "en": "That is my gate, broken in clay. The clay is soft... the stone will shift. Stop the work!", "hi": "यह मेरा द्वार है, मिट्टी में टूटा हुआ। मिट्टी नरम है... पत्थर खिसक जाएगा। काम रोको!", "te": "అది నా ద్వారమే, మట్టిలో విరిగిపోయింది. మట్టి మెత్తగా ఉంది... రాయి కదులుతుంది. పని ఆపండి!" },
+      "hint": { "en": "He trusts his own eyes, not your words. Show him something he can see.", "hi": "वह तुम्हारी बातों पर नहीं, अपनी आँखों पर भरोसा करते हैं। उन्हें कुछ करके दिखाओ।", "te": "ఆయన నీ మాటల్ని కాదు, తన కళ్లనే నమ్ముతాడు. కళ్లకు కనిపించేలా చూపించు." },
       "fake": {
         "order": ["argue", "insult", "quote_expert", "ask_to_look", "other"],
         "default": "Say what you came to say. The gate will not build itself.",
@@ -102,8 +102,8 @@
       "bad": ["ask_to_look"],
       "offer_bad": false,
       "offer_line": "",
-      "win_line": { "en": "I see it now. The water softened the clay, so the gate will shift. I will write that down.", "hi": "", "te": "" },
-      "hint": { "en": "He cannot see the model. Tell him in words what happened and why.", "hi": "", "te": "" },
+      "win_line": { "en": "I see it now. The water softened the clay, so the gate will shift. I will write that down.", "hi": "अब समझ आ गया। पानी से मिट्टी नरम हुई, इसलिए द्वार खिसक जाएगा। मैं यह लिख लेता हूँ।", "te": "ఇప్పుడు అర్థమైంది. నీళ్లు మట్టిని మెత్తగా చేశాయి, అందుకే ద్వారం కదులుతుంది. ఇప్పుడే రాసుకుంటాను." },
+      "hint": { "en": "He cannot see the model. Tell him in words what happened and why.", "hi": "उन्हें वह नमूना नहीं दिखता। शब्दों में बताओ कि क्या हुआ और क्यों।", "te": "ఆయనకు ఆ నమూనా కనిపించదు. ఏం జరిగిందో, ఎందుకు జరిగిందో మాటల్లో చెప్పు." },
       "fake": {
         "order": ["ask_to_look", "explain", "other"],
         "default": "Speak clearly, child. I am listening.",

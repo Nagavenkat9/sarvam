@@ -4,6 +4,7 @@ extends Node3D
 signal used(stone)
 
 const Models = preload("res://scripts/models.gd")
+const Strings = preload("res://ui/xp_strings.gd")
 
 var stone_id := "clay_gate"
 var model_dir := "res://models/"
@@ -55,12 +56,12 @@ func can_use() -> bool:
 
 func prompt() -> String:
 	if not clues_ready:
-		return "Look at the flat stone"
+		return Strings.T("stone_look")
 	if stage == 0:
-		return "Place the clay on the stone"
+		return Strings.T("stone_place_clay")
 	if stage == 1:
-		return "Pour water on the clay"
-	return "The broken clay gate"
+		return Strings.T("stone_pour_water")
+	return Strings.T("stone_broken")
 
 func interact() -> void:
 	used.emit(self)

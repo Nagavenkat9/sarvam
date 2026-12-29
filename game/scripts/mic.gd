@@ -8,6 +8,7 @@ signal recorded(wav_b64: String)
 signal failed(say: String)
 signal stopped
 
+const Strings = preload("res://ui/xp_strings.gd")
 const BUS := "Mic"
 const MAX_SEC := 15.0
 const MIN_SEC := 0.5
@@ -62,7 +63,7 @@ func start() -> bool:
 	if recording:
 		return false
 	if not has_mic():
-		failed.emit(NO_MIC)
+		failed.emit(Strings.T("no_mic"))
 		return false
 	player.stream = AudioStreamMicrophone.new()
 	player.play()
@@ -86,19 +87,19 @@ func stop() -> void:
 
 func _finish(wav: AudioStreamWAV) -> void:
 	if wav == null or wav.data.is_empty():
-		failed.emit(NO_MIC)
+		failed.emit(Strings.T("no_mic"))
 		return
 	if wav.get_length() < MIN_SEC:
-		failed.emit(TOO_SHORT)
+		failed.emit(Strings.T("mic_too_short"))
 		return
 	var err := wav.save_to_wav(TEMP_FILE)
 	if err != OK:
-		failed.emit("Could not save the recording. Try typing instead.")
+		failed.emit(Strings.T("mic_save_failed"))
 		return
 	var bytes := FileAccess.get_file_as_bytes(TEMP_FILE)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_FILE))
 	if bytes.is_empty():
-		failed.emit("Could not save the recording. Try typing instead.")
+		failed.emit(Strings.T("mic_save_failed"))
 		return
 	recorded.emit(Marshalls.raw_to_base64(bytes))
 

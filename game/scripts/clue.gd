@@ -5,6 +5,7 @@ extends Node3D
 signal used(clue)
 
 const Models = preload("res://scripts/models.gd")
+const Strings = preload("res://ui/xp_strings.gd")
 
 var clue_id := ""
 var title := ""
@@ -180,7 +181,7 @@ func can_use() -> bool:
 	return not found
 
 func prompt() -> String:
-	return "Read clue: " + title
+	return Strings.Tf("read_clue", [title])
 
 func interact() -> void:
 	used.emit(self)

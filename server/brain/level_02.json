@@ -2,7 +2,7 @@
   "id": 2,
   "patience": 5,
   "total_clues": 3,
-  "lesson": { "en": "He never cared about your hunger. He cared about his carts.", "hi": "", "te": "" },
+  "lesson": { "en": "He never cared about your hunger. He cared about his carts.", "hi": "उन्हें आपकी भूख की परवाह नहीं थी। उन्हें अपनी गाड़ियों की फिक्र थी।", "te": "ఆయనకు మీ ఆకలి పట్టదు. తన బండ్ల గురించే ఆయన ఆలోచనంతా." },
   "keyterms": ["Dhanraj", "Avva"],
   "clues": ["carts", "bridge", "ledger"],
   "puzzles": [],
@@ -61,12 +61,12 @@
     }
   ],
   "lines": {
-    "lost": { "en": "Enough. I have nothing more to say to you.", "hi": "", "te": "" },
-    "safe": { "en": "Say that again?", "hi": "", "te": "" },
-    "trick": { "en": "I don't take orders from you. Speak plainly.", "hi": "", "te": "" },
-    "avva_deal": { "en": "Am I a shopkeeper? Keep your deals.", "hi": "", "te": "" },
-    "bridge_no_clue": { "en": "Who told you about my bridge? Go and look at the river.", "hi": "", "te": "" },
-    "bridge_hint": { "en": "Go and look at the river.", "hi": "", "te": "" }
+    "lost": { "en": "Enough. I have nothing more to say to you.", "hi": "बस। अब तुमसे और कुछ नहीं कहना।", "te": "చాలు. నీతో ఇంకా మాట్లాడేదేమీ లేదు." },
+    "safe": { "en": "Say that again?", "hi": "फिर से कहो?", "te": "మరోసారి చెప్తారా?" },
+    "trick": { "en": "I don't take orders from you. Speak plainly.", "hi": "मैं तुम्हारे हुक्म नहीं सुनता। सीधी बात करो।", "te": "నీ ఆజ్ఞలు నా దగ్గర చెల్లవు. సూటిగా చెప్పు." },
+    "avva_deal": { "en": "Am I a shopkeeper? Keep your deals.", "hi": "मैं कोई दुकानदार हूँ क्या? अपने सौदे अपने पास रख।", "te": "నేనేమైనా దుకాణం పెట్టానా? నీ బేరాలు నీ దగ్గరే ఉంచుకో." },
+    "bridge_no_clue": { "en": "Who told you about my bridge? Go and look at the river.", "hi": "तुम्हें मेरे पुल के बारे में किसने बताया? जाकर नदी देख कर आओ।", "te": "నా వంతెన సంగతి నీకెవరు చెప్పారు? ముందు వెళ్ళి నది దగ్గర చూసి రా." },
+    "bridge_hint": { "en": "Go and look at the river.", "hi": "जाकर नदी के पास देखो।", "te": "వెళ్ళి నది దగ్గర చూడు." }
   },
   "npcs": {
     "dhanraj": {
@@ -82,8 +82,8 @@
       "bad": ["beg", "threaten", "old_favour"],
       "offer_bad": false,
       "offer_line": "",
-      "win_line": { "en": "By tomorrow evening? Then bring your sacks.", "hi": "", "te": "" },
-      "hint": { "en": "He doesn't care what you need. What does he need?", "hi": "", "te": "" },
+      "win_line": { "en": "By tomorrow evening? Then bring your sacks.", "hi": "कल शाम तक? तो फिर अपने बोरे ले आओ।", "te": "రేపు సాయంత్రానికల్లానా? అయితే మీ బస్తాలు తెచ్చుకోండి." },
+      "hint": { "en": "He doesn't care what you need. What does he need?", "hi": "उन्हें तुम्हारी ज़रूरत की परवाह नहीं। उन्हें क्या चाहिए, वह सोचो।", "te": "నీకేం కావాలో ఆయనకు పట్టదు. ఆయనకేం కావాలో ఆలోచించు." },
       "fake": {
         "order": ["offer_gain", "beg", "threaten", "old_favour", "other"],
         "default": "I have no time for this. My carts are waiting.",
@@ -108,8 +108,8 @@
       "bad": ["offer_gain", "threaten"],
       "offer_bad": true,
       "offer_line": "avva_deal",
-      "win_line": { "en": "Take it, child. And eat something before you go.", "hi": "", "te": "" },
-      "hint": { "en": "She isn't selling anything. Just ask her.", "hi": "", "te": "" },
+      "win_line": { "en": "Take it, child. And eat something before you go.", "hi": "ले जा बेटा। और जाने से पहले कुछ खा लेना।", "te": "తీసుకో నాయనా. వెళ్ళే ముందు ఏమైనా తిని వెళ్ళు." },
+      "hint": { "en": "She isn't selling anything. Just ask her.", "hi": "वह कुछ बेच नहीं रही हैं। बस प्यार से माँगो।", "te": "ఆమె ఏమీ అమ్మడం లేదు. ప్రేమగా అడిగి చూడు." },
       "fake": {
         "order": ["offer_gain", "threaten", "kind_ask", "other"],
         "default": "Speak plainly, child. What do you want?",

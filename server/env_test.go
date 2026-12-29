@@ -100,8 +100,8 @@ func TestBrainFile(t *testing.T) {
 	if lvl.ID != 2 || lvl.Patience != 5 || lvl.TotalClues != 3 {
 		t.Fatalf("brain header = id %d patience %d clues %d", lvl.ID, lvl.Patience, lvl.TotalClues)
 	}
-	if lvl.Lesson["en"] == "" || lvl.Lesson["hi"] != "" || lvl.Lesson["te"] != "" {
-		t.Fatalf("lesson = %v", lvl.Lesson)
+	if lvl.Lesson["en"] == "" || lvl.Lesson["hi"] == "" || lvl.Lesson["te"] == "" {
+		t.Fatalf("lesson missing en/hi/te = %v", lvl.Lesson)
 	}
 	d := lvl.NPCs["dhanraj"]
 	a := lvl.NPCs["avva"]
@@ -124,8 +124,8 @@ func TestBrainFile(t *testing.T) {
 		if npc.WinLine["en"] == "" || npc.Hint["en"] == "" {
 			t.Fatalf("missing English win_line or hint: %+v", npc)
 		}
-		if npc.WinLine["hi"] != "" || npc.WinLine["te"] != "" || npc.Hint["hi"] != "" || npc.Hint["te"] != "" {
-			t.Fatalf("hi/te should stay empty for a human to write: %+v", npc)
+		if npc.WinLine["hi"] == "" || npc.WinLine["te"] == "" || npc.Hint["hi"] == "" || npc.Hint["te"] == "" {
+			t.Fatalf("missing hi/te win_line or hint: %+v", npc)
 		}
 	}
 
@@ -143,7 +143,7 @@ func TestBrainFile(t *testing.T) {
 		}
 	}
 
-	// Fixed lines live in the brain file, English only for now.
+	// Fixed lines live in the brain file, localized in en/hi/te.
 	lineTexts := map[string]Text{
 		"lost":           lvl.Lines["lost"],
 		"safe":           lvl.Lines["safe"],
@@ -156,8 +156,8 @@ func TestBrainFile(t *testing.T) {
 		if txt["en"] == "" {
 			t.Errorf("lines.%s has no English text", name)
 		}
-		if txt["hi"] != "" || txt["te"] != "" {
-			t.Errorf("lines.%s hi/te should stay empty for a human to write: %v", name, txt)
+		if txt["hi"] == "" || txt["te"] == "" {
+			t.Errorf("lines.%s missing hi/te text: %v", name, txt)
 		}
 	}
 	if lvl.Lines["lost"]["en"] != testLostLine || lvl.Lines["safe"]["en"] != testSafeLine ||
@@ -215,8 +215,8 @@ func TestAllBrainFiles(t *testing.T) {
 			if txt["en"] == "" {
 				t.Errorf("level %d lines.%s has no English text", id, key)
 			}
-			if txt["hi"] != "" || txt["te"] != "" {
-				t.Errorf("level %d lines.%s hi/te should stay empty: %v", id, key, txt)
+			if txt["hi"] == "" || txt["te"] == "" {
+				t.Errorf("level %d lines.%s missing hi/te text: %v", id, key, txt)
 			}
 		}
 		for npcID, npc := range lvl.NPCs {
@@ -239,8 +239,8 @@ func TestAllBrainFiles(t *testing.T) {
 			if npc.WinLine["en"] == "" || npc.Hint["en"] == "" {
 				t.Errorf("level %d npc %s missing English win_line or hint", id, npcID)
 			}
-			if npc.WinLine["hi"] != "" || npc.WinLine["te"] != "" || npc.Hint["hi"] != "" || npc.Hint["te"] != "" {
-				t.Errorf("level %d npc %s win_line/hint hi/te should stay empty", id, npcID)
+			if npc.WinLine["hi"] == "" || npc.WinLine["te"] == "" || npc.Hint["hi"] == "" || npc.Hint["te"] == "" {
+				t.Errorf("level %d npc %s win_line/hint missing hi/te", id, npcID)
 			}
 			if npc.Fake.Default == "" || len(npc.Fake.Replies) == 0 {
 				t.Errorf("level %d npc %s needs fake replies", id, npcID)
@@ -389,8 +389,8 @@ func TestContentFiles(t *testing.T) {
 			t.Errorf("level %d header = id %d mode %q place %q", id, c.ID, c.Mode, c.Place)
 		}
 		for name, txt := range map[string]Text{"title": c.Title, "goal": c.Goal} {
-			if txt["en"] == "" || txt["hi"] != "" || txt["te"] != "" {
-				t.Errorf("level %d %s = %v, want English only", id, name, txt)
+			if txt["en"] == "" || txt["hi"] == "" || txt["te"] == "" {
+				t.Errorf("level %d %s = %v, want en/hi/te populated", id, name, txt)
 			}
 		}
 		if len(c.Clues) != 3 {
@@ -400,8 +400,8 @@ func TestContentFiles(t *testing.T) {
 			if cl.ID != w.clues[i] || cl.Spot != "clue_"+w.clues[i] {
 				t.Errorf("level %d clue %d = %+v", id, i, cl)
 			}
-			if cl.Text["en"] == "" || cl.Text["hi"] != "" || cl.Text["te"] != "" {
-				t.Errorf("level %d clue %s text = %v, want English only", id, cl.ID, cl.Text)
+			if cl.Text["en"] == "" || cl.Text["hi"] == "" || cl.Text["te"] == "" {
+				t.Errorf("level %d clue %s text = %v, want en/hi/te populated", id, cl.ID, cl.Text)
 			}
 		}
 		if len(c.NPCs) != 2 {
@@ -437,8 +437,8 @@ func TestContentFiles(t *testing.T) {
 				t.Errorf("level %d cutscene %d repeats voice %q", id, i, line.Voice)
 			}
 			seenVoice[line.Voice] = true
-			if line.Text["en"] == "" || line.Text["hi"] != "" || line.Text["te"] != "" {
-				t.Errorf("level %d cutscene %d text = %v, want English only", id, i, line.Text)
+			if line.Text["en"] == "" || line.Text["hi"] == "" || line.Text["te"] == "" {
+				t.Errorf("level %d cutscene %d text = %v, want en/hi/te populated", id, i, line.Text)
 			}
 			if n := len(strings.Fields(line.Text["en"])); n > 15 {
 				t.Errorf("level %d cutscene %d has %d words, max 15: %q", id, i, n, line.Text["en"])

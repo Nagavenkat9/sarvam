@@ -1,7 +1,9 @@
 .env
 .env.*
 credits.json
+credits.json.lock
 credits.json.tmp
+credits.json.*.tmp
 *.exe
 server
 *_test.go

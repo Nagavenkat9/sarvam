@@ -263,10 +263,10 @@ func _build_welcome() -> void:
 
 func _load_welcome_tex() -> Texture2D:
 	var path := "res://ui/thumbs/welcome.png"
-	if FileAccess.file_exists(path):
-		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
-		if img != null:
-			return ImageTexture.create_from_image(img)
+	if ResourceLoader.exists(path):
+		var res = load(path)
+		if res is Texture2D:
+			return res
 	return null
 
 func _show_welcome() -> void:

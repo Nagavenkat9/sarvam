@@ -293,12 +293,14 @@ func TestRealVoiceFollowsTextLanguage(t *testing.T) {
 	fakeWav := []byte("RIFFvoice-wav")
 
 	t.Run("English fallback gets English voice", func(t *testing.T) {
+		lvl := testBrain(t)
+		lvl.NPCs["dhanraj"].WinLine["te"] = ""
 		api := newFakeAPI(t)
 		api.setThink(func(user string) (int, string) {
 			return thinkOK(Turn{Reply: "సరే.", Move: "offer_gain", Offer: "fix_bridge", Mood: "calm"})
 		})
 		api.setSpeak(func(text string) (int, string) { return speakOK(fakeWav) })
-		s := newTestServer(t, false, api.sarvam(), defaultLimits())
+		s := newTestServerBrain(t, false, api.sarvam(), defaultLimits(), lvl)
 		h := s.routes()
 		runID := startRun(t, h, "te")
 		clue(t, h, runID, "bridge")
@@ -351,13 +353,15 @@ func TestRealVoiceFollowsTextLanguage(t *testing.T) {
 	})
 
 	t.Run("Avva deal keeps AI reply while te is empty", func(t *testing.T) {
+		lvl := testBrain(t)
+		lvl.Lines["avva_deal"]["te"] = ""
 		api := newFakeAPI(t)
 		aiReply := "నేను అంగడిదారుడిని కాదు."
 		api.setThink(func(user string) (int, string) {
 			return thinkOK(Turn{Reply: aiReply, Move: "offer_gain", Offer: "money", Mood: "calm"})
 		})
 		api.setSpeak(func(text string) (int, string) { return speakOK(fakeWav) })
-		s := newTestServer(t, false, api.sarvam(), defaultLimits())
+		s := newTestServerBrain(t, false, api.sarvam(), defaultLimits(), lvl)
 		h := s.routes()
 		runID := startRun(t, h, "te")
 
@@ -380,12 +384,14 @@ func TestRealVoiceFollowsTextLanguage(t *testing.T) {
 	})
 
 	t.Run("lost line falls back to English and English voice", func(t *testing.T) {
+		lvl := testBrain(t)
+		lvl.Lines["lost"]["te"] = ""
 		api := newFakeAPI(t)
 		api.setThink(func(user string) (int, string) {
 			return thinkOK(Turn{Reply: "నేను ఇవ్వను.", Move: "beg", Offer: "none", Mood: "calm"})
 		})
 		api.setSpeak(func(text string) (int, string) { return speakOK(fakeWav) })
-		s := newTestServer(t, false, api.sarvam(), defaultLimits())
+		s := newTestServerBrain(t, false, api.sarvam(), defaultLimits(), lvl)
 		h := s.routes()
 		runID := startRun(t, h, "te")
 

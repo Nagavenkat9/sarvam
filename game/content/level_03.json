@@ -2,23 +2,23 @@
   "id": 3,
   "mode": "medium",
   "place": "canal_gate",
-  "title": { "en": "Show, don't argue", "hi": "", "te": "" },
-  "goal": { "en": "Show Ustad Karim that his gate will not hold", "hi": "", "te": "" },
+  "title": { "en": "Show, don't argue", "hi": "दिखाएँ, बहस न करें", "te": "చూపించండి, వాదించకండి" },
+  "goal": { "en": "Show Ustad Karim that his gate will not hold", "hi": "उस्ताद करीम को दिखाएँ कि उनका द्वार नहीं टिकेगा", "te": "తన ద్వారం నిలబడదని ఉస్తాద్ కరీమ్‌కు చూపించండి" },
   "clues": [
     {
       "id": "crack",
       "spot": "clue_crack",
-      "text": { "en": "A wet line runs down the canal gate.", "hi": "", "te": "" }
+      "text": { "en": "A wet line runs down the canal gate.", "hi": "नहर के द्वार पर एक गीली लकीर नीचे तक उतर रही है।", "te": "కాలువ ద్వారం మీద తడి గీత కిందకు దిగుతోంది." }
     },
     {
       "id": "clay",
       "spot": "clue_clay",
-      "text": { "en": "Soft clay lies by the bank.", "hi": "", "te": "" }
+      "text": { "en": "Soft clay lies by the bank.", "hi": "किनारे पर नरम मिट्टी पड़ी है।", "te": "గట్టు పక్కన మెత్తటి మట్టి పడి ఉంది." }
     },
     {
       "id": "pot",
       "spot": "clue_pot",
-      "text": { "en": "A pot sits by the bank, ready to pour water.", "hi": "", "te": "" }
+      "text": { "en": "A pot sits by the bank, ready to pour water.", "hi": "किनारे पर पानी डालने के लिए एक घड़ा रखा है।", "te": "నీళ్లు పోయడానికి గట్టు దగ్గర ఒక కుండ ఉంది." }
     }
   ],
   "npcs": [
@@ -32,7 +32,7 @@
       "anim": "point",
       "sec": 5,
       "voice": "l3_c1",
-      "text": { "en": "My rope is stronger. Look how thick it is.", "hi": "", "te": "" }
+      "text": { "en": "My rope is stronger. Look how thick it is.", "hi": "मेरी रस्सी ज़्यादा मज़बूत है। देखो कितनी मोटी है।", "te": "నా తాడు గట్టిది. ఎంత లావుగా ఉందో చూడు." }
     },
     {
       "who": "old_man",
@@ -40,7 +40,7 @@
       "anim": "angry",
       "sec": 4,
       "voice": "l3_c2",
-      "text": { "en": "Thick? Mine held a boat through the flood.", "hi": "", "te": "" }
+      "text": { "en": "Thick? Mine held a boat through the flood.", "hi": "मोटी? मेरी रस्सी ने बाढ़ में नाव को थाम रखा था।", "te": "లావా? వరదలో పడవనే నిలబెట్టింది నా తాడు." }
     },
     {
       "who": "builder",
@@ -48,7 +48,7 @@
       "anim": "point",
       "sec": 4,
       "voice": "l3_c3",
-      "text": { "en": "Mine has never snapped. Ask anyone at the gate.", "hi": "", "te": "" }
+      "text": { "en": "Mine has never snapped. Ask anyone at the gate.", "hi": "मेरी रस्सी कभी नहीं टूटी। द्वार पर किसी से भी पूछ लो।", "te": "నా తాడు ఎప్పుడూ తెగలేదు. ద్వారం దగ్గర ఎవరినైనా అడుగు." }
     },
     {
       "who": "old_man",
@@ -56,7 +56,7 @@
       "anim": "turn_away",
       "sec": 5,
       "voice": "l3_c4",
-      "text": { "en": "You have never tied a real knot in your life.", "hi": "", "te": "" }
+      "text": { "en": "You have never tied a real knot in your life.", "hi": "तुमने ज़िंदगी में कभी असली गाँठ नहीं बाँधी।", "te": "నువ్వు జీవితంలో ఒక్క అసలైన ముడి కూడా వేయలేదు." }
     },
     {
       "who": "hero",
@@ -64,7 +64,7 @@
       "anim": "idle",
       "sec": 4,
       "voice": "l3_c5",
-      "text": { "en": "Night fell. The argument went on. The boat drifted away.", "hi": "", "te": "" }
+      "text": { "en": "Night fell. The argument went on. The boat drifted away.", "hi": "रात ढल गई। बहस चलती रही। नाव बह गई।", "te": "రాత్రి అయింది. వాదన ఆగలేదు. పడవ కొట్టుకుపోయింది." }
     }
   ]
 }

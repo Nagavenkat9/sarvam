@@ -12,7 +12,7 @@
 
 WHO BROKE YOU is a short voice-driven 3D game set in the fictional kingdom of Veerapuram. You play a young clerk. In each level you watch a short cutscene, walk around, find three clues, and talk to two characters using your real voice (Telugu, Hindi or English) or typed text. The characters hear what you say and react. At the end you get a grade from S to D.
 
-The game is built in Godot 4.4. The Go server in `server/` holds the rules, talks to Sarvam, and decides who wins. Three levels are ready: Level 1, Level 2 and Level 3. Levels 4 to 6 appear on the map as "Coming soon".
+The game is built in Godot 4.8. The Go server in `server/` holds the rules, talks to Sarvam, and decides who wins. Three levels are ready: Level 1, Level 2 and Level 3 (localized in English, Telugu and Hindi). Levels 4 to 6 appear on the map as "Coming soon".
 
 ## Download and run the Windows build
 
@@ -21,7 +21,7 @@ The game is built in Godot 4.4. The Go server in `server/` holds the rules, talk
 1. Download the `.exe` from the Release above.
 2. Double-click it. Windows may show a blue box saying **"Windows protected your PC"** (SmartScreen). This appears because the build is not code-signed. Click **More info**, then **Run anyway**.
 3. The game opens on the main menu. It needs the Go server (see [Run the server](#run-the-server)). The default server address is `http://localhost:5600`. To use another address, open **Settings** in the game and change the server address.
-4. If you do not have the `.exe`, you can run the project from source with Godot 4.4 or newer: open `game/project.godot` and press F5, or run `godot --path game`.
+4. If you do not have the `.exe`, you can run the project from source with Godot 4.8 or newer: open `game/project.godot` and press F5, or run `godot --path game`.
 
 The game reads its level files from `game/content/`. Before a build, `game/tools/sync.bat` copies `content/` into `game/content/` and `voices/` into `game/audio/voices/` if present.
 
@@ -135,7 +135,7 @@ docker build -t who-broke-you-server server
 docker run --rm -p 5600:5600 -e SARVAM_API_KEY=your-key who-broke-you-server
 ```
 
-For fake mode, use `-e FAKE=1` instead of the key. The image includes `brain/`, contains no `.env`, runs as the normal user `app`, and listens on `PORT` (default 5600). Pass secrets at runtime, not in the image.
+For fake mode, use `-e FAKE=1` instead of the key. The image includes `brain/` and `ca-certificates`, contains no `.env`, runs as the normal user `app`, and listens on `PORT` (default 5600). Pass secrets at runtime, not in the image. On ephemeral hosts, `credits.json` resets on restart (`START_PAISE` is only a static startup floor, not automatic persistence — attach a persistent disk at `/app` if you need durable tracking).
 
 ## Run the tests
 
@@ -175,7 +175,7 @@ To hear, think and speak, the server sends the audio and text to Sarvam. Sarvam'
 
 - **Fonts:** Noto Sans, Noto Sans Telugu and Noto Sans Devanagari from the official Google Noto fonts repository, under the SIL Open Font License 1.1. The licence text is in `game/fonts/OFL.txt`.
 - **3D models and animations:** made for this project in Blender; see `blender/` and `game/models/`.
-- **Engine:** Godot Engine 4.4 (MIT licence).
+- **Engine:** Godot Engine 4.8 (MIT licence).
 - **Speech, chat and voice:** Sarvam AI (Saaras, Sarvam 105B, Bulbul).
 - **AI help while building:** DeepSeek V4.1 Flash through Sarvam for much of the code and models.
 

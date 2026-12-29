@@ -82,8 +82,8 @@ func TestContentLevelPlan(t *testing.T) {
 	}
 	// Use an empty temp folder so the real voices/ files do not hide the plan.
 	jobs, _ := plan(levels, t.TempDir())
-	if len(jobs) != 15 {
-		t.Fatalf("jobs = %d, want 15 English cutscene lines (5 per level)", len(jobs))
+	if len(jobs) != 45 {
+		t.Fatalf("jobs = %d, want 45 cutscene lines (5 per level x 3 languages)", len(jobs))
 	}
 	want := map[string]string{
 		"l1_c1_en.wav": "shubh_en_narration",
@@ -101,14 +101,52 @@ func TestContentLevelPlan(t *testing.T) {
 		"l3_c3_en.wav": "rustom_en_suspense",
 		"l3_c4_en.wav": "shubh_en_narration",
 		"l3_c5_en.wav": "shubh_en_narration",
+		"l1_c1_te.wav": "tarun_te_narration",
+		"l1_c2_te.wav": "tarun_te_narration",
+		"l1_c3_te.wav": "tarun_te_narration",
+		"l1_c4_te.wav": "tarun_te_narration",
+		"l1_c5_te.wav": "pooja_te_conversation",
+		"l2_c1_te.wav": "tarun_te_narration",
+		"l2_c2_te.wav": "tarun_te_narration",
+		"l2_c3_te.wav": "tarun_te_narration",
+		"l2_c4_te.wav": "tarun_te_narration",
+		"l2_c5_te.wav": "pooja_te_conversation",
+		"l3_c1_te.wav": "tarun_te_narration",
+		"l3_c2_te.wav": "tarun_te_narration",
+		"l3_c3_te.wav": "tarun_te_narration",
+		"l3_c4_te.wav": "tarun_te_narration",
+		"l3_c5_te.wav": "pooja_te_conversation",
+		"l1_c1_hi.wav": "shubh_hi_stories_mixed",
+		"l1_c2_hi.wav": "ashok_hi_character",
+		"l1_c3_hi.wav": "shubh_hi_stories_mixed",
+		"l1_c4_hi.wav": "ashok_hi_character",
+		"l1_c5_hi.wav": "shubh_hi_stories_mixed",
+		"l2_c1_hi.wav": "mukul_hi_suspense",
+		"l2_c2_hi.wav": "ashok_hi_character",
+		"l2_c3_hi.wav": "mukul_hi_suspense",
+		"l2_c4_hi.wav": "ashok_hi_character",
+		"l2_c5_hi.wav": "shubh_hi_stories_mixed",
+		"l3_c1_hi.wav": "ashok_hi_character",
+		"l3_c2_hi.wav": "shubh_hi_stories_mixed",
+		"l3_c3_hi.wav": "ashok_hi_character",
+		"l3_c4_hi.wav": "shubh_hi_stories_mixed",
+		"l3_c5_hi.wav": "shubh_hi_stories_mixed",
 	}
+	langCounts := map[string]int{}
 	for _, j := range jobs {
 		file := filepath.Base(j.Path)
-		if j.Lang != "en" || j.Speaker != want[file] {
-			t.Errorf("job %s = lang %s speaker %s, want en with %s", file, j.Lang, j.Speaker, want[file])
+		langCounts[j.Lang]++
+		wantSpeaker, ok := want[file]
+		if !ok || j.Speaker != wantSpeaker {
+			t.Errorf("job %s = lang %s speaker %s, want %s", file, j.Lang, j.Speaker, wantSpeaker)
 		}
 		if j.Text == "" {
 			t.Errorf("job %s has empty text", file)
+		}
+	}
+	for _, lang := range []string{"en", "te", "hi"} {
+		if langCounts[lang] != 15 {
+			t.Errorf("lang %s count = %d, want 15", lang, langCounts[lang])
 		}
 	}
 }

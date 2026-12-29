@@ -183,6 +183,13 @@ func TestJudgeLanguageFallback(t *testing.T) {
 	avva := lvl.NPCs["avva"]
 	run := &Run{ClueSet: map[string]bool{}}
 
+	// Clear translations in-memory to verify fallback behavior when a line is empty.
+	lvl.Lines["bridge_no_clue"]["te"] = ""
+	lvl.Lines["bridge_hint"]["te"] = ""
+	lvl.Lines["trick"]["hi"] = ""
+	lvl.Lines["avva_deal"]["te"] = ""
+	dhanraj.WinLine["te"] = ""
+
 	// Empty te/hi lines fall back to English for bridge and trick lines.
 	out := judge(dhanraj, Turn{Reply: "x", Move: "offer_gain", Offer: "fix_bridge", Mood: "calm"}, run, lvl, "bridge", "te")
 	if out.Reply != testBridgeNoClue || out.ReplyLang != "en" || out.Hint != testBridgeHint {

@@ -2,23 +2,23 @@
   "id": 1,
   "mode": "easy",
   "place": "records_office",
-  "title": { "en": "Let your boss shine", "hi": "", "te": "" },
-  "goal": { "en": "Help the minister find the mistake himself", "hi": "", "te": "" },
+  "title": { "en": "Let your boss shine", "hi": "अपने बॉस को चमकने दें", "te": "మీ బాస్‌ను మెరిపించండి" },
+  "goal": { "en": "Help the minister find the mistake himself", "hi": "मंत्री जी को खुद गलती पहचानने में मदद करें", "te": "తప్పును మంత్రిగారే స్వయంగా కనిపెట్టేలా సాయం చేయండి" },
   "clues": [
     {
       "id": "slope",
       "spot": "clue_slope",
-      "text": { "en": "The canal on the map runs uphill.", "hi": "", "te": "" }
+      "text": { "en": "The canal on the map runs uphill.", "hi": "नक्शे में नहर चढ़ाई की ओर बहती दिख रही है।", "te": "పటంలో కాలువ ఎత్తుకు ఎక్కుతున్నట్టుగా గీశారు." }
     },
     {
       "id": "old_map",
       "spot": "clue_old_map",
-      "text": { "en": "The old maps show the correct levels for the canal.", "hi": "", "te": "" }
+      "text": { "en": "The old maps show the correct levels for the canal.", "hi": "पुराने नक्शों में नहर के सही स्तर दिए हैं।", "te": "పాత పటాలలో కాలువకు సరైన మట్టాలు ఉన్నాయి." }
     },
     {
       "id": "seal",
       "spot": "clue_seal",
-      "text": { "en": "The plan carries the minister's name. His pride is at stake.", "hi": "", "te": "" }
+      "text": { "en": "The plan carries the minister's name. His pride is at stake.", "hi": "इस योजना पर मंत्री जी का नाम है। उनकी प्रतिष्ठा दाँव पर लगी है।", "te": "ఈ ప్రణాళికపై మంత్రిగారి పేరుంది. ఆయన పరువు దీనిపైనే ఉంది." }
     }
   ],
   "npcs": [
@@ -32,7 +32,7 @@
       "anim": "point",
       "sec": 5,
       "voice": "l1_c1",
-      "text": { "en": "Minister, your canal runs uphill here. I have corrected it.", "hi": "", "te": "" }
+      "text": { "en": "Minister, your canal runs uphill here. I have corrected it.", "hi": "मंत्री जी, यहाँ आपकी नहर चढ़ाई पर जा रही है। मैंने इसे सुधार दिया है।", "te": "మంత్రిగారూ, ఇక్కడ మీ కాలువ ఎత్తుకు వెళ్తోంది. నేనే దాన్ని సరిదిద్దాను." }
     },
     {
       "who": "minister",
@@ -40,7 +40,7 @@
       "anim": "angry",
       "sec": 4,
       "voice": "l1_c2",
-      "text": { "en": "You say this before the whole court?", "hi": "", "te": "" }
+      "text": { "en": "You say this before the whole court?", "hi": "पूरे दरबार के सामने यह कहोगे?", "te": "సభంతా ఉన్నప్పుడు ఈ మాట అంటావా?" }
     },
     {
       "who": "clerk",
@@ -48,7 +48,7 @@
       "anim": "happy",
       "sec": 4,
       "voice": "l1_c3",
-      "text": { "en": "Anyone can see it. The old maps prove me right.", "hi": "", "te": "" }
+      "text": { "en": "Anyone can see it. The old maps prove me right.", "hi": "कोई भी देख सकता है। पुराने नक्शे मुझे सही साबित करते हैं।", "te": "ఎవరైనా చూడొచ్చు. పాత పటాలే నేను చెప్పింది నిజమని నిరూపిస్తున్నాయి." }
     },
     {
       "who": "minister",
@@ -56,7 +56,7 @@
       "anim": "turn_away",
       "sec": 5,
       "voice": "l1_c4",
-      "text": { "en": "Then let the old maps draft the next plan.", "hi": "", "te": "" }
+      "text": { "en": "Then let the old maps draft the next plan.", "hi": "तो फिर अगली योजना उन्हीं पुराने नक्शों से बनवा लेना।", "te": "అయితే ఇక తర్వాతి ప్రణాళికను ఆ పాత పటాలనే రాయమను." }
     },
     {
       "who": "hero",
@@ -64,7 +64,7 @@
       "anim": "idle",
       "sec": 4,
       "voice": "l1_c5",
-      "text": { "en": "Next morning, his desk was empty. The court moved on.", "hi": "", "te": "" }
+      "text": { "en": "Next morning, his desk was empty. The court moved on.", "hi": "अगली सुबह उनकी मेज़ खाली थी। दरबार अपने काम में आगे बढ़ गया।", "te": "మరుసటి రోజు ఉదయం ఆయన బల్ల ఖాళీగా ఉంది. సభ తన పని తను చేసుకుపోయింది." }
     }
   ]
 }

@@ -341,10 +341,10 @@ func _load_thumb(id: int) -> Texture2D:
 		return thumbs[id]
 	var path := THUMB_DIR + "level_%d.png" % id
 	var tex: Texture2D = null
-	if FileAccess.file_exists(path):
-		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
-		if img != null:
-			tex = ImageTexture.create_from_image(img)
+	if ResourceLoader.exists(path):
+		var res = load(path)
+		if res is Texture2D:
+			tex = res
 	thumbs[id] = tex
 	return tex
 

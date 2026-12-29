@@ -364,7 +364,7 @@ func _build_consent() -> void:
 	consent.add_child(center)
 	var w := Kit.window(Kit.T("consent_title"), {"size": Vector2(560, 214), "icon": "voice", "closable": false})
 	center.add_child(w)
-	consent_text_label = Kit.label(CONSENT_TEXT, 14, Kit.C_TEXT)
+	consent_text_label = Kit.label(Kit.T("consent_body"), 14, Kit.C_TEXT)
 	consent_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	consent_text_label.custom_minimum_size = Vector2(500, 0)
 	w.content.add_child(consent_text_label)
@@ -397,7 +397,7 @@ func open(npc_node: Node, run: String, max_p: int) -> void:
 	max_patience = max_p
 	if not state.has(npc.npc_id):
 		state[npc.npc_id] = {
-			"reply": npc.greet,
+			"reply": Kit.T("greet_main") if npc.part == "main" else Kit.T("greet_flip"),
 			"heard": "",
 			"mood": "calm",
 			"hint": "",
