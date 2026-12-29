@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WHO BROKE YOU: 30 second demo</title>
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1920px; height: 1080px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-fps="30" data-width="1920" data-height="1080">
+      <div id="cold" data-composition-id="cold" data-composition-src="compositions/cold.html" data-start="0" data-duration="7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="title" data-composition-id="title" data-composition-src="compositions/title.html" data-start="7" data-duration="3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="explore" data-composition-id="explore" data-composition-src="compositions/explore.html" data-start="10" data-duration="3.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="beg" data-composition-id="beg" data-composition-src="compositions/beg.html" data-start="13.2" data-duration="4.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="offer" data-composition-id="offer" data-composition-src="compositions/offer.html" data-start="17.4" data-duration="4.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="grade" data-composition-id="grade" data-composition-src="compositions/grade.html" data-start="22" data-duration="1.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="stack" data-composition-id="stack" data-composition-src="compositions/stack.html" data-start="23.8" data-duration="3.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="end" data-composition-id="end" data-composition-src="compositions/end.html" data-start="27" data-duration="3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="vo-farmer" class="clip" src="assets/audio/l2_c1_en.wav" data-start="0.3" data-duration="3.36" data-track-index="3" data-volume="1" ></audio>
+      <audio id="vo-seth" class="clip" src="assets/audio/l2_c2_en.wav" data-start="3.9" data-duration="2.96" data-track-index="3" data-volume="1" ></audio>
+      <audio id="mus-cold" class="clip" src="assets/audio/tension_loop.wav" data-start="0" data-duration="7" data-track-index="2" data-volume="0.4" data-fade-in="0.4"></audio>
+      <audio id="mus-title" class="clip" src="assets/audio/menu_theme.wav" data-start="7" data-duration="6.2" data-track-index="2" data-volume="1.4" ></audio>
+      <audio id="mus-beg" class="clip" src="assets/audio/tension_loop.wav" data-start="13.2" data-duration="4.2" data-track-index="2" data-volume="1.1" data-media-start="8" data-fade-out="0.2"></audio>
+      <audio id="mus-win" class="clip" src="assets/audio/village_loop.wav" data-start="17.4" data-duration="12.6" data-track-index="2" data-volume="1.4" data-fade-in="0.4" data-fade-out="1.4"></audio>
+      <audio id="fx-clue" class="clip" src="assets/audio/clue_found.wav" data-start="11.3" data-duration="1" data-track-index="4" data-volume="1" ></audio>
+      <audio id="fx-bad" class="clip" src="assets/audio/bad_move.wav" data-start="14.7" data-duration="0.55" data-track-index="4" data-volume="1.4" ></audio>
+      <audio id="fx-error" class="clip" src="assets/audio/error.wav" data-start="16" data-duration="0.5" data-track-index="4" data-volume="1.3" ></audio>
+      <audio id="fx-good" class="clip" src="assets/audio/win_sting.wav" data-start="19.35" data-duration="2.4" data-track-index="4" data-volume="1.1" data-fade-out="0.4"></audio>
+      <audio id="fx-stamp" class="clip" src="assets/audio/seal_stamp.wav" data-start="22" data-duration="0.65" data-track-index="4" data-volume="1.7" ></audio>
+      <audio id="fx-door" class="clip" src="assets/audio/door_slide.wav" data-start="23.8" data-duration="0.8" data-track-index="4" data-volume="0.7" ></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

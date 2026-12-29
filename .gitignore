@@ -17,3 +17,6 @@ server/credits.json.*
 *.log
 .DS_Store
 Thumbs.db
+
+# installed agent skills (listed in skills-lock.json)
+.claude/skills/
